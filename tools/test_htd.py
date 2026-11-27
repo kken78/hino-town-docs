@@ -466,7 +466,7 @@ class TestHyphen(Tmp):
 
     def test_restore_page_mismatch(self):
         self.assertIsNone(htd.restore_page("ABCDEF\n", [("ABC-", True), ("DEX", False)]))
-        self.assertEqual(htd.restore_page("ABC\n", [("ABC", False)]), "ABC\n")
+        self.assertEqual(htd.restore_page("ABC\n", [("ABC", False)]), ("ABC\n", 0))
 
 
 DRAWING = """<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
