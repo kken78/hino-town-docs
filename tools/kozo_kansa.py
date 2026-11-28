@@ -65,6 +65,10 @@ RE_D_KEKKA = re.compile(r"^[4４]\s*[．.]\s*" + sp("監査結果") + r"\s*$")
 RE_D_SHITEKI = re.compile(r"^イ\s*[．.]\s*指摘事項\s*(.*)$")
 RE_GAKU = re.compile(r"^(?P<body>.*?)\s*(?P<raw>[0-9０-９][0-9０-９,，]*\s*円)(?P<rest>.*)$")
 RE_JIKAN = re.compile(r"^(午前|午後|正午)")
+JOIN_SEP = "・"
+JOIN_NOTE = ("taisho は、時刻と対象と場所の行{}つの、時刻の次の字を上からの順に「・」でつないだ"
+             "（ページでは対象ごとに別の行に書かれ、それぞれに時刻が付いている）")
+RE_JOIN_NOTE = re.compile(r"taisho は、時刻と対象と場所の行[0-9]+つの、時刻の次の字を上からの順に「・」でつないだ")
 HEAD_FLAT = {"teiki": re.compile(r"^(?:[0-9０-９]+[．.])?監査の結果"), "dantai": re.compile(r"^[4４][．.]監査結果")}
 
 
@@ -227,6 +231,10 @@ def parse_dantai(lines, out, notes, unread, jiko):
         rest = between[1:]
         if len(rest) == 1 and not RE_JIKAN.match(rest[0]):
             out["taisho"] = rest[0]
+        elif len(rest) >= 2 and all(RE_JIKAN.match(x) and len(x.split()) == 3 for x in rest):
+            # 時刻・対象・場所の行（13.15）：時刻の次の字のかたまりを、上からの順に「・」でつなぐ
+            out["taisho"] = JOIN_SEP.join(x.split()[1] for x in rest)
+            notes.append(JOIN_NOTE.format(len(rest)))
         else:
             notes.append(f"taisho を読めなかった（日付の次が時刻と場所の行{len(rest)}つ）" if rest and all(RE_JIKAN.match(x) for x in rest)
                          else f"taisho を読めなかった（日付と「イ．」の見出しの間の行が{len(rest)}つ）")
@@ -506,15 +514,26 @@ def check(t, src):
                 f.append(("shurui", "text_raw に「定期監査結果」の行が無い"))
             if r["shurui"] == "dantai" and not any(SHURUI["dantai"] in flat(x) for x in rl):
                 f.append(("shurui", "text_raw に「財政援助団体等に対する監査」の字が無い"))
-        po, pj, body, _, _ = parse_raw(src.raw_lines(doc))
+        po, pj, body, pnotes, _ = parse_raw(src.raw_lines(doc))
+        joined = any(RE_JOIN_NOTE.match(x) for x in pnotes)
         for c in ("shurui", "kokuji", "kohyo_bi", "kansa_bi", "taisho", "shiteki"):
             if po[c] and r[c] != po[c]:
                 f.append((c, f"text_raw から読み直した値「{po[c]}」と違う"))
+        if joined and not RE_JOIN_NOTE.search(r["note"]):
+            f.append(("taisho", "時刻と対象と場所の行からつないだ注が note に無い"))
+        if not joined and RE_JOIN_NOTE.search(r["note"]):
+            f.append(("taisho", "text_raw はつないで読む形でないのに、つないだ注が note にある"))
         for c in ("kokuji", "kohyo_bi", "kansa_bi", "taisho", "shiteki"):
             v = r[c]
             if not v:
                 if c != "shiteki" or r["shurui"] == "dantai":
                     f.append((c, "空"))
+                continue
+            if c == "taisho" and joined:
+                # つないだ「・」は原典に無い字なので、分けた字のそれぞれを data/text で照らす（13.15）
+                miss = [x for x in v.split(JOIN_SEP) if not x or flat(x) not in ft]
+                if miss:
+                    f.append((c, "「" + JOIN_SEP.join(miss) + "」が data/text に無い"))
                 continue
             if flat(v) not in ft:
                 f.append((c, f"「{v}」が data/text に無い"))
@@ -651,6 +670,20 @@ def audit(t, res, old_ledger, today=TODAY):
             if best is None or pts > best[0]:
                 best = (pts, d, why)
         h4[best[1]] = f"要人確認:H4 {best[0]}点" + (" " + "・".join(best[2]) if best[2] else "")
+    # H4 の本の行に人の確認の印がある組は、選び直さない（13.15）
+    done = {}
+    for o in old_ledger:
+        if o["table"] in ("kansa-kekka", "kansa-jiko") and o["reviewer"] and not o["reviewer"].startswith("auto:") \
+                and re.search(r"(?:^|。)H4 ", o["note"]):
+            d = o["row"].split("/")[0]
+            done[(d.split("-")[1], next((r["shurui"] for r in t["kansa-kekka"] if r["doc"] == d), ""))] = d
+    for g, d in done.items():
+        if g not in groups or d not in groups[g]:
+            continue
+        for x in groups[g]:
+            h4.pop(x, None)
+        pts, why = doc_points(d, t, res)
+        h4[d] = f"要人確認:H4 {pts}点" + (" " + "・".join(why) if why else "")
     old = {r["key"]: r for r in old_ledger}
     out = []
     stats = dict(ok=0, ng=0)

@@ -163,7 +163,7 @@ D1_TEXT = """日野町監査委員告示第２９号
 再考されたい。
 """
 
-# 財政援助団体等の監査（日付の次が時刻と場所の行。対象を読めない）
+# 財政援助団体等の監査（日付の次が時刻・対象・場所の行。時刻の次の字を「・」でつなぐ）
 D2_RAW = """日野町監査委員告示第１７号
 地方自治法第１９９条第７項に基づき、令和４年度に実施した財政援助団体等の監査結果
 を下記のとおり公表する。
@@ -190,8 +190,14 @@ D2_RAW = """日野町監査委員告示第１７号
 
 D2_TEXT = D2_RAW + "\n"
 
+# 財政援助団体等の監査（日付の次の行が時刻と場所だけで、字のかたまりが3つでない。対象を読めない）
+D3_RAW = (D2_RAW.replace("日野町監査委員告示第１７号", "日野町監査委員告示第３号")
+          .replace("午前１０時００分～午前１０時３０分 見本課 委員会室", "午前１０時００分～午前１０時３０分 委員会室")
+          .replace("午前１０時３０分～午前１１時００分 見本改良区 事務所", "午前１０時３０分～午前１１時００分 事務所"))
+D3_TEXT = D3_RAW + "\n"
+
 DOCS = [("kansa-r3-14", T2_RAW, T2_TEXT), ("kansa-r4-10", T1_RAW, T1_TEXT),
-        ("kansa-r4-17", D2_RAW, D2_TEXT), ("kansa-r7-18", D1_RAW, D1_TEXT)]
+        ("kansa-r4-17", D2_RAW, D2_TEXT), ("kansa-r4-18", D3_RAW, D3_TEXT), ("kansa-r7-18", D1_RAW, D1_TEXT)]
 
 
 def make_sample(root):
@@ -276,24 +282,31 @@ class TestKian(Base):
         self.assertEqual(lines[int(r["kekka_from"]) - 1], "ア．監査等による事務の執行、事業の管理状況についての意見")
         self.assertEqual(lines[int(r["kekka_to"]) - 1], "再考されたい。")
 
-    def test_dantai_unreadable_taisho(self):
+    def test_dantai_joined_taisho(self):
         r = self.row("kansa-r4-17")
-        self.assertEqual(r["taisho"], "")
-        self.assertIn("taisho を読めなかった", r["note"])
+        self.assertEqual(r["taisho"], "見本課・見本改良区")
+        self.assertIn("taisho は、時刻と対象と場所の行2つの、時刻の次の字を上からの順に「・」でつないだ"
+                      "（ページでは対象ごとに別の行に書かれ、それぞれに時刻が付いている）", r["note"])
         self.assertIn("（内訳）の表は持たない", r["note"])
         self.assertEqual(r["shiteki"], "なし")
         self.assertEqual([j["jiko"] for j in self.jiko("kansa-r4-17")], ["見本運営事業補助金"])
+
+    def test_dantai_unreadable_taisho(self):
+        r = self.row("kansa-r4-18")
+        self.assertEqual(r["taisho"], "")
+        self.assertIn("taisho を読めなかった", r["note"])
+        self.assertNotIn("つないだ", r["note"])
 
     def test_keep_human_value(self):
         path = os.path.join(kozo.struct_dir(self.tmp), "kansa-kekka.tsv")
         rows = htd.read_tsv(path, kk.KEKKA_COLS)
         for r in rows:
-            if r["doc"] == "kansa-r4-17":
+            if r["doc"] == "kansa-r4-18":
                 r["taisho"] = "見本改良区・見本課"
         kozo.write_table(path, kk.KEKKA_COLS, rows)
         kk.kian(self.tmp, out=lambda *a: None)
         t = kk.load_all(self.tmp)
-        self.assertEqual(next(r for r in t["kansa-kekka"] if r["doc"] == "kansa-r4-17")["taisho"], "見本改良区・見本課")
+        self.assertEqual(next(r for r in t["kansa-kekka"] if r["doc"] == "kansa-r4-18")["taisho"], "見本改良区・見本課")
 
 
 class TestCheck(Base):
@@ -303,8 +316,23 @@ class TestCheck(Base):
     def test_clean(self):
         res = self.run_check()
         bad = {k: v["fails"] for k, v in res.items() if v["fails"]}
-        self.assertEqual(list(bad), [("kansa-kekka", "kansa-r4-17")])
-        self.assertEqual(bad[("kansa-kekka", "kansa-r4-17")], [("taisho", "空")])
+        self.assertEqual(list(bad), [("kansa-kekka", "kansa-r4-18")])
+        self.assertEqual(bad[("kansa-kekka", "kansa-r4-18")], [("taisho", "空")])
+
+    def test_joined_taisho_checked(self):
+        # つないだ字の片方を変えると、読み直し（1）と data/text の照合（2）で合わない
+        self.row("kansa-r4-17")["taisho"] = "見本課・見本改良所"
+        fails = self.run_check()[("kansa-kekka", "kansa-r4-17")]["fails"]
+        self.assertTrue(any(c == "taisho" and "読み直した値" in m for c, m in fails))
+        self.assertTrue(any(c == "taisho" and "見本改良所" in m and "data/text に無い" in m for c, m in fails))
+        # 順を入れ替えても合わない
+        self.row("kansa-r4-17")["taisho"] = "見本改良区・見本課"
+        self.assertTrue(self.run_check()[("kansa-kekka", "kansa-r4-17")]["fails"])
+        # つないだ注を消すと合わない
+        self.row("kansa-r4-17")["taisho"] = "見本課・見本改良区"
+        self.row("kansa-r4-17")["note"] = ""
+        fails = self.run_check()[("kansa-kekka", "kansa-r4-17")]["fails"]
+        self.assertTrue(any("注が note に無い" in m for _, m in fails))
 
     def test_total(self):
         for j in self.t["kansa-jiko"]:
@@ -330,7 +358,7 @@ class TestCheck(Base):
         self.assertEqual(code, 0)
         self.assertEqual(len(rows), len(self.t["kansa-kekka"]) + len(self.t["kansa-jiko"]))
         ng = [r for r in rows if r["note"].startswith("要人確認:段1")]
-        self.assertEqual([r["row"] for r in ng], ["kansa-r4-17"])
+        self.assertEqual([r["row"] for r in ng], ["kansa-r4-18"])
         self.assertEqual(ng[0]["checked"], "")
         # H4 は年度と shurui の組ごとに1本（r3 teiki・r4 teiki・r4 dantai・r7 dantai）
         h4 = sorted({r["row"].split("/")[0] for r in rows if "要人確認:H4" in r["note"]})
@@ -346,6 +374,25 @@ class TestCheck(Base):
         kk.kansa_check(self.tmp, out=lambda *a: None, today="2026-11-14")
         with open(path, encoding="utf-8") as f:
             self.assertEqual(f.read(), before)
+
+    def test_h4_kept_when_human_marked(self):
+        # H4 の本に人の確認の印があれば、点が変わっても選び直さない（13.15）
+        _, _, rows, _ = kk.kansa_check(self.tmp, out=lambda *a: None, today="2026-11-12")
+        g = sorted({r["row"].split("/")[0] for r in rows if "要人確認:H4" in r["note"]
+                    and r["row"].split("/")[0] in ("kansa-r4-17", "kansa-r4-18")})
+        self.assertEqual(len(g), 1)
+        other = "kansa-r4-17" if g[0] == "kansa-r4-18" else "kansa-r4-18"
+        path = os.path.join(kozo.struct_dir(self.tmp), "audit", "kansa.tsv")
+        led = htd.read_tsv(path, kozo.AUDIT_COLS)
+        for r in led:
+            if r["table"] == "kansa-jiko" and r["row"].startswith(other + "/"):
+                r["checked"], r["reviewer"], r["date"] = "✓", "someone", "2026-11-13"
+                r["note"] = "H4 9点 見本。人が確認：一致（2026-11-13）"
+        kozo.write_table(path, kozo.AUDIT_COLS, led)
+        _, _, rows, _ = kk.kansa_check(self.tmp, out=lambda *a: None, today="2026-11-14")
+        h4 = {r["row"].split("/")[0] for r in rows if "要人確認:H4" in r["note"]}
+        self.assertIn(other, h4)
+        self.assertNotIn(g[0], h4)
 
     def test_selftest(self):
         self.assertEqual(kk.selftest(self.tmp, out=lambda *a: None), 0)
