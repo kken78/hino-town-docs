@@ -933,8 +933,33 @@ def pick_h4(sheet_pts):
     return chosen
 
 
+RE_H4_DONE = re.compile(r"(?:^|。)H4 [0-9]+点 ([^（。]+)")
+
+
+def kept_h4(sheet_pts, old_ledger):
+    """人の確認の印が付いた H4 のシート（13.17 の段4）。{(doc, page): (種類, 点, 理由)}。
+    点と理由は、いまの難しさの点数（新しく「要人確認:H4」を付ける行に使う）。"""
+    out = {}
+    for r in old_ledger:
+        if r["table"] != "senryaku-sheet" or not r["reviewer"] or r["reviewer"].startswith("auto:"):
+            continue
+        m = RE_H4_DONE.search(r["note"])
+        if not m:
+            continue
+        doc, page = r["row"].split("/")
+        sp = sheet_pts.get((doc, int(page)))
+        if sp is None:
+            continue
+        out[(doc, int(page))] = (m.group(1).strip(), sp["pts"], sp["whys"])
+    return out
+
+
 def audit(S, K, B, res, sheet_pts, old_ledger, today=TODAY):
     h4 = pick_h4(sheet_pts)
+    done = kept_h4(sheet_pts, old_ledger)
+    for doc in {d for d, _ in done}:
+        h4 = {k: v for k, v in h4.items() if k[0] != doc}
+        h4.update({k: v for k, v in done.items() if k[0] == doc})
     old = {r["key"]: r for r in old_ledger}
     out = []
     stats = dict(pdftext=0, ai=0, ng=0)

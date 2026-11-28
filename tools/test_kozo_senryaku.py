@@ -456,6 +456,22 @@ class TestAudit(Base):
         with open(path, encoding="utf-8") as f:
             self.assertEqual(f.read(), before)
 
+    def test_h4_kept_after_human(self):
+        """H4 のシートに人の確認の印が付いた報告書は、選び直さない（13.17 の段4）。"""
+        S, K, B = ks.load_all(self.tmp)
+        res, sp = ks.check(S, K, B, ks.Src(self.tmp))
+        led, _, h4 = ks.audit(S, K, B, res, sp, [], "2026-11-28")
+        self.assertEqual(sorted(p for d, p in h4 if d == DOC), [2, 4])
+        for r in led:
+            if r["row"] == f"{DOC}/4":
+                r["checked"], r["reviewer"], r["date"] = "✓", "someone", "2026-11-29"
+                r["note"] = "H4 9点 欄の見出しが決まりと違う（指標 1）。人が確認：一致（2026-11-29）"
+        led2, _, h4b = ks.audit(S, K, B, res, sp, led, "2026-11-30")
+        self.assertEqual(sorted(p for d, p in h4b if d == DOC), [4])
+        self.assertEqual(h4b[(DOC, 4)][0], "欄の見出しが決まりと違う")
+        self.assertEqual(sorted(p for d, p in h4b if d == DOC1), sorted(p for d, p in h4 if d == DOC1))
+        self.assertFalse([r for r in led2 if r["row"].startswith(f"{DOC}/2") and "H4" in r["note"]])
+
     def test_selftest(self):
         self.assertEqual(ks.selftest(self.tmp, out=lambda *a: None), 0)
 
