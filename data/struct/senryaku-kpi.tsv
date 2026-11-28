@@ -1210,7 +1210,7 @@ hyoka-r5-senryaku-kensho	71	15	2	自主防災組織の組織数	mokuhyochi_shita
 hyoka-r5-senryaku-kensho	71	15	2	自主防災組織の組織数	mokuhyochi_shita	目標値【R7】	25 組織				
 hyoka-r6-senryaku-kensho	32	1	1	母子手帳交付時の面談実施率	kijun	基準値【R2】		100 %			
 hyoka-r6-senryaku-kensho	32	1	1	母子手帳交付時の面談実施率	mokuhyochi	目標値【R7】	100 %				
-hyoka-r6-senryaku-kensho	32	1	1	母子手帳交付時の面談実施率	nendo	令和5年度			100%		mokuhyo は2人の読みが違う（a「100%」、b「100」）。書いていない。jisseki は2人の読みが違う（a「100%」、b「100」）
+hyoka-r6-senryaku-kensho	32	1	1	母子手帳交付時の面談実施率	nendo	令和5年度	100%	100%	100%		mokuhyo は2人の読みが違う（a「100%」、b「100」）。書いていない。jisseki は2人の読みが違う（a「100%」、b「100」）。人が画像で決めた：mokuhyo・jisseki はページの字（2026-11-29、kken78）
 hyoka-r6-senryaku-kensho	32	1	1	母子手帳交付時の面談実施率	nendo	令和6年度	100	100	100.0%	%	
 hyoka-r6-senryaku-kensho	34	2	1	孤立しない子育てサポートの充実（保育園、幼稚園、認定子ども園、子育て支援施設等利用率）	kijun	基準値【R1】		82 %			
 hyoka-r6-senryaku-kensho	34	2	1	孤立しない子育てサポートの充実（保育園、幼稚園、認定子ども園、子育て支援施設等利用率）	mokuhyochi	目標値【R7】	85 %				
