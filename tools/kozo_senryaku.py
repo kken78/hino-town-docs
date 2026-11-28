@@ -284,13 +284,16 @@ def year_labels(pg, page):
 
 
 def heads(pg, page):
-    """●の見出しの字。見出しの後ろに「 ・」で項目が続く行は、その前まで。次の行が「・」「●」「■」・丸数字で始まらない
+    """●の見出しの字。行の途中に「●」「《」「≪」がある行は、最初のその字から後ろ（前の字は別の欄の字）。
+    見出しの後ろに「 ・」で項目が続く行は、その前まで。次の行が「・」「●」「■」・丸数字で始まらない
     10字以下の行なら、折り返しとしてつなぐ（13.17 の「見出しの読み方」）。"""
     L = pg.sheet_lines(page)
     out = []
     for i, x in enumerate(L):
-        if not x.startswith(("●", "《", "≪")):
+        m = re.search(r"[●《≪]", x)
+        if not m:
             continue
+        x = x[m.start():]
         if " ・" in x:
             out.append(x.split(" ・")[0].strip())
             continue

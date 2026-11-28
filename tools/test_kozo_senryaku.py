@@ -360,6 +360,19 @@ class TestKian(Base):
         with open(path, encoding="utf-8") as f:
             self.assertEqual(f.read(), before)
 
+    def test_head_in_line(self):
+        """行の途中にある見出しも見出しとして読む（13.17 の「見出しの読み方」）。"""
+        raw = list(PAGES_RAW)
+        raw[2] = raw[2].replace("・見本のコメントです。\n●実施したことの成果や効果", "・見本のコメントです。●実施したことの成果や効果")
+        self.assertIn("。●実施したこと", raw[2])
+        make_sample(self.tmp, raw_pages=raw)
+        ks.kian(self.tmp, out=lambda *a: None)
+        S, K, B = self.only(DOC, *ks.load_all(self.tmp))
+        self.assertEqual(S[0]["note"], "")
+        self.assertIn("●実施したことの成果や効果", ks.heads(ks.Pages(self.tmp, DOC), 2))
+        res, _ = ks.check(S + self.S1, K + self.K1, B + self.B1, ks.Src(self.tmp))
+        self.assertEqual({k: v["fails"] for k, v in res.items() if v["fails"]}, {})
+
     def test_tantou_crosscheck_fails(self):
         text = text_of(PAGES_RAW)
         text[2] = text[2].replace("\n\n学校教育課", "")
