@@ -188,6 +188,19 @@ def yomi_sheets():
     return {2: s1, 4: s2}
 
 
+TANTOU = {DOC: {2: ["生涯学習課", "学校教育課"], 4: ["図書館"]}, DOC1: {2: ["生涯学習課"]}}
+
+
+def write_tantou(root, a=None, b=None):
+    """担当部署の欄の読み（tantou-a.tsv・tantou-b.tsv）の見本。"""
+    for who, t in (("a", a or TANTOU), ("b", b or TANTOU)):
+        for doc, pages in t.items():
+            rows = [dict(page=str(p), n=str(n), ji=j, memo="") for p, xs in sorted(pages.items())
+                    for n, j in enumerate(xs, 1)]
+            kozo.write_table(os.path.join(root, "data", "struct", "yomi", "senryaku", doc, f"tantou-{who}.tsv"),
+                             ks.TANTOU_YOMI_COLS, rows)
+
+
 def make_sample(root, raw_pages=None, text_pages=None, yomi_a=None, yomi_b=None):
     raw_pages = raw_pages or PAGES_RAW
     text_pages = text_pages or text_of(raw_pages)
@@ -220,6 +233,7 @@ def make_sample(root, raw_pages=None, text_pages=None, yomi_a=None, yomi_b=None)
         for page, y in yomi1().items():
             with open(os.path.join(yd1, f"{who}-p{page:03d}.json"), "w", encoding="utf-8") as f:
                 json.dump(y, f, ensure_ascii=False)
+    write_tantou(root)
 
 
 class Base(unittest.TestCase):
@@ -229,6 +243,7 @@ class Base(unittest.TestCase):
         ks.kian(self.tmp, out=lambda *a: None)
         self.S, self.K, self.B = self.only(DOC, *ks.load_all(self.tmp))
         self.S1, self.K1, self.B1 = self.only(DOC1, *ks.load_all(self.tmp))
+        self.T = kozo.load_table(self.tmp, "senryaku-tantou")
 
     @staticmethod
     def only(doc, S, K, B):
@@ -237,9 +252,10 @@ class Base(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def res(self, S=None, K=None, B=None):
+    def res(self, S=None, K=None, B=None, T=None):
         return ks.check((S if S is not None else self.S) + self.S1, (K if K is not None else self.K) + self.K1,
-                        (B if B is not None else self.B) + self.B1, ks.Src(self.tmp))[0]
+                        (B if B is not None else self.B) + self.B1, ks.Src(self.tmp),
+                        T if T is not None else self.T)[0]
 
     def fails(self, key, **kw):
         return [c for c, _ in self.res(**kw)[key]["fails"]]
@@ -256,8 +272,9 @@ class TestKian(Base):
 
     def test_sheet(self):
         s1, s2 = self.S
-        self.assertEqual(s1["tantou"], "生涯学習課・学校教育課")
-        self.assertEqual(s2["tantou"], "図書館")
+        self.assertNotIn("tantou", s1)
+        self.assertEqual([(r["page"], r["n"], r["ji"]) for r in self.T if r["doc"] == DOC],
+                         [("2", "1", "生涯学習課"), ("2", "2", "学校教育課"), ("4", "1", "図書館")])
         self.assertEqual((s1["insatsu_page"], s2["insatsu_page"]), ("10", "12"))
         self.assertEqual((s1["kekka"], s2["kekka"], s2["tasseido"]), ("B", "A", "99.0%"))
         self.assertEqual(s1["note"], "")
@@ -408,25 +425,71 @@ class TestKian(Base):
         res, _ = ks.check(S + self.S1, K + self.K1, B + self.B1, ks.Src(self.tmp))
         self.assertEqual({k: v["fails"] for k, v in res.items() if v["fails"]}, {})
 
-    def test_tantou_crosscheck_fails(self):
-        text = text_of(PAGES_RAW)
-        text[2] = text[2].replace("\n\n学校教育課", "")
-        make_sample(self.tmp, text_pages=text)
+    def test_tantou_disagree(self):
+        # 欄の字が2人で違う欄は空にして note に書く。欄の数が違うシートは行を書かず、シートの note に書く
+        write_tantou(self.tmp, b={DOC: {2: ["生涯学習課", "学校教育館"], 4: ["図書館", "見本課"]}, DOC1: TANTOU[DOC1]})
         ks.kian(self.tmp, out=lambda *a: None)
         S, K, B = ks.load_all(self.tmp)
-        S = [r for r in S if r["doc"] == DOC]
-        self.assertEqual(S[0]["tantou"], "生涯学習課")
-        self.assertIn("担当部署の欄が2つ以上あるかは、画像で確かめていない", S[0]["note"])
-        res, _ = ks.check(S, K, B, ks.Src(self.tmp))
-        self.assertIn("tantou", [c for c, _ in res[ks.sid(S[0])]["fails"]])
+        T = kozo.load_table(self.tmp, "senryaku-tantou")
+        t2 = [r for r in T if r["doc"] == DOC and r["page"] == "2"]
+        self.assertEqual([r["ji"] for r in t2], ["生涯学習課", ""])
+        self.assertIn("ji は2人の読みが違う（a「学校教育課」、b「学校教育館」）", t2[1]["note"])
+        self.assertFalse([r for r in T if r["doc"] == DOC and r["page"] == "4"])
+        s4 = next(r for r in S if r["doc"] == DOC and r["page"] == "4")
+        self.assertIn("担当部署の欄の数は2人の読みが違う（a 1、b 2）", s4["note"])
+        res, _ = ks.check(S, K, B, ks.Src(self.tmp), T)
+        self.assertIn("ji", [c for c, _ in res[ks.tid(t2[1])]["fails"]])
+        self.assertIn("tantou", [c for c, _ in res[ks.sid(s4)]["fails"]])
+        # 人が画像で決めた値は、動かし直しても保つ（欄の数が違うシートも）
+        path = os.path.join(kozo.struct_dir(self.tmp), "senryaku-tantou.tsv")
+        hn = "人が画像で決めた：ji はページの字（2026-11-29、someone）"
+        for r in T:
+            if r is t2[1]:
+                r["ji"], r["note"] = "学校教育課", ks.join_note(r["note"], hn)
+        T.append(dict(doc=DOC, page="4", n="1", ji="図書館", note=hn))
+        kozo.write_table(path, ks.TANTOU_COLS, T)
+        ks.kian(self.tmp, out=lambda *a: None)
+        T2 = kozo.load_table(self.tmp, "senryaku-tantou")
+        self.assertEqual([(r["page"], r["ji"]) for r in T2 if r["doc"] == DOC], [("2", "生涯学習課"), ("2", "学校教育課"),
+                                                                                 ("4", "図書館")])
+        S, K, B = ks.load_all(self.tmp)
+        res, _ = ks.check(S, K, B, ks.Src(self.tmp), T2)
+        bad = {k: v["fails"] for k, v in res.items() if v["fails"] and k.startswith(DOC + "/")}
+        self.assertEqual(bad, {})
+
+    def test_tantou_place(self):
+        out = os.path.join(self.tmp, "out")
+        os.makedirs(out)
+        for who in "ab":
+            with open(os.path.join(out, f"{who}-taba-1.tsv"), "w", encoding="utf-8") as f:
+                f.write("doc\tpage\tn\tji\tmemo\n")
+                f.write(f"{DOC}\t2\t1\t生涯学習課\t\n{DOC}\t2\t2\t学校教育課\t\n{DOC}\t4\t\t\t字のある欄が無い\n")
+                f.write(f"{DOC1}\t2\t1\t生涯学習課\t\n")
+        ks.place_tantou_yomi(self.tmp, out, out=lambda *a: None)
+        rows = htd.read_tsv(os.path.join(ks.yomi_dir(self.tmp, DOC), "tantou-b.tsv"), ks.TANTOU_YOMI_COLS)
+        self.assertEqual([(r["page"], r["n"], r["ji"]) for r in rows], [("2", "1", "生涯学習課"), ("2", "2", "学校教育課")])
+        # 束のシートが抜けていれば止まる
+        with open(os.path.join(out, "a-taba-1.tsv"), "w", encoding="utf-8") as f:
+            f.write("doc\tpage\tn\tji\tmemo\n" + f"{DOC}\t2\t1\t生涯学習課\t\n{DOC1}\t2\t1\t生涯学習課\t\n")
+        with self.assertRaises(kozo.Stop):
+            ks.place_tantou_yomi(self.tmp, out, out=lambda *a: None)
+
+    def test_tantou_leak(self):
+        # 2人とも同じ欄を読み落とすと、漏れの照らし合わせで合わない
+        T = [r for r in self.T if not (r["doc"] == DOC and r["page"] == "2" and r["n"] == "2")]
+        write_tantou(self.tmp, a={DOC: {2: ["生涯学習課"], 4: ["図書館"]}, DOC1: TANTOU[DOC1]},
+                     b={DOC: {2: ["生涯学習課"], 4: ["図書館"]}, DOC1: TANTOU[DOC1]})
+        res = self.res(T=T)
+        t = next(r for r in T if r["doc"] == DOC and r["page"] == "2")
+        self.assertTrue(any("学校教育課" in m for _, m in res[ks.tid(t)]["fails"]))
 
 
 class TestOnePage(Base):
     def test_sheet(self):
         self.assertEqual(len(self.S1), 1)
         s = self.S1[0]
-        self.assertEqual((s["houkou"], s["tantou"], s["tasseido"], s["kekka"], s["insatsu_page"]),
-                         ("見本の方向", "生涯学習課", "96.7%", "A", "30"))
+        self.assertEqual((s["houkou"], s["tasseido"], s["kekka"], s["insatsu_page"]), ("見本の方向", "96.7%", "A", "30"))
+        self.assertEqual([r["ji"] for r in self.T if r["doc"] == DOC1], ["生涯学習課"])
         self.assertEqual(s["note"], "")   # 令和4年度の seika の決まりの字は「●実施していること」。⑤の見出しの折り返しはつなぐ
 
     def test_kpi_rows(self):
@@ -455,9 +518,16 @@ class TestCheck(Base):
         self.assertEqual({k: v["fails"] for k, v in self.res().items() if v["fails"]}, {})
 
     def test_tantou_drop(self):
-        S = copy.deepcopy(self.S)
-        S[0]["tantou"] = "生涯学習課"
-        self.assertIn("tantou", self.fails(ks.sid(S[0]), S=S))
+        T = [r for r in self.T if not (r["doc"] == DOC and r["page"] == "2" and r["n"] == "2")]
+        t = next(r for r in T if r["doc"] == DOC and r["page"] == "2")
+        self.assertIn("n", [c for c, _ in self.res(T=T)[ks.tid(t)]["fails"]])
+
+    def test_tantou_text(self):
+        T = copy.deepcopy(self.T)
+        t = next(r for r in T if r["doc"] == DOC)
+        t["ji"] = "生涯学習館"
+        f = self.res(T=T)[ks.tid(t)]["fails"]
+        self.assertTrue(any("text_raw に無い" in m for _, m in f))
 
     def test_swap(self):
         K = copy.deepcopy(self.K)
@@ -484,11 +554,16 @@ class TestAudit(Base):
     def test_audit_and_rerun(self):
         code, _, led, stats = ks.senryaku_check(self.tmp, out=lambda *a: None, today="2026-11-28")
         self.assertEqual(code, 0)
-        self.assertEqual(len(led), len(self.S + self.S1) + len(self.K + self.K1) + len(self.B + self.B1))
+        self.assertEqual(len(led), len(self.S + self.S1) + len(self.K + self.K1) + len(self.B + self.B1) + len(self.T))
         self.assertEqual(stats["ng"], 0)
-        self.assertEqual(stats["ai"], len(self.K + self.K1))
-        self.assertTrue(all(r["reviewer"] == "auto:ai" for r in led if r["table"] == "senryaku-kpi"))
-        self.assertTrue(all(r["reviewer"] == "auto:pdftext" for r in led if r["table"] != "senryaku-kpi"))
+        self.assertEqual(stats["ai"], len(self.K + self.K1) + len(self.T))
+        ai = ("senryaku-kpi", "senryaku-tantou")
+        self.assertTrue(all(r["reviewer"] == "auto:ai" for r in led if r["table"] in ai))
+        self.assertTrue(all(r["reviewer"] == "auto:pdftext" for r in led if r["table"] not in ai))
+        self.assertIn(f"{DOC}/2/1", [r["row"] for r in led if r["table"] == "senryaku-tantou"])
+        # 担当部署の欄：欄が2つ以上のシートを報告書ごとに1枚
+        h4t = sorted({r["row"] for r in led if "要人確認:H4 担当部署の欄 欄が2つ以上" in r["note"]})
+        self.assertEqual(h4t, [f"{DOC}/2/1", f"{DOC}/2/2"])
         # H4：指標の数が同じなので点の大きいほう（担当部署2つ）、残りの1枚は見出しが違うシート
         h4 = sorted({r["row"].split("/")[1] for r in led if "要人確認:H4" in r["note"] and r["row"].startswith(DOC)})
         self.assertEqual(h4, ["2", "4"])
@@ -527,6 +602,45 @@ class TestAudit(Base):
         _, _, h4c = ks.audit(S, K, B, res, sp, led2, "2026-11-30")
         self.assertEqual(sorted(p for d, p in h4c if d == DOC), [2, 4])
         self.assertEqual(h4c[(DOC, 2)][0], "指標が最も多い")
+
+    def test_tantou_h4_jiki(self):
+        T = copy.deepcopy(self.T)
+        next(r for r in T if r["doc"] == DOC and r["page"] == "4")["ji"] = "R3：図書館"
+        h4t = ks.pick_tantou_h4(T, ks.Src(self.tmp), [])
+        self.assertEqual(h4t[(DOC, 4)], "時期の字がある")
+        self.assertEqual(h4t[(DOC, 2)], "欄が2つ以上")
+
+    def test_carry_over_without_tantou(self):
+        """列 tantou のある前の台帳のシートの行の人の印を、tantou を除いた key で引き継ぐ（13.17）。"""
+        S, K, B = ks.load_all(self.tmp)
+        res, sp = ks.check(S, K, B, ks.Src(self.tmp), self.T)
+        led, _, _ = ks.audit(S, K, B, res, sp, [], "2026-11-28", self.T)
+        r = next(x for x in led if x["row"] == f"{DOC}/2")
+        cols = r["cols"].split(",")
+        vals = r["value"].split("|")
+        i = cols.index("tasseido")
+        oc, ov = cols[:i] + ["tantou"] + cols[i:], vals[:i] + ["生涯学習課・学校教育課"] + vals[i:]
+        old = dict(r, cols=",".join(oc), value="|".join(ov), checked="✓", reviewer="someone", date="2026-11-29",
+                   note="人が確認：一致（2026-11-29）")
+        old["key"] = kozo.row_key(old["table"], old["row"], old["cols"], old["value"], old["unit"], old["source"])
+        auto = dict(old, row=f"{DOC}/4", reviewer="auto:pdftext")
+        led2, _, _ = ks.audit(S, K, B, res, sp, [old, auto], "2026-11-30", self.T)
+        n2 = next(x for x in led2 if x["row"] == f"{DOC}/2")
+        self.assertEqual((n2["reviewer"], n2["note"]), ("someone", "人が確認：一致（2026-11-29）"))
+        self.assertEqual(next(x for x in led2 if x["row"] == f"{DOC}/4")["reviewer"], "auto:pdftext")
+        self.assertFalse([x for x in led2 if x["table"] == "senryaku-tantou" and x["reviewer"] == "someone"])
+
+    def test_old_sheet_table(self):
+        """列 tantou のある前の形の senryaku-sheet も読み、書くときは tantou を外す。"""
+        path = os.path.join(kozo.struct_dir(self.tmp), "senryaku-sheet.tsv")
+        rows = htd.read_tsv(path, ks.SHEET_COLS)
+        for r in rows:
+            r["tantou"] = "見本課"
+        kozo.write_table(path, ks.OLD_SHEET_COLS, rows)
+        self.assertEqual(len(ks.load_all(self.tmp)[0]), len(rows))
+        ks.kian(self.tmp, out=lambda *a: None)
+        with open(path, encoding="utf-8") as f:
+            self.assertEqual(f.readline().rstrip("\n").split("\t"), ks.SHEET_COLS)
 
     def test_selftest(self):
         self.assertEqual(ks.selftest(self.tmp, out=lambda *a: None), 0)

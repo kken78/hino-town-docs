@@ -4,9 +4,13 @@
                                               senryaku-sheet・senryaku-kpi・senryaku-bun を起票する
   python3 -B tools/kozo.py senryaku-check      表を原典の文字と読みで照合し、検収の台帳 data/struct/audit/senryaku.tsv を書く（段1・段2）
   python3 -B tools/kozo.py senryaku-selftest   段1 の道具に、誤りを入れた表を読ませて、誤りを見つけることを確かめる
+  python3 -B tools/kozo.py senryaku-tantou-yomi <出力の置き場所>
+                                              担当部署の欄の読み手の出力（<a|b>-taba-<N>.tsv）を検査し、
+                                              data/struct/yomi/senryaku/<資料の id>/tantou-a.tsv・tantou-b.tsv に置く
 
 起票は、2人の読みが同じ値だけを書く。違う値は空にし、行の note に2人の読みを書いて、一覧を出す（段1 で要人確認になる）。
-担当部署の2つめ以降と、報告書の年度の行の単位（tani）は、data/text_raw/ から読む。推定で埋めない。
+担当部署は、担当部署の欄の読み（tantou-a.tsv・tantou-b.tsv）から、欄ごとの表 senryaku-tantou に書く。
+報告書の年度の行の単位（tani）は、data/text_raw/ から読む。推定で埋めない。
 senryaku-check は、段1 で合わない行を「要人確認:段1」として台帳に書く。selftest は誤りを見つけ損ねたら終了コード 1。
 """
 import copy
@@ -28,17 +32,22 @@ from kozo import Stop, join_note, row_key, write_table, struct_dir, AUDIT_COLS  
 ROOT = htd.ROOT
 TODAY = kozo.TODAY
 
-SHEET_COLS = ["doc", "page", "insatsu_page", "kihon_no", "kihon", "no", "name", "houkou", "tantou", "tasseido", "kekka",
-              "note"]
+SHEET_COLS = ["doc", "page", "insatsu_page", "kihon_no", "kihon", "no", "name", "houkou", "tasseido", "kekka", "note"]
+# 列 tantou をやめる前の形（2026-11-29 まで）。読むだけ
+OLD_SHEET_COLS = ["doc", "page", "insatsu_page", "kihon_no", "kihon", "no", "name", "houkou", "tantou", "tasseido",
+                  "kekka", "note"]
+TANTOU_COLS = ["doc", "page", "n", "ji", "note"]
 KPI_COLS = ["doc", "page", "no", "shihyo_n", "shihyo", "shu", "nendo", "mokuhyo", "jisseki", "tasseiritsu", "tani",
             "note"]
 BUN_COLS = ["doc", "page", "no", "ran", "n", "line", "note"]
-SHEET_AUDIT = ["insatsu_page", "kihon_no", "kihon", "no", "name", "houkou", "tantou", "tasseido", "kekka"]
+SHEET_AUDIT = ["insatsu_page", "kihon_no", "kihon", "no", "name", "houkou", "tasseido", "kekka"]
+TANTOU_AUDIT = ["ji"]
 KPI_AUDIT = ["shihyo", "shu", "nendo", "mokuhyo", "jisseki", "tasseiritsu", "tani"]
 BUN_AUDIT = ["line"]
 for _name, _fn, _cols in (("senryaku-sheet", "senryaku-sheet.tsv", SHEET_COLS),
                           ("senryaku-kpi", "senryaku-kpi.tsv", KPI_COLS),
-                          ("senryaku-bun", "senryaku-bun.tsv", BUN_COLS)):
+                          ("senryaku-bun", "senryaku-bun.tsv", BUN_COLS),
+                          ("senryaku-tantou", "senryaku-tantou.tsv", TANTOU_COLS)):
     kozo.TABLES.setdefault(_name, (_fn, _cols))
 
 TITLE = "日野町くらし安心ひとづくり総合戦略 施策検証シート"
@@ -65,7 +74,15 @@ def std_heads(doc):
 def step_of(doc):
     """シート1枚のページの数。"""
     return 1 if doc in ONE_PAGE else 2
-SHEET_FIELDS = ["kihon_no", "kihon", "no", "name", "houkou", "tantou", "tasseido"]
+SHEET_FIELDS = ["kihon_no", "kihon", "no", "name", "houkou", "tasseido"]   # 読みの tantou は表に入れない（13.17）
+# 担当部署の欄（13.17）
+TANTOU_YOMI_COLS = ["page", "n", "ji", "memo"]
+OUT_COLS = ["doc", "page", "n", "ji", "memo"]
+RE_JIKI = re.compile(r"(?:[RＲ]|令和)[0-9０-９]+(?:年度)?[：:]")   # 時期の字（「R3：」）
+# 列 tantou のときに段1 で要人確認のまま、人の確認が済んでいなかったシート（13.17 の段4）
+TANTOU_KAKUNIN = {("hyoka-r4-senryaku-kensho", 69), ("hyoka-r5-senryaku-kensho", 36), ("hyoka-r5-senryaku-kensho", 69)}
+H4T = "H4 担当部署の欄"
+COUNT_DIFF = "担当部署の欄の数は2人の読みが違う"
 UNIT_NG = {"目標", "実績", "達成率", "年度", "指標名"}
 
 RE_KIHON = re.compile(r"^基本目標№\s*(\S+)\s+基本目標\s+(.+?)(?:\s+取り組みの方向\s+(.+))?$")
@@ -213,37 +230,28 @@ def reread_sheet(pg, page, doc):
     return out
 
 
-def read_tantou(pg, page):
-    """担当部署（13.17 の「担当部署の読み方」）。(名前の並び, 照らし合わせが合うか, 理由)。"""
+def tantou_cands(pg, page):
+    """漏れの照らし合わせ（13.17 の段1 (6)(c)）に使う、text_raw の担当部署の字（空白で分けた字のかたまり）。
+    「担当部署」の行の後ろの字（1ページの報告書で取り組みの行の後ろに「担当部署」がある形では、その後ろの字）と、
+    字のかたまりがどれも「課」か「館」で終わる2〜12字である行の字のかたまり。"""
     right = pg.right(page)
+    names = []
     t = read_tori(pg.sheet_lines(page))
     if t and t[2] is not None:
-        names = [t[2]] if t[2] else []
+        names += t[2].split()
     else:
         m = one(right, RE_TANTOU)
-        if not m:
-            return [], False, "text_raw に「担当部署」の行が1つだけ無い"
-        names = [m.group(1).strip()]
+        if m:
+            names += m.group(1).split()
     for x in right:
         toks = x.split()
         if toks and not x.startswith("担当部署") and all(RE_DEPT.match(t) for t in toks):
-            for t in toks:
-                if t not in names:
-                    names.append(t)
-    if not names:
-        return [], False, "取り組みの行の「担当部署」の後ろに字が無く、担当部署の字だけの行も無い"
-    tl = pg.right_text(page)
-    tset = [x for x in tl if RE_DEPT.match(x)]
-    miss = [x for x in tset if x not in names]
-    absent = [x for x in names if x not in tl]
-    if miss or absent:
-        why = []
-        if miss:
-            why.append("data/text にあって text_raw から読めなかった字：" + "・".join(miss))
-        if absent:
-            why.append("data/text に1つの行として無い字：" + "・".join(absent))
-        return names, False, "、".join(why)
-    return names, True, ""
+            names += toks
+    out = []
+    for x in names:
+        if x not in out:
+            out.append(x)
+    return out
 
 
 def unit_tokens(pg, page):
@@ -412,6 +420,104 @@ def load_yomi(root, doc):
     return out
 
 
+def load_tantou_yomi(root, doc):
+    """担当部署の欄の読み。{"a": {page: [ji, ...]}, "b": {...}}（n の順）。読みのファイルが無ければ None。"""
+    d = yomi_dir(root, doc)
+    pa, pb = os.path.join(d, "tantou-a.tsv"), os.path.join(d, "tantou-b.tsv")
+    if not os.path.exists(pa) and not os.path.exists(pb):
+        return None
+    out = {}
+    for who, path in (("a", pa), ("b", pb)):
+        if not os.path.exists(path):
+            raise Stop(f"{doc}：{os.path.basename(path)} が無い")
+        got = {}
+        for r in htd.read_tsv(path, TANTOU_YOMI_COLS):
+            got.setdefault(int(r["page"]), []).append((int(r["n"]), r["ji"]))
+        for page, xs in got.items():
+            if [n for n, _ in xs] != list(range(1, len(xs) + 1)):
+                raise Stop(f"{doc}：{os.path.basename(path)} の p.{page} の n が 1 から順でない")
+        out[who] = {p: [j for _, j in xs] for p, xs in got.items()}
+    return out
+
+
+def merge_tantou(xa, xb):
+    """担当部署の欄の2人の読み（13.17 の「起票」）。(行 [(ji, note)] か None, シートの note, 違いの一覧)。"""
+    if len(xa) != len(xb):
+        return None, f"{COUNT_DIFF}（a {len(xa)}、b {len(xb)}）。担当部署の欄の行は書いていない", \
+            [f"欄の数：a {len(xa)}、b {len(xb)}"]
+    rows, diffs = [], []
+    for n, (x, y) in enumerate(zip(xa, xb), 1):
+        if x == y:
+            rows.append((x, ""))
+        else:
+            rows.append(("", dnote("ji", x, y)))
+            diffs.append(f"欄{n} ji：a「{x}」 b「{y}」")
+    return rows, "", diffs
+
+
+def place_tantou_yomi(root, outdir, out=print):
+    """読み手の出力（<a|b>-taba-<N>.tsv）を検査し、報告書ごと・読み手ごとの tantou-a.tsv・tantou-b.tsv に置く（13.17）。
+    字のある欄が無い画像の行（n と ji が空）は置かない。合わないものがあれば何も書かずに止まる。"""
+    files = sorted(f for f in os.listdir(outdir) if re.fullmatch(r"[ab]-taba-[0-9]+\.tsv", f))
+    if not files:
+        raise Stop(f"{outdir} に <a|b>-taba-<N>.tsv が無い")
+    errs = []
+    got = {"a": {}, "b": {}}
+    seen = {"a": set(), "b": set()}
+    for fn in files:
+        who = fn[0]
+        rows = htd.read_tsv(os.path.join(outdir, fn), OUT_COLS)
+        for i, r in enumerate(rows, 2):
+            if not re.fullmatch(r"[1-9][0-9]*", r["page"]):
+                errs.append(f"{fn} {i}行目：page が数でない")
+                continue
+            k = (r["doc"], int(r["page"]))
+            if r["n"] == "":
+                if r["ji"]:
+                    errs.append(f"{fn} {i}行目：n が空なのに ji がある")
+                if k in seen[who]:
+                    errs.append(f"{fn} {i}行目：{k[0]} p.{k[1]} の行が2回出る")
+                seen[who].add(k)
+                continue
+            if not re.fullmatch(r"[1-9][0-9]*", r["n"]):
+                errs.append(f"{fn} {i}行目：n が数でない")
+                continue
+            if not r["ji"]:
+                errs.append(f"{fn} {i}行目：ji が空（読めない字のある欄。表に置く前に人が見る）")
+            xs = got[who].setdefault(k, [])
+            if k in seen[who] and not xs:
+                errs.append(f"{fn} {i}行目：{k[0]} p.{k[1]} の行が続いていない")
+            seen[who].add(k)
+            xs.append((int(r["n"]), r["ji"], r["memo"]))
+    for who in "ab":
+        for k, xs in got[who].items():
+            if [n for n, _, _ in xs] != list(range(1, len(xs) + 1)):
+                errs.append(f"{who}：{k[0]} p.{k[1]} の n が 1 から順でない")
+    docs = sorted({d for who in "ab" for d, _ in seen[who]})
+    for doc in docs:
+        if not os.path.isdir(yomi_dir(root, doc)):
+            errs.append(f"{doc}：シートの読みが無い")
+            continue
+        want = {(doc, p) for p in load_yomi(root, doc)}
+        for who in "ab":
+            have = {k for k in seen[who] if k[0] == doc}
+            for k in sorted(want - have):
+                errs.append(f"{who}：{doc} p.{k[1]} の行が無い")
+            for k in sorted(have - want):
+                errs.append(f"{who}：{doc} p.{k[1]} はシートの読みに無い")
+    if errs:
+        raise Stop("読み手の出力が合わない：\n  " + "\n  ".join(errs))
+    for doc in docs:
+        for who in "ab":
+            rows = [dict(page=str(p), n=str(n), ji=j, memo=m)
+                    for (d, p), xs in sorted(got[who].items()) if d == doc for n, j, m in xs]
+            write_table(os.path.join(yomi_dir(root, doc), f"tantou-{who}.tsv"), TANTOU_YOMI_COLS, rows)
+        out(f"{doc}：シート {len([k for k in seen['a'] if k[0] == doc])}、"
+            f"欄 a {sum(len(xs) for k, xs in got['a'].items() if k[0] == doc)}、"
+            f"b {sum(len(xs) for k, xs in got['b'].items() if k[0] == doc)}")
+    return 0
+
+
 def items(y, ran):
     sec = dict((r, s) for r, s, _ in RAN)[ran]
     return list(y.get(sec, {}).get(ran, []))
@@ -466,7 +572,7 @@ def diff_open(r):
         return False
     hc = human_cols(note)
     for part in note.split("。"):
-        if DIFF not in part:
+        if DIFF not in part or part.startswith(COUNT_DIFF):   # 欄の数の違いは、担当部署の欄の照合で見る
             continue
         m = re.match(r"^([^\s。]+) は" + DIFF, part)
         if not m:
@@ -552,35 +658,39 @@ def merge(a, b, where):
 def build(root, doc):
     pg = Pages(root, doc)
     yomi = load_yomi(root, doc)
-    sheets, kpis, buns, diffs = [], [], [], []
-    rep = dict(tantou2=[], tantou_ng=[], tani_blank=[], heads=[], split=[], kijun_apart=[], diffs=[])
+    ty = load_tantou_yomi(root, doc)
+    sheets, kpis, buns, tantous, diffs = [], [], [], [], []
+    rep = dict(tantou2=[], tantou_ng=[], tantou_none=ty is None, tani_blank=[], heads=[], split=[], kijun_apart=[],
+               diffs=[])
     for page in sorted(yomi):
         a, b = yomi[page]
         m, d, split = merge(a, b, f"{doc} p.{page}")
         diffs += d
         rep["diffs"] += d
         rr = reread_sheet(pg, page, doc)
-        names, ok, why = read_tantou(pg, page)
         notes = list(m["sheet_note"])
+        if ty is not None:
+            trs, tn, td = merge_tantou(ty["a"].get(page, []), ty["b"].get(page, []))
+            if tn:
+                notes.append(tn)
+            for x in td:
+                rep["diffs"].append(f"{doc} p.{page} 担当部署の{x}")
+                rep["tantou_ng"].append((page, x))
+            for n, (ji, note) in enumerate(trs or [], 1):
+                tantous.append(dict(doc=doc, page=str(page), n=str(n), ji=ji, note=note))
+            if trs and len(trs) > 1:
+                rep["tantou2"].append((page, "・".join(f"「{j}」" for j, _ in trs)))
         hs = heads(pg, page)
         m["bun"] = combine(m["bun"], matome_head(hs, doc), f"{doc} p.{page}")
         hn = head_note(hs, doc)
         if hn:
             notes.append(hn)
             rep["heads"].append((page, hn))
-        if ok and names:
-            tantou = "・".join(names)
-            if len(names) > 1:
-                rep["tantou2"].append((page, tantou))
-        else:
-            tantou = m["tantou"]
-            notes.append("担当部署の欄が2つ以上あるかは、画像で確かめていない")
-            rep["tantou_ng"].append((page, why))
         dn = dup_note([(ran, n, x) for ran in RAN_ORDER for n, (x, _) in enumerate(m["bun"][ran], 1)])
         if dn:
             notes.append(dn)
         sheets.append(dict(doc=doc, page=str(page), insatsu_page=rr["insatsu_page"], kihon_no=m["kihon_no"],
-                           kihon=m["kihon"], no=m["no"], name=m["name"], houkou=m["houkou"], tantou=tantou,
+                           kihon=m["kihon"], no=m["no"], name=m["name"], houkou=m["houkou"],
                            tasseido=m["tasseido"], kekka=m["kekka"], note=join_note(*notes)))
         units = unit_tokens(pg, page)
         src = pg.flat2(page)
@@ -606,7 +716,7 @@ def build(root, doc):
                 buns.append(dict(doc=doc, page=str(page), no=m["no"], ran=ran, n=str(n), line=line, note=note))
             if ran in split:
                 rep["split"].append((page, ran, split[ran]))
-    return sheets, kpis, buns, diffs, rep
+    return sheets, kpis, buns, tantous, diffs, rep
 
 
 def keep_human(rows, old_rows, keys, cols, decided=()):
@@ -633,6 +743,32 @@ def keep_human(rows, old_rows, keys, cols, decided=()):
     return kept
 
 
+def load_old_sheet(root):
+    """既存の senryaku-sheet。列 tantou のある前の形（2026-11-29 まで）でも読む（人が書いた値を保つため）。"""
+    path = os.path.join(struct_dir(root), "senryaku-sheet.tsv")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        head = f.readline().rstrip("\n").split("\t")
+    return htd.read_tsv(path, OLD_SHEET_COLS if head == OLD_SHEET_COLS else SHEET_COLS)
+
+
+def keep_human_count(T, old_T, S):
+    """欄の数が2人の読みで違って行を書かないシートで、既存の欄の行のどれにも「人が画像で決めた：ji」があれば保つ（13.17）。"""
+    kept = []
+    have = {(r["doc"], r["page"]) for r in T}
+    for s in S:
+        k = (s["doc"], s["page"])
+        if COUNT_DIFF not in s["note"] or k in have:
+            continue
+        olds = [r for r in old_T if (r["doc"], r["page"]) == k]
+        if olds and all("ji" in human_cols(r["note"]) for r in olds):
+            T.extend(dict(r) for r in olds)
+            kept.append(f"{k[0]}/{k[1]} 担当部署の欄 {len(olds)}")
+    T.sort(key=lambda r: (r["doc"], int(r["page"]), int(r["n"])))
+    return kept
+
+
 OLD_KPI_COLS = ["doc", "page", "no", "shihyo_n", "shihyo", "nendo", "mokuhyo", "jisseki", "tasseiritsu", "tani", "note"]
 
 
@@ -656,33 +792,40 @@ def kian(root=ROOT, out=print):
     docs = yomi_docs(root)
     if not docs:
         raise Stop("data/struct/yomi/senryaku/ に読みが無い")
-    S, K, B, D, reps = [], [], [], [], {}
+    S, K, B, T, D, reps = [], [], [], [], [], {}
     for doc in docs:
-        s, k, b, d, rep = build(root, doc)
+        s, k, b, t, d, rep = build(root, doc)
         S += s
         K += k
         B += b
+        T += t
         D += d
         reps[doc] = rep
-    kept = keep_human(S, kozo.load_table(root, "senryaku-sheet"), ("doc", "page"), ["insatsu_page"],
+    kept = keep_human(S, load_old_sheet(root), ("doc", "page"), ["insatsu_page"],
                       ["kihon_no", "kihon", "no", "name", "houkou", "tasseido", "kekka"])
     kept += keep_human(K, load_old_kpi(root), ("doc", "page", "shihyo_n", "shu", "nendo"), ["tani"],
                        ["shihyo", "mokuhyo", "jisseki", "tasseiritsu"])
     kept += keep_human(B, kozo.load_table(root, "senryaku-bun"), ("doc", "page", "ran", "n"), [], ["line"])
+    old_T = kozo.load_table(root, "senryaku-tantou")
+    kept += keep_human(T, old_T, ("doc", "page", "n"), [], ["ji"])
+    kept += keep_human_count(T, old_T, S)
     sd = struct_dir(root)
     write_table(os.path.join(sd, "senryaku-sheet.tsv"), SHEET_COLS, S)
     write_table(os.path.join(sd, "senryaku-kpi.tsv"), KPI_COLS, K)
     write_table(os.path.join(sd, "senryaku-bun.tsv"), BUN_COLS, B)
-    out(f"senryaku-sheet {len(S)} 行、senryaku-kpi {len(K)} 行、senryaku-bun {len(B)} 行")
+    write_table(os.path.join(sd, "senryaku-tantou.tsv"), TANTOU_COLS, T)
+    out(f"senryaku-sheet {len(S)} 行、senryaku-kpi {len(K)} 行、senryaku-bun {len(B)} 行、senryaku-tantou {len(T)} 行")
     for doc, rep in reps.items():
         out(f"{doc}：シート {sum(1 for r in S if r['doc'] == doc)}、"
             f"指標 {len({(r['page'], r['shihyo_n']) for r in K if r['doc'] == doc})}、"
             f"KPI の行 {sum(1 for r in K if r['doc'] == doc)}、項目 {sum(1 for r in B if r['doc'] == doc)}")
         out(f"  2人の読みが違う値（書いていない）{len(rep['diffs'])}" + "".join(f"\n    {x}" for x in rep["diffs"]))
-        out(f"  担当部署を2つ以上読めたシート {len(rep['tantou2'])}：" +
-            " ".join(f"p.{p}（{t}）" for p, t in rep["tantou2"]))
-        out(f"  担当部署の照らし合わせが合わないシート {len(rep['tantou_ng'])}" +
-            "".join(f"\n    p.{p}：{w}" for p, w in rep["tantou_ng"]))
+        if rep["tantou_none"]:
+            out("  担当部署の欄の読み（tantou-a.tsv・tantou-b.tsv）が無い。担当部署の欄の行は書いていない")
+        else:
+            out(f"  担当部署の欄 {sum(1 for r in T if r['doc'] == doc)}、欄が2つ以上のシート {len(rep['tantou2'])}")
+            out(f"  担当部署の欄で2人の読みが違うシート {len(rep['tantou_ng'])}" +
+                "".join(f"\n    p.{p}：{w}" for p, w in rep["tantou_ng"]))
         ny = sum(1 for r in K if r["doc"] == doc and r["shu"] == "nendo" and is_report_year(r["nendo"], doc))
         out(f"  tani：報告書の年度の行 {ny}、書いた {ny - len(rep['tani_blank'])}、空 {len(rep['tani_blank'])}" +
             "".join(f"\n    p.{p} 指標{n}「{s}」：{w}" for p, n, s, w in rep["tani_blank"]))
@@ -698,6 +841,10 @@ def kian(root=ROOT, out=print):
 
 
 # ---- 段1・段2 の照合 ----
+
+def tid(r):
+    return f"{r['doc']}/{r['page']}/{r['n']}"
+
 
 def sid(r):
     return f"{r['doc']}/{r['page']}"
@@ -722,6 +869,12 @@ class Src:
             self.c[k] = Pages(self.root, doc)
         return self.c[k]
 
+    def tantou_yomi(self, doc):
+        k = ("t", doc)
+        if k not in self.c:
+            self.c[k] = load_tantou_yomi(self.root, doc) if os.path.isdir(yomi_dir(self.root, doc)) else None
+        return self.c[k]
+
     def yomi(self, doc):
         k = ("y", doc)
         if k not in self.c:
@@ -729,8 +882,11 @@ class Src:
         return self.c[k]
 
 
-def check(S, K, B, src):
-    """段1（と KPI の段2）。行ごとに {fails:[(列, 理由)], agree}、シートごとに {pts, why}。"""
+def check(S, K, B, src, T=None):
+    """段1（と KPI・担当部署の欄の段2）。行ごとに {fails:[(列, 理由)], agree}、シートごとに {pts, why}。
+    T（担当部署の欄の行）を渡さなければ、src の data/struct/senryaku-tantou.tsv を読む。"""
+    if T is None:
+        T = kozo.load_table(src.root, "senryaku-tantou")
     res = {}
     sheet_pts = {}
 
@@ -743,7 +899,9 @@ def check(S, K, B, src):
         st(kid(r))
     for r in B:
         st(bid(r))
-    docs = sorted({r["doc"] for r in S + K + B})
+    for r in T:
+        st(tid(r))
+    docs = sorted({r["doc"] for r in S + K + B + T})
     for doc in docs:
         pg = src.pages(doc)
         yomi = src.yomi(doc)
@@ -762,12 +920,14 @@ def check(S, K, B, src):
             for k, r in enumerate(rs, 1):
                 if r["no"] != str(k):
                     st(sid(r))["fails"].append(("no", f"基本目標 {r['kihon_no']} の {k} つめの番号が「{r['no']}」"))
-        pages = sorted({int(r["page"]) for r in S + K + B if r["doc"] == doc})
+        pages = sorted({int(r["page"]) for r in S + K + B + T if r["doc"] == doc})
+        ty = src.tantou_yomi(doc)
         for page in pages:
             sp = sheet_pts.setdefault((doc, page), dict(pts=0, why=[], nshihyo=0, tantou2=False, heads=False))
             srow = next((r for r in srows if r["page"] == str(page)), None)
             krows = [r for r in K if r["doc"] == doc and r["page"] == str(page)]
             brows = [r for r in B if r["doc"] == doc and r["page"] == str(page)]
+            trows = sorted([r for r in T if r["doc"] == doc and r["page"] == str(page)], key=lambda r: int(r["n"]))
             src2 = pg.flat2(page)
             srcl = pg.flat_left(page)
             y = yomi.get(page)
@@ -780,6 +940,8 @@ def check(S, K, B, src):
             if srow is None:
                 for r in krows + brows:
                     st(kid(r) if r in krows else bid(r))["fails"].append(("page", "シートの行が無い"))
+                for r in trows:
+                    st(tid(r))["fails"].append(("page", "シートの行が無い"))
                 continue
             s = st(sid(srow))
             # (1) 読み直し
@@ -792,13 +954,8 @@ def check(S, K, B, src):
                     s["fails"].append((c, "text_raw から読み直せない"))
                 elif srow[c] != rr[c]:
                     s["fails"].append((c, f"text_raw から読み直した値「{rr[c]}」と違う"))
-            names, ok, why = read_tantou(pg, page)
-            if not ok:
-                s["fails"].append(("tantou", f"担当部署の照らし合わせが合わない（{why}）"))
-            elif srow["tantou"] != "・".join(names):
-                s["fails"].append(("tantou", f"text_raw から読み直した値「{'・'.join(names)}」と違う"))
-            if len(srow["tantou"].split("・")) > 1:
-                sp["tantou2"] = True
+            # (6) 担当部署の欄
+            check_tantou(s, srow, trows, ty, page, pg, src2, st, sp)
             hn = head_note(hs, doc)
             if hn:
                 sp["heads"] = True
@@ -813,8 +970,6 @@ def check(S, K, B, src):
                         continue
                     if srow[c] != merged[c]:
                         s["fails"].append((c, f"読みの値「{merged[c]}」と違う"))
-                if srow["tantou"].split("・")[0] != merged["tantou"]:
-                    s["fails"].append(("tantou", f"1つめが読みの値「{merged['tantou']}」と違う"))
             # KPI
             units = unit_tokens(pg, page)
             labels = year_labels(pg, page)
@@ -988,6 +1143,112 @@ def check(S, K, B, src):
     return res, sheet_pts
 
 
+def check_tantou(s, srow, trows, ty, page, pg, src2, st, sp):
+    """13.17 の段1 (6) と、担当部署の欄の段2（2人の読みが同じ）。"""
+    sp["tantou2"] = len(trows) >= 2
+    sp["ntantou"] = len(trows)
+    if COUNT_DIFF in srow["note"] and not (trows and all("ji" in human_cols(r["note"]) for r in trows)):
+        s["fails"].append(("tantou", COUNT_DIFF))
+    if not trows:
+        s["fails"].append(("tantou", "担当部署の欄の行が無い"))
+        return
+    ts = [st(tid(r)) for r in trows]
+    for k, (r, t) in enumerate(zip(trows, ts), 1):
+        if r["n"] != str(k):
+            t["fails"].append(("n", "n が 1 から順でない"))
+        if diff_open(r):
+            t["fails"].append(("note", DIFF))
+        if not r["ji"]:
+            t["fails"].append(("ji", "空"))
+        elif flat(r["ji"]) not in src2:
+            t["fails"].append(("ji", f"「{r['ji']}」が text_raw に無い"))
+    # (b) 2人の読みとの照合と段2
+    if ty is None:
+        for t in ts:
+            t["fails"].append(("doc", "担当部署の欄の読みが無い"))
+    else:
+        xa, xb = ty["a"].get(page, []), ty["b"].get(page, [])
+        human_all = all("ji" in human_cols(r["note"]) for r in trows)
+        if len(xa) != len(xb) or len(trows) != len(xa):
+            if not human_all:
+                for t in ts:
+                    t["fails"].append(("n", f"欄の数 {len(trows)} が読み（a {len(xa)}、b {len(xb)}）と違う"))
+        else:
+            for r, t, x, y in zip(trows, ts, xa, xb):
+                w = x if x == y else ""
+                if w == "" and "ji" in human_cols(r["note"]):
+                    continue
+                if r["ji"] != w:
+                    t["fails"].append(("ji", f"読みの値「{w}」と違う"))
+                if x == y:
+                    t["agree"] = True
+    # (c) 漏れの照らし合わせ
+    joined = flat("".join(r["ji"] for r in trows))
+    miss = [c for c in tantou_cands(pg, page) if flat(c) not in joined]
+    if miss:
+        for t in ts:
+            t["fails"].append(("ji", "text_raw の担当部署の字「" + "」「".join(miss) + "」が、どの欄の字にも無い"))
+
+
+def jiki_sheets(T, src):
+    """欄の字に時期の字があるシート（13.17 の段4 (a)）。2人の読みが違って空にした欄は、どちらかの読みの字で見る。"""
+    out = set()
+    for r in T:
+        if RE_JIKI.search(r["ji"]):
+            out.add((r["doc"], int(r["page"])))
+    for doc in {r["doc"] for r in T}:
+        ty = src.tantou_yomi(doc)
+        if not ty:
+            continue
+        for who in "ab":
+            for page, xs in ty[who].items():
+                if any(RE_JIKI.search(x) for x in xs):
+                    out.add((doc, page))
+    return out
+
+
+RE_H4T_DONE = re.compile(H4T + " 欄が2つ以上")
+
+
+def pick_tantou_h4(T, src, old_ledger):
+    """担当部署の欄の H4 に当たるもの（13.17 の段4）。{(doc, page): 理由}。"""
+    rows = {}
+    for r in T:
+        rows.setdefault((r["doc"], int(r["page"])), []).append(r)
+    jiki = jiki_sheets(T, src)
+    out = {k: "時期の字がある" for k in jiki}
+    done = {}
+    for o in old_ledger:
+        if o["table"] == "senryaku-tantou" and o["reviewer"] and not o["reviewer"].startswith("auto:") \
+                and RE_H4T_DONE.search(o["note"]):
+            d, p, _ = o["row"].split("/")
+            done[d] = (d, int(p))
+    for doc in sorted({d for d, _ in rows}):
+        if doc in done and done[doc] in rows:
+            out.setdefault(done[doc], "欄が2つ以上")
+            continue
+        cands = [k for k, rs in rows.items() if k[0] == doc and len(rs) >= 2 and k not in jiki]
+        if cands:
+            out[sorted(cands, key=lambda k: (-len(rows[k]), k[1]))[0]] = "欄が2つ以上"
+    for k in sorted(TANTOU_KAKUNIN):
+        if k in rows or any((r["doc"], int(r["page"])) == k for r in T):
+            out.setdefault(k, "列 tantou で要人確認だった")
+    return out
+
+
+def old_without_tantou(o):
+    """前の台帳のシートの行（列 tantou がある）から、tantou を除いて作り直した key（13.17 の引き継ぎ）。無ければ None。"""
+    cols = o["cols"].split(",")
+    if o["table"] != "senryaku-sheet" or "tantou" not in cols:
+        return None
+    vals = o["value"].split("|")
+    if len(vals) != len(cols):
+        return None
+    i = cols.index("tantou")
+    cols, vals = cols[:i] + cols[i + 1:], vals[:i] + vals[i + 1:]
+    return row_key(o["table"], o["row"], ",".join(cols), "|".join(vals), o["unit"], o["source"])
+
+
 def pick_h4(sheet_pts):
     """報告書1冊ごとに3枚（13.17）。{(doc, page): (種類, 点, 理由)}。"""
     chosen = {}
@@ -1031,17 +1292,24 @@ def kept_h4(sheet_pts, old_ledger):
     return out
 
 
-def audit(S, K, B, res, sheet_pts, old_ledger, today=TODAY):
+def audit(S, K, B, res, sheet_pts, old_ledger, today=TODAY, T=(), h4t=None):
+    h4t = h4t or {}
     h4 = pick_h4(sheet_pts)
     done = kept_h4(sheet_pts, old_ledger)
     for doc in {d for d, _ in done}:
         h4 = {k: v for k, v in h4.items() if k[0] != doc}
         h4.update({k: v for k, v in done.items() if k[0] == doc})
     old = {r["key"]: r for r in old_ledger}
+    # 列 tantou をやめたときの引き継ぎ：人の印のある前のシートの行は、tantou を除いた key でも引く（13.17）
+    for r in old_ledger:
+        if r["reviewer"] and not r["reviewer"].startswith("auto:"):
+            k = old_without_tantou(r)
+            if k and k not in old:
+                old[k] = r
     out = []
     stats = dict(pdftext=0, ai=0, ng=0)
     for table, rows, idf, cols in (("senryaku-sheet", S, sid, SHEET_AUDIT), ("senryaku-kpi", K, kid, KPI_AUDIT),
-                                   ("senryaku-bun", B, bid, BUN_AUDIT)):
+                                   ("senryaku-bun", B, bid, BUN_AUDIT), ("senryaku-tantou", T, tid, TANTOU_AUDIT)):
         for r in rows:
             s = res[idf(r)]
             value = "|".join(r[c] for c in cols)
@@ -1051,13 +1319,16 @@ def audit(S, K, B, res, sheet_pts, old_ledger, today=TODAY):
             key = row_key(table, idf(r), ",".join(cols), value, unit, source)
             good = not s["fails"]
             notes = []
-            if (r["doc"], page) in h4:
+            if table == "senryaku-tantou":
+                if (r["doc"], page) in h4t:
+                    notes.append(f"要人確認:{H4T} {h4t[(r['doc'], page)]}")
+            elif (r["doc"], page) in h4:
                 kind, pts, why = h4[(r["doc"], page)]
                 notes.append(f"要人確認:H4 {pts}点 {kind}" + ("（" + "・".join(why) + "）" if why else ""))
             reviewer = "auto:pdftext"
             if not good:
                 notes.insert(0, "要人確認:段1 " + "・".join(f"{c}：{m}" for c, m in s["fails"]))
-            elif table == "senryaku-kpi":
+            elif table in ("senryaku-kpi", "senryaku-tantou"):
                 if s["agree"]:
                     reviewer = "auto:ai"
                 else:
@@ -1083,7 +1354,7 @@ def audit(S, K, B, res, sheet_pts, old_ledger, today=TODAY):
 
 
 def load_all(root):
-    S = kozo.load_table(root, "senryaku-sheet")
+    S = load_old_sheet(root)
     K = kozo.load_table(root, "senryaku-kpi")
     B = kozo.load_table(root, "senryaku-bun")
     if not S:
@@ -1093,11 +1364,13 @@ def load_all(root):
 
 def senryaku_check(root=ROOT, out=print, today=TODAY):
     S, K, B = load_all(root)
+    T = kozo.load_table(root, "senryaku-tantou")
     src = Src(root)
-    res, sp = check(S, K, B, src)
+    res, sp = check(S, K, B, src, T)
     path = os.path.join(struct_dir(root), "audit", "senryaku.tsv")
     old = htd.read_tsv(path, AUDIT_COLS) if os.path.exists(path) else []
-    led, stats, h4 = audit(S, K, B, res, sp, old, today)
+    h4t = pick_tantou_h4(T, src, old)
+    led, stats, h4 = audit(S, K, B, res, sp, old, today, T, h4t)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     write_table(path, AUDIT_COLS, led)
     out(f"台帳の行 {len(led)}：段1 で一致 {stats['pdftext']}（auto:pdftext）、段2 で一致 {stats['ai']}（auto:ai）、"
@@ -1108,15 +1381,19 @@ def senryaku_check(root=ROOT, out=print, today=TODAY):
     out(f"要人確認:H4 のシート {len(h4)}（行 {sum(1 for r in led if '要人確認:H4' in r['note'])}）")
     for (doc, page), (kind, pts, why) in sorted(h4.items()):
         out(f"  {doc}/{page}\t{kind}\t{pts}点\t{'・'.join(why)}")
+    out(f"要人確認:{H4T} のシート {len(h4t)}（行 {sum(1 for r in led if '要人確認:' + H4T in r['note'])}）")
+    for (doc, page), why in sorted(h4t.items()):
+        out(f"  {doc}/{page}\t{why}\t欄 {sum(1 for r in T if r['doc'] == doc and r['page'] == str(page))}")
     out(f"台帳：{os.path.relpath(path, root)}。終了コード 0")
     return 0, res, led, stats
 
 
 # ---- 段1 の道具の確かめ ----
 
-MUTATIONS = ["取り組みの名前の字を変える", "担当部署の2つめを抜く", "KPIの達成度を変える", "検証結果を変える",
+MUTATIONS = ["取り組みの名前の字を変える", "担当部署の欄を抜く", "KPIの達成度を変える", "検証結果を変える",
              "印刷のページ番号を変える", "KPI の値を変える", "目標と実績を入れ替える", "単位を変える",
-             "年度の行を抜く", "項目の字を変える", "項目を抜く", "目標値の行の値を変える", "まとめた見出しの注を消す"]
+             "年度の行を抜く", "項目の字を変える", "項目を抜く", "目標値の行の値を変える", "まとめた見出しの注を消す",
+             "担当部署の欄の字を変える"]
 
 
 def spread(rows, n=8):
@@ -1139,18 +1416,20 @@ def selftest(root=ROOT, out=print):
             data_root = tmp
             out("data/struct/ に表が無いので、tools/test_kozo_senryaku.py の見本で確かめる")
         S, K, B = load_all(data_root)
+        T = kozo.load_table(data_root, "senryaku-tantou")
         src = Src(data_root)
-        base, _ = check(S, K, B, src)
+        base, _ = check(S, K, B, src, T)
         total = [0] * len(MUTATIONS)
         found = [0] * len(MUTATIONS)
         missed = []
         cS = [r for r in S if not base[sid(r)]["fails"]]
         cK = [r for r in K if not base[kid(r)]["fails"]]
         cB = [r for r in B if not base[bid(r)]["fails"]]
+        cT = [r for r in T if not base[tid(r)]["fails"]]
 
-        def run(n, S2, K2, B2, targets, label):
+        def run(n, S2, K2, B2, targets, label, T2=None):
             total[n] += 1
-            res, _ = check(S2, K2, B2, src)
+            res, _ = check(S2, K2, B2, src, T if T2 is None else T2)
             if any(res.get(k, {}).get("fails") for k in targets):
                 found[n] += 1
             else:
@@ -1170,7 +1449,16 @@ def selftest(root=ROOT, out=print):
             return f
 
         mut(0, "S", cS, sid, setc("name", lambda v: v[:-1] + ("あ" if v[-1:] != "あ" else "い")))
-        mut(1, "S", [r for r in cS if "・" in r["tantou"]], sid, setc("tantou", lambda v: v.split("・")[0]))
+        multi = [r for r in cT if r["n"] != "1"]
+        for r in spread(multi):
+            T2 = [x for x in copy.deepcopy(T) if tid(x) != tid(r)]
+            same = [tid(x) for x in T2 if (x["doc"], x["page"]) == (r["doc"], r["page"])] + [f"{r['doc']}/{r['page']}"]
+            run(1, copy.deepcopy(S), copy.deepcopy(K), copy.deepcopy(B), same, tid(r), T2)
+        for r in spread(cT):
+            T2 = copy.deepcopy(T)
+            x = T2[T.index(r)]
+            x["ji"] = x["ji"][:-1] + ("館" if x["ji"][-1:] != "館" else "課")
+            run(13, copy.deepcopy(S), copy.deepcopy(K), copy.deepcopy(B), [tid(r)], tid(r), T2)
         mut(2, "S", cS, sid, setc("tasseido", lambda v: "9" + v))
         mut(3, "S", cS, sid, setc("kekka", lambda v: "A" if v != "A" else "B"))
         mut(4, "S", cS, sid, setc("insatsu_page", lambda v: str(int(v) + 1) if v else "1"))
@@ -1217,6 +1505,8 @@ def main(argv):
             return senryaku_check()[0]
         if len(argv) == 2 and argv[1] == "senryaku-selftest":
             return selftest()
+        if len(argv) == 3 and argv[1] == "senryaku-tantou-yomi":
+            return place_tantou_yomi(ROOT, argv[2])
     except Stop as e:
         print(f"止めた：{e}", file=sys.stderr)
         return 2
