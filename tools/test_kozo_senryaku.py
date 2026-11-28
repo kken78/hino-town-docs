@@ -140,7 +140,7 @@ A
 また、続きの文。
 ●実施していること
 ・見本の実施。
-●実施できていないこと
+●実施できていないこと・実施が困難なこと
 ・見本のできていないこと。
 ●基本目標、基本的方向を踏まえて
 ・見本の踏まえて二。
@@ -261,7 +261,10 @@ class TestKian(Base):
         self.assertEqual((s1["insatsu_page"], s2["insatsu_page"]), ("10", "12"))
         self.assertEqual((s1["kekka"], s2["kekka"], s2["tasseido"]), ("B", "A", "99.0%"))
         self.assertEqual(s1["note"], "")
-        self.assertIn("欄の見出しが決まりと違う：「●実施していること」", s2["note"])
+        self.assertIn("欄の見出しが決まりと違う：「●実施していること」・「●実施できていないこと・実施が困難なこと」", s2["note"])
+        # まとめた見出しが表す2つの決まりの見出しは「決まりの見出しが無い」に挙げない
+        self.assertIn("決まりの見出しが無い：「●実施したことの成果や効果」", s2["note"])
+        self.assertNotIn("「●実施が困難なこと」", s2["note"])
 
     def test_tani(self):
         got = [(r["page"], r["nendo"], r["tani"]) for r in self.K if r["tani"]]
@@ -278,7 +281,39 @@ class TestKian(Base):
         c = [r for r in self.B if r["page"] == "4" and r["ran"] == "comment"]
         self.assertEqual([r["line"] for r in c], ["見本のコメントの一つめ。", "また、続きの文。"])
         self.assertIn("項目の区切りは2人の読みで違う（a の 2、b の 1）", c[0]["note"])
-        self.assertFalse([r for r in self.B if r["page"] == "4" and r["ran"] == "konnan"])
+        # まとめた見出しのシートは、項目を dekiteinai と konnan の両方に入れ、注を書く
+        de = [r for r in self.B if r["page"] == "4" and r["ran"] == "dekiteinai"]
+        ko = [r for r in self.B if r["page"] == "4" and r["ran"] == "konnan"]
+        self.assertEqual([r["line"] for r in de], ["見本のできていないこと。"])
+        self.assertEqual([r["line"] for r in ko], ["見本のできていないこと。"])
+        for r in de + ko:
+            self.assertEqual(r["note"], "原典では、見出し「●実施できていないこと・実施が困難なこと」の下に、ひとまとめに書かれている")
+        self.assertFalse([r for r in self.B if r["page"] == "2" and "ひとまとめ" in r["note"]])
+
+    def test_matome_check(self):
+        """まとめた見出しの注を消す・片方の欄の項目を変えると、段1 で合わない。"""
+        B = copy.deepcopy(self.B)
+        ko = next(r for r in B if r["page"] == "4" and r["ran"] == "konnan")
+        ko["note"] = ""
+        self.assertIn("note", self.fails(ks.bid(ko), B=B))
+        B = copy.deepcopy(self.B)
+        ko = next(r for r in B if r["page"] == "4" and r["ran"] == "konnan")
+        ko["line"] = "見本の課題二。"
+        self.assertTrue(self.fails(ks.bid(ko), B=B))
+        # まとめた見出しでないシートに注を付けると合わない
+        B = copy.deepcopy(self.B)
+        r2 = next(r for r in B if r["page"] == "2" and r["ran"] == "dekiteinai")
+        r2["note"] = "原典では、見出し「●実施できていないこと・実施が困難なこと」の下に、ひとまとめに書かれている"
+        self.assertIn("note", self.fails(ks.bid(r2), B=B))
+
+    def test_dup_note(self):
+        """同じ欄に同じ字の項目があるシートは、シートの note に注を書き、段1 で確かめる。"""
+        self.assertEqual(ks.dup_note([("kongo", 1, "あ"), ("kongo", 2, "い"), ("kongo", 3, "あ"), ("kongo", 4, "い")]),
+                         "同じ欄に同じ字の項目がある：kongo 1・3、kongo 2・4")
+        self.assertEqual(ks.dup_note([("kongo", 1, "あ"), ("kadai", 1, "あ")]), "")
+        S = copy.deepcopy(self.S)
+        S[0]["note"] = "同じ欄に同じ字の項目がある：kongo 1・2"
+        self.assertIn("note", self.fails(ks.sid(S[0]), S=S))
 
     def test_disagreement_not_written(self):
         b = yomi_sheets()
@@ -484,6 +519,14 @@ class TestAudit(Base):
         self.assertEqual(h4b[(DOC, 4)][0], "欄の見出しが決まりと違う")
         self.assertEqual(sorted(p for d, p in h4b if d == DOC1), sorted(p for d, p in h4 if d == DOC1))
         self.assertFalse([r for r in led2 if r["row"].startswith(f"{DOC}/2") and "H4" in r["note"]])
+        # 人が追加で確認したシート（「H4 追加 <枠の種類>」）も保つ
+        for r in led2:
+            if r["row"] == f"{DOC}/2":
+                r["checked"], r["reviewer"], r["date"] = "✓", "someone", "2026-11-29"
+                r["note"] = "H4 追加 指標が最も多い（見本）。人が確認：一致（2026-11-29）"
+        _, _, h4c = ks.audit(S, K, B, res, sp, led2, "2026-11-30")
+        self.assertEqual(sorted(p for d, p in h4c if d == DOC), [2, 4])
+        self.assertEqual(h4c[(DOC, 2)][0], "指標が最も多い")
 
     def test_selftest(self):
         self.assertEqual(ks.selftest(self.tmp, out=lambda *a: None), 0)

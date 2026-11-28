@@ -304,10 +304,28 @@ def heads(pg, page):
     return out
 
 
+# まとめた見出し（13.17）。④の2つの見出しが1つにまとまったもの
+MATOME = "原典では、見出し「{}」の下に、ひとまとめに書かれている"
+RE_MATOME = re.compile(r"原典では、見出し「([^」]+)」の下に、ひとまとめに書かれている")
+MATOME_STD = ("●実施できていないこと", "●実施が困難なこと")
+DUP = "同じ欄に同じ字の項目がある："
+
+
+def matome_head(hs, doc):
+    """まとめた見出しの字（無ければ None）。決まりの字でなく「できていないこと」と「困難なこと」を両方含む見出し。"""
+    std = std_heads(doc)
+    got = [h for h in hs if h not in std and "できていないこと" in h and "困難なこと" in h]
+    if len(got) > 1:
+        raise Stop(f"{doc}：まとめた見出しが2つ以上ある：{got}")
+    return got[0] if got else None
+
+
 def head_note(hs, doc):
     std = std_heads(doc)
     odd = [h for h in hs if h not in std]
     lack = [h for h in std if h not in hs]
+    if matome_head(hs, doc):
+        lack = [h for h in lack if h not in MATOME_STD]
     if not odd and not lack:
         return ""
     parts = []
@@ -316,6 +334,34 @@ def head_note(hs, doc):
     if lack:
         parts.append("決まりの見出しが無い：" + "・".join(f"「{h}」" for h in lack))
     return "。".join(parts)
+
+
+def combine(bun, head, where=""):
+    """まとめた見出しのシートで、読みの項目を dekiteinai と konnan の両方に入れ、注を書く（13.17）。bun は {ran: [(line, note)]}。"""
+    if not head:
+        return bun
+    de, ko = bun.get("dekiteinai", []), bun.get("konnan", [])
+    if de and ko:
+        raise Stop(f"{where}：まとめた見出しのシートで、読みの dekiteinai と konnan の両方に項目がある")
+    note = MATOME.format(head)
+    got = [(v, join_note(note, n)) for v, n in (de or ko)]
+    out = dict(bun)
+    out["dekiteinai"], out["konnan"] = list(got), list(got)
+    return out
+
+
+def dup_note(pairs):
+    """同じ欄に同じ字の項目の注（13.17）。pairs は [(ran, n, line)]（欄の順、n の順）。"""
+    parts = []
+    for ran in RAN_ORDER:
+        rs = [(n, x) for r, n, x in pairs if r == ran and x]
+        seen = []
+        for _, x in rs:
+            if x not in seen and sum(1 for _, y in rs if y == x) > 1:
+                seen.append(x)
+        for x in seen:
+            parts.append(f"{ran} " + "・".join(str(n) for n, y in rs if y == x))
+    return DUP + "、".join(parts) if parts else ""
 
 
 def kijun_note(kijun, src):
@@ -516,7 +562,9 @@ def build(root, doc):
         rr = reread_sheet(pg, page, doc)
         names, ok, why = read_tantou(pg, page)
         notes = list(m["sheet_note"])
-        hn = head_note(heads(pg, page), doc)
+        hs = heads(pg, page)
+        m["bun"] = combine(m["bun"], matome_head(hs, doc), f"{doc} p.{page}")
+        hn = head_note(hs, doc)
         if hn:
             notes.append(hn)
             rep["heads"].append((page, hn))
@@ -528,6 +576,9 @@ def build(root, doc):
             tantou = m["tantou"]
             notes.append("担当部署の欄が2つ以上あるかは、画像で確かめていない")
             rep["tantou_ng"].append((page, why))
+        dn = dup_note([(ran, n, x) for ran in RAN_ORDER for n, (x, _) in enumerate(m["bun"][ran], 1)])
+        if dn:
+            notes.append(dn)
         sheets.append(dict(doc=doc, page=str(page), insatsu_page=rr["insatsu_page"], kihon_no=m["kihon_no"],
                            kihon=m["kihon"], no=m["no"], name=m["name"], houkou=m["houkou"], tantou=tantou,
                            tasseido=m["tasseido"], kekka=m["kekka"], note=join_note(*notes)))
@@ -721,8 +772,11 @@ def check(S, K, B, src):
             srcl = pg.flat_left(page)
             y = yomi.get(page)
             merged = None
+            hs = heads(pg, page)
+            mh = matome_head(hs, doc)
             if y:
                 merged, d, _ = merge(y[0], y[1], "")
+                merged["bun"] = combine(merged["bun"], mh, f"{doc} p.{page}")
             if srow is None:
                 for r in krows + brows:
                     st(kid(r) if r in krows else bid(r))["fails"].append(("page", "シートの行が無い"))
@@ -745,7 +799,7 @@ def check(S, K, B, src):
                 s["fails"].append(("tantou", f"text_raw から読み直した値「{'・'.join(names)}」と違う"))
             if len(srow["tantou"].split("・")) > 1:
                 sp["tantou2"] = True
-            hn = head_note(heads(pg, page), doc)
+            hn = head_note(hs, doc)
             if hn:
                 sp["heads"] = True
                 if hn.split("。")[0] not in srow["note"]:
@@ -855,7 +909,27 @@ def check(S, K, B, src):
             byran = {}
             for r in brows:
                 byran.setdefault(r["ran"], []).append(r)
-            allf = [flat(r["line"]) for r in brows]
+            # (3) まとめた見出しの注の付いた項目は、2つの欄にあっても1つと数える
+            allf = [flat(r["line"]) for r in brows if not (r["ran"] == "konnan" and RE_MATOME.search(r["note"]))]
+            # まとめた見出しの注と、同じ欄に同じ字の項目の注（13.17 の段1 の細目）
+            de = [r for r in brows if r["ran"] == "dekiteinai"]
+            ko = [r for r in brows if r["ran"] == "konnan"]
+            if mh:
+                if [r["line"] for r in de] != [r["line"] for r in ko]:
+                    for r in de + ko or [srow]:
+                        st(bid(r) if r is not srow else sid(srow))["fails"].append(
+                            ("line", "まとめた見出しのシートで dekiteinai と konnan の項目が同じでない"))
+                for r in de + ko:
+                    if MATOME.format(mh) not in r["note"]:
+                        st(bid(r))["fails"].append(("note", "まとめた見出しの注が無い"))
+            for r in brows:
+                if (not mh or r["ran"] not in ("dekiteinai", "konnan")) and RE_MATOME.search(r["note"]):
+                    st(bid(r))["fails"].append(("note", "まとめた見出しでないのに、まとめた見出しの注がある"))
+            dn = dup_note([(r["ran"], int(r["n"]), r["line"]) for r in brows])
+            if dn and dn not in srow["note"].split("。"):
+                s["fails"].append(("note", f"同じ字の項目の注が無い（{dn}）"))
+            if not dn and DUP in srow["note"]:
+                s["fails"].append(("note", "同じ欄に同じ字の項目が無いのに、注がある"))
             for r in brows:
                 t = st(bid(r))
                 if diff_open(r):
@@ -936,7 +1010,7 @@ def pick_h4(sheet_pts):
     return chosen
 
 
-RE_H4_DONE = re.compile(r"(?:^|。)H4 [0-9]+点 ([^（。]+)")
+RE_H4_DONE = re.compile(r"(?:^|。)H4 (?:[0-9]+点|追加) ([^（。]+)")
 
 
 def kept_h4(sheet_pts, old_ledger):
@@ -1042,7 +1116,7 @@ def senryaku_check(root=ROOT, out=print, today=TODAY):
 
 MUTATIONS = ["取り組みの名前の字を変える", "担当部署の2つめを抜く", "KPIの達成度を変える", "検証結果を変える",
              "印刷のページ番号を変える", "KPI の値を変える", "目標と実績を入れ替える", "単位を変える",
-             "年度の行を抜く", "項目の字を変える", "項目を抜く", "目標値の行の値を変える"]
+             "年度の行を抜く", "項目の字を変える", "項目を抜く", "目標値の行の値を変える", "まとめた見出しの注を消す"]
 
 
 def spread(rows, n=8):
@@ -1118,6 +1192,8 @@ def selftest(root=ROOT, out=print):
             run(10, copy.deepcopy(S), copy.deepcopy(K), B2, same, bid(r))
         mut(11, "K", [r for r in cK if r["shu"].startswith("mokuhyochi") and r["mokuhyo"]], kid,
             setc("mokuhyo", lambda v: "9" + v))
+        mut(12, "B", [r for r in cB if RE_MATOME.search(r["note"])], bid,
+            setc("note", lambda v: "。".join(x for x in v.split("。") if not RE_MATOME.search(x))))
         code = 0
         out("誤りの種類\t入れた数\t見つけた数")
         for i, name in enumerate(MUTATIONS):
