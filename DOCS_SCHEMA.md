@@ -1542,7 +1542,7 @@ B 施設へのまとめ
 
 - `python3 -B tools/kozo.py senryaku-kian`：`data/struct/yomi/senryaku/` の資料ごとに、2人の読みから3つの表を書く（tools/kozo_senryaku.py）。2人の読みが違う値は空にして note に書き、一覧を出す（上の「起票」）。既存の senryaku-kpi が列 shu の無い前の形なら、基準値の行を kijun、ほかを nendo として読み、人が書いた値を保つ。担当部署の2つめ以降と tani は、`data/text_raw/` から読む。道具が値を出せなかった列（insatsu_page・tani）に既存の行の人が書いた値があれば保つ（13.9）。2人の読みが違って空にした列は、既存の行（シートは doc・page、KPI は doc・page・shihyo_n・shu・nendo、項目は doc・page・ran・n で合わせる）の note の「人が画像で決めた：」にその列が挙がっていて、既存の行のその列に値があるときに、その値と note の「人が」で始まる部分を保つ
 - `python3 -B tools/kozo.py senryaku-check`：段1 の照合と段2 の判定をし、検収の台帳を書く。H4 の印も付ける
-- `python3 -B tools/kozo.py senryaku-selftest`：表に誤り（取り組みの名前・担当部署の2つめを抜く・KPIの達成度・検証結果・印刷のページ番号・KPI の値・目標と実績の入れ替え・単位・年度の行を抜く・項目の字・項目を抜く・目標値の行の値）を1つずつ入れ、段1 が見つけることを確かめる（13.10）
+- `python3 -B tools/kozo.py senryaku-selftest`：表に誤り（取り組みの名前・担当部署の2つめを抜く・KPIの達成度・検証結果・印刷のページ番号・KPI の値・目標と実績の入れ替え・単位・年度の行を抜く・項目の字・項目を抜く・目標値の行の値・まとめた見出しの注を消す）を1つずつ入れ、段1 が見つけることを確かめる（13.10）
 
 ## 14. 保存版の確かめ `data/archive.tsv`
 
