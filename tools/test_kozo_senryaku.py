@@ -20,6 +20,58 @@ import kozo  # noqa: E402
 import kozo_senryaku as ks  # noqa: E402
 
 DOC = "hyoka-r7-senryaku-kensho"
+DOC1 = "hyoka-r4-senryaku-kensho"   # 1枚が1ページの報告書の見本（13.17 の表）
+
+# 1ページの報告書の data/text_raw。1ページ目は表紙、2ページがシート
+PAGES1_RAW = [
+    """見本の報告書（1ページの形）
+1""",
+    """日野町くらし安心ひとづくり総合戦略 施策検証シート
+基本目標№ 1 基本目標 見本の基本目標 取り組みの方向 見本の方向
+取り組み№ 1 具体的な取り組み 見本の取り組み 担当部署 生涯学習課
+指標名 見本の指標
+基準値【R2】 27 回
+目標値【R7】 60 回
+年度 目標 実績 達成率
+令和3年度 30 28 93.3%
+令和4年度
+40 41
+回 回 100.0%
+KPIの達成度【KPIが複数の場合は、平均点】 ① 96.7%
+目標値【R5】 45 回
+目標値【R6】 50 回
+取り組み状況
+・見本の状況。
+A
+・見本のコメント。
+●実施していること
+・見本の実施。
+●実施できていないこと
+・特になし
+●実施が困難なこと
+・特にありません
+●基本目標、基本的方向を踏
+まえて
+・見本の踏まえて。
+●今後の課題
+・見本の課題。
+・見本の今後。
+30""",
+]
+
+
+def yomi1():
+    k = dict(shihyo="見本の指標", kijun_midashi="基準値【R2】", kijun="27 回",
+             mokuhyochi=[dict(midashi="目標値【R7】", atai="60 回")],
+             rows=[dict(nendo="令和3年度", mokuhyo="30", jisseki="28", tasseiritsu="93.3%"),
+                   dict(nendo="令和4年度", mokuhyo="40", jisseki="41", tasseiritsu="100.0%")],
+             mokuhyochi_shita=[dict(midashi="目標値【R5】", atai="45 回"), dict(midashi="目標値【R6】", atai="50 回")])
+    y = dict(pages=[2], kihon_no="1", kihon="見本の基本目標", no="1", name="見本の取り組み", houkou="見本の方向",
+             tantou="生涯学習課", tasseido="96.7%", kpi=[k], naibu=empty_naibu(),
+             gaibu=dict(kekka="A", comment=["見本のコメント。"]), bunya=[], memo="")
+    y["naibu"].update(jokyo=["見本の状況。"], kongo=["見本の今後。"], seika=["見本の実施。"], dekiteinai=["特になし"],
+                      konnan=["特にありません"], fumaete=["見本の踏まえて。"], kadai=["見本の課題。"])
+    return {2: y}
 
 # data/text_raw（書かれた順）。1ページ目は表紙、2〜3ページと4〜5ページがシート
 PAGES_RAW = [
@@ -157,6 +209,17 @@ def make_sample(root, raw_pages=None, text_pages=None, yomi_a=None, yomi_b=None)
         for page, y in ys.items():
             with open(os.path.join(yd, f"{who}-p{page:03d}.json"), "w", encoding="utf-8") as f:
                 json.dump(y, f, ensure_ascii=False)
+    # 1ページの報告書
+    with open(os.path.join(root, "data", "text_raw", DOC1 + ".txt"), "w", encoding="utf-8") as f:
+        f.write("\f".join(PAGES1_RAW) + "\f")
+    with open(os.path.join(root, "data", "text", DOC1 + ".txt"), "w", encoding="utf-8") as f:
+        f.write("\f".join(p.replace("担当部署 生涯学習課", "担当部署\n\n生涯学習課") for p in PAGES1_RAW) + "\f")
+    yd1 = os.path.join(root, "data", "struct", "yomi", "senryaku", DOC1)
+    os.makedirs(yd1, exist_ok=True)
+    for who in ("a", "b"):
+        for page, y in yomi1().items():
+            with open(os.path.join(yd1, f"{who}-p{page:03d}.json"), "w", encoding="utf-8") as f:
+                json.dump(y, f, ensure_ascii=False)
 
 
 class Base(unittest.TestCase):
@@ -164,14 +227,19 @@ class Base(unittest.TestCase):
         self.tmp = tempfile.mkdtemp(prefix="test-kozo-senryaku-")
         make_sample(self.tmp)
         ks.kian(self.tmp, out=lambda *a: None)
-        self.S, self.K, self.B = ks.load_all(self.tmp)
+        self.S, self.K, self.B = self.only(DOC, *ks.load_all(self.tmp))
+        self.S1, self.K1, self.B1 = self.only(DOC1, *ks.load_all(self.tmp))
+
+    @staticmethod
+    def only(doc, S, K, B):
+        return [r for r in S if r["doc"] == doc], [r for r in K if r["doc"] == doc], [r for r in B if r["doc"] == doc]
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def res(self, S=None, K=None, B=None):
-        return ks.check(S if S is not None else self.S, K if K is not None else self.K,
-                        B if B is not None else self.B, ks.Src(self.tmp))[0]
+        return ks.check((S if S is not None else self.S) + self.S1, (K if K is not None else self.K) + self.K1,
+                        (B if B is not None else self.B) + self.B1, ks.Src(self.tmp))[0]
 
     def fails(self, key, **kw):
         return [c for c, _ in self.res(**kw)[key]["fails"]]
@@ -182,6 +250,7 @@ class TestKian(Base):
         self.assertEqual(len(self.S), 2)
         self.assertEqual(len(self.K), 6)
         self.assertEqual([r["nendo"] for r in self.K[:3]], ["基準値【R2】", "令和３年度", "令和7年度"])
+        self.assertEqual([r["shu"] for r in self.K[:3]], ["kijun", "nendo", "nendo"])
         self.assertEqual(self.K[0]["jisseki"], "27 回")
         self.assertEqual(len([r for r in self.B if r["page"] == "2"]), 9)
 
@@ -211,13 +280,22 @@ class TestKian(Base):
         self.assertIn("項目の区切りは2人の読みで違う（a の 2、b の 1）", c[0]["note"])
         self.assertFalse([r for r in self.B if r["page"] == "4" and r["ran"] == "konnan"])
 
-    def test_disagreement_stops(self):
+    def test_disagreement_not_written(self):
         b = yomi_sheets()
         b[4]["gaibu"]["comment"] = ["見本のコメントの一つめ。また、続きの文。"]
         b[2]["kpi"][0]["rows"][1]["jisseki"] = "31"
+        b[2]["naibu"]["kadai"] = ["見本の課題とは違う字。"]
         make_sample(self.tmp, yomi_b=b)
-        with self.assertRaises(kozo.Stop):
-            ks.kian(self.tmp, out=lambda *a: None)
+        ks.kian(self.tmp, out=lambda *a: None)
+        S, K, B = self.only(DOC, *ks.load_all(self.tmp))
+        r = next(x for x in K if x["page"] == "2" and x["nendo"] == "令和7年度")
+        self.assertEqual(r["jisseki"], "")
+        self.assertIn("jisseki は2人の読みが違う（a「30」、b「31」）。書いていない", r["note"])
+        k = next(x for x in B if x["page"] == "2" and x["ran"] == "kadai")
+        self.assertEqual(k["line"], "")
+        res, _ = ks.check(S + self.S1, K + self.K1, B + self.B1, ks.Src(self.tmp))
+        self.assertIn("note", [c for c, _ in res[ks.kid(r)]["fails"]])
+        self.assertIn("note", [c for c, _ in res[ks.bid(k)]["fails"]])
 
     def test_tantou_crosscheck_fails(self):
         text = text_of(PAGES_RAW)
@@ -225,10 +303,40 @@ class TestKian(Base):
         make_sample(self.tmp, text_pages=text)
         ks.kian(self.tmp, out=lambda *a: None)
         S, K, B = ks.load_all(self.tmp)
+        S = [r for r in S if r["doc"] == DOC]
         self.assertEqual(S[0]["tantou"], "生涯学習課")
         self.assertIn("担当部署の欄が2つ以上あるかは、画像で確かめていない", S[0]["note"])
         res, _ = ks.check(S, K, B, ks.Src(self.tmp))
         self.assertIn("tantou", [c for c, _ in res[ks.sid(S[0])]["fails"]])
+
+
+class TestOnePage(Base):
+    def test_sheet(self):
+        self.assertEqual(len(self.S1), 1)
+        s = self.S1[0]
+        self.assertEqual((s["houkou"], s["tantou"], s["tasseido"], s["kekka"], s["insatsu_page"]),
+                         ("見本の方向", "生涯学習課", "96.7%", "A", "30"))
+        self.assertEqual(s["note"], "")   # 令和4年度の seika の決まりの字は「●実施していること」。⑤の見出しの折り返しはつなぐ
+
+    def test_kpi_rows(self):
+        got = [(r["shu"], r["nendo"], r["mokuhyo"], r["jisseki"], r["tani"]) for r in self.K1]
+        self.assertEqual(got, [("kijun", "基準値【R2】", "", "27 回", ""), ("mokuhyochi", "目標値【R7】", "60 回", "", ""),
+                               ("nendo", "令和3年度", "30", "28", ""), ("nendo", "令和4年度", "40", "41", "回"),
+                               ("mokuhyochi_shita", "目標値【R5】", "45 回", "", ""),
+                               ("mokuhyochi_shita", "目標値【R6】", "50 回", "", "")])
+
+    def test_clean_and_source(self):
+        res = self.res()
+        self.assertEqual({k: v["fails"] for k, v in res.items() if v["fails"]}, {})
+        code, _, led, _ = ks.senryaku_check(self.tmp, out=lambda *a: None, today="2026-11-28")
+        self.assertEqual({r["source"] for r in led if r["row"].startswith(DOC1)}, {f"{DOC1} p.2"})
+        self.assertTrue(all(r["checked"] == "✓" for r in led if r["row"].startswith(DOC1)))
+
+    def test_moku_change(self):
+        K1 = copy.deepcopy(self.K1)
+        K1[1]["mokuhyo"] = "61 回"
+        res = ks.check(self.S + self.S1, self.K + K1, self.B + self.B1, ks.Src(self.tmp))[0]
+        self.assertTrue(res[ks.kid(K1[1])]["fails"])
 
 
 class TestCheck(Base):
@@ -265,15 +373,15 @@ class TestAudit(Base):
     def test_audit_and_rerun(self):
         code, _, led, stats = ks.senryaku_check(self.tmp, out=lambda *a: None, today="2026-11-28")
         self.assertEqual(code, 0)
-        self.assertEqual(len(led), len(self.S) + len(self.K) + len(self.B))
+        self.assertEqual(len(led), len(self.S + self.S1) + len(self.K + self.K1) + len(self.B + self.B1))
         self.assertEqual(stats["ng"], 0)
-        self.assertEqual(stats["ai"], len(self.K))
+        self.assertEqual(stats["ai"], len(self.K + self.K1))
         self.assertTrue(all(r["reviewer"] == "auto:ai" for r in led if r["table"] == "senryaku-kpi"))
         self.assertTrue(all(r["reviewer"] == "auto:pdftext" for r in led if r["table"] != "senryaku-kpi"))
         # H4：指標の数が同じなので点の大きいほう（担当部署2つ）、残りの1枚は見出しが違うシート
-        h4 = sorted({r["row"].split("/")[1] for r in led if "要人確認:H4" in r["note"]})
+        h4 = sorted({r["row"].split("/")[1] for r in led if "要人確認:H4" in r["note"] and r["row"].startswith(DOC)})
         self.assertEqual(h4, ["2", "4"])
-        self.assertEqual(led[0]["source"], f"{DOC} p.2-3")
+        self.assertEqual(next(r for r in led if r["row"].startswith(DOC))["source"], f"{DOC} p.2-3")
         path = os.path.join(kozo.struct_dir(self.tmp), "audit", "senryaku.tsv")
         rows = htd.read_tsv(path, kozo.AUDIT_COLS)
         rows[0]["reviewer"], rows[0]["date"], rows[0]["note"] = "someone", "2026-11-29", "人が確認：一致"
