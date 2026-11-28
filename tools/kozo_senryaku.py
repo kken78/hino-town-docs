@@ -391,6 +391,43 @@ def dnote(c, x, y):
     return f"{c} は{DIFF}（a「{x}」、b「{y}」）。書いていない"
 
 
+# 人が決めた値（13.17 の「人が決めた値」）。note の「人が画像で決めた：<列>・<列> は<理由>（<日>、<人>）」
+HUMAN = "人が画像で決めた："
+DIFF_LABEL = {"項目": "line"}   # 項目の行の2人の読みの注は「項目 は…」と書く
+
+
+def human_cols(note):
+    """note の「人が画像で決めた：」に挙げた列。"""
+    out = set()
+    for part in (note or "").split("。"):
+        if part.startswith(HUMAN):
+            out.update(x.strip() for x in part[len(HUMAN):].split(" は")[0].split("・") if x.strip())
+    return out
+
+
+def diff_cols(note):
+    """note の「<列> は2人の読みが違う」の列。"""
+    return {DIFF_LABEL.get(c, c) for c in re.findall(r"(?:^|。)([^\s。]+) は" + DIFF, note or "")}
+
+
+def diff_open(r):
+    """2人の読みが違う注のうち、人が値を決めていないものがあるか（13.17 の段1 の細目）。"""
+    note = r.get("note", "")
+    if DIFF not in note:
+        return False
+    hc = human_cols(note)
+    for part in note.split("。"):
+        if DIFF not in part:
+            continue
+        m = re.match(r"^([^\s。]+) は" + DIFF, part)
+        if not m:
+            return True
+        c = DIFF_LABEL.get(m.group(1), m.group(1))
+        if c not in hc or not r.get(c):
+            return True
+    return False
+
+
 def merge(a, b, where):
     """2人の読みから、同じ値だけを取る。違う値は空にし、note に2人の読みを書く（13.17 の「起票」）。
     (値, 違いの一覧, 区切りだけ違う欄 {ran: note})。値の sheet_note・kpi の行の note・bun の項目の note に違いを書く。"""
@@ -518,8 +555,9 @@ def build(root, doc):
     return sheets, kpis, buns, diffs, rep
 
 
-def keep_human(rows, old_rows, keys, cols):
-    """道具が値を出せなかった列（空）に、既存の行の人が書いた値があれば保つ（13.9）。"""
+def keep_human(rows, old_rows, keys, cols, decided=()):
+    """道具が値を出せなかった列（空）に、既存の行の人が書いた値があれば保つ（13.9）。
+    decided の列は、2人の読みが違って空にした列で、既存の行の note の「人が画像で決めた：」に挙がっているときだけ保つ（13.17）。"""
     kept = []
     old = {tuple(r.get(k, "") for k in keys): r for r in old_rows}
     for r in rows:
@@ -530,7 +568,14 @@ def keep_human(rows, old_rows, keys, cols):
             if not r[c] and o.get(c):
                 r[c] = o[c]
                 kept.append("/".join(r[k] for k in keys) + " " + c)
-        r["note"] = join_note(r["note"], *[x for x in o.get("note", "").split("。") if x.startswith("人が")])
+        hc, dc = human_cols(o.get("note", "")), diff_cols(r["note"])
+        for c in decided:
+            if not r[c] and o.get(c) and c in hc and c in dc:
+                r[c] = o[c]
+                kept.append("/".join(r[k] for k in keys) + " " + c)
+        hp = [x for x in o.get("note", "").split("。") if x.startswith("人が")]
+        if hp:
+            r["note"] = join_note(r["note"], *hp)
     return kept
 
 
@@ -565,8 +610,11 @@ def kian(root=ROOT, out=print):
         B += b
         D += d
         reps[doc] = rep
-    kept = keep_human(S, kozo.load_table(root, "senryaku-sheet"), ("doc", "page"), ["insatsu_page"])
-    kept += keep_human(K, load_old_kpi(root), ("doc", "page", "shihyo_n", "shu", "nendo"), ["tani"])
+    kept = keep_human(S, kozo.load_table(root, "senryaku-sheet"), ("doc", "page"), ["insatsu_page"],
+                      ["kihon_no", "kihon", "no", "name", "houkou", "tasseido", "kekka"])
+    kept += keep_human(K, load_old_kpi(root), ("doc", "page", "shihyo_n", "shu", "nendo"), ["tani"],
+                       ["shihyo", "mokuhyo", "jisseki", "tasseiritsu"])
+    kept += keep_human(B, kozo.load_table(root, "senryaku-bun"), ("doc", "page", "ran", "n"), [], ["line"])
     sd = struct_dir(root)
     write_table(os.path.join(sd, "senryaku-sheet.tsv"), SHEET_COLS, S)
     write_table(os.path.join(sd, "senryaku-kpi.tsv"), KPI_COLS, K)
@@ -678,8 +726,9 @@ def check(S, K, B, src):
                 continue
             s = st(sid(srow))
             # (1) 読み直し
-            if DIFF in srow["note"]:
+            if diff_open(srow):
                 s["fails"].append(("note", DIFF))
+            shc = human_cols(srow["note"])
             rr = reread_sheet(pg, page, doc)
             for c in ("kihon_no", "kihon", "no", "name", "houkou", "tasseido", "kekka", "insatsu_page"):
                 if rr[c] is None:
@@ -703,6 +752,8 @@ def check(S, K, B, src):
                 s["fails"].append(("doc", "2人の読みが無い"))
             else:
                 for c in ("kihon_no", "kihon", "no", "name", "houkou", "tasseido", "kekka"):
+                    if c in shc and merged[c] == "":
+                        continue
                     if srow[c] != merged[c]:
                         s["fails"].append((c, f"読みの値「{merged[c]}」と違う"))
                 if srow["tantou"].split("・")[0] != merged["tantou"]:
@@ -749,8 +800,9 @@ def check(S, K, B, src):
                         st(kid(r))["fails"].append(("nendo", f"行の数 {len(rs)} が読みの {len(kw['rows'])} と違う"))
                 for i, r in enumerate(rs):
                     t = st(kid(r))
-                    if DIFF in r["note"]:
+                    if diff_open(r):
                         t["fails"].append(("note", DIFF))
+                    hc = human_cols(r["note"])
                     # (2) 字が在る
                     if flat(r["shihyo"]) not in src2:
                         t["fails"].append(("shihyo", "text_raw に無い"))
@@ -783,9 +835,11 @@ def check(S, K, B, src):
                     # (5) 読みとの照合と、段2（2人の読みが同じ）
                     if kw is not None and i < len(kw["rows"]):
                         w = kw["rows"][i]
-                        if r["shihyo"] != kw["shihyo"]:
+                        if r["shihyo"] != kw["shihyo"] and not ("shihyo" in hc and kw["shihyo"] == ""):
                             t["fails"].append(("shihyo", "読みの値と違う"))
                         for c in ("shu", "nendo", "mokuhyo", "jisseki", "tasseiritsu"):
+                            if c in hc and w[c] == "":
+                                continue
                             if r[c] != w[c]:
                                 t["fails"].append((c, f"読みの値「{w[c]}」と違う"))
                     elif kw is not None:
@@ -801,7 +855,7 @@ def check(S, K, B, src):
             allf = [flat(r["line"]) for r in brows]
             for r in brows:
                 t = st(bid(r))
-                if DIFF in r["note"]:
+                if diff_open(r):
                     t["fails"].append(("note", DIFF))
                 if r["ran"] not in RAN_ORDER:
                     t["fails"].append(("ran", f"欄「{r['ran']}」が決まりに無い"))
@@ -826,7 +880,7 @@ def check(S, K, B, src):
                     for k in tgt:
                         st(k)["fails"].append(("line", f"欄 {ran} の項目の数 {len(rs)} が読みの {len(w)} と違う"))
                 for r, (x, _) in zip(rs, w):
-                    if r["line"] != x:
+                    if r["line"] != x and not ("line" in human_cols(r["note"]) and x == ""):
                         st(bid(r))["fails"].append(("line", "読みの値と違う"))
                 if "区切りは2人の読みで違う" in "".join(r["note"] for r in rs) and "項目の区切りが2人の読みで違う" not in sp["why"]:
                     sp["why"].append("項目の区切りが2人の読みで違う")

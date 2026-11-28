@@ -297,6 +297,69 @@ class TestKian(Base):
         self.assertIn("note", [c for c, _ in res[ks.kid(r)]["fails"]])
         self.assertIn("note", [c for c, _ in res[ks.bid(k)]["fails"]])
 
+    def test_human_decided_kept(self):
+        """2人の読みが違って空にした値に人が値を入れると、動かし直しても保ち、段1 で合わないとしない（13.17 の「人が決めた値」）。"""
+        b = yomi_sheets()
+        b[4]["gaibu"]["comment"] = ["見本のコメントの一つめ。また、続きの文。"]
+        b[2]["kpi"][0]["rows"][1]["jisseki"] = "31"
+        b[2]["naibu"]["kadai"] = ["見本の課題とは違う字。"]
+        make_sample(self.tmp, yomi_b=b)
+        ks.kian(self.tmp, out=lambda *a: None)
+        sd = kozo.struct_dir(self.tmp)
+        S, K, B = ks.load_all(self.tmp)
+        r = next(x for x in K if x["doc"] == DOC and x["page"] == "2" and x["nendo"] == "令和7年度")
+        k = next(x for x in B if x["doc"] == DOC and x["page"] == "2" and x["ran"] == "kadai")
+        # note の「人が画像で決めた：」が無ければ、表に書いた値は動かし直しで空に戻る
+        r["jisseki"] = "30"
+        kozo.write_table(os.path.join(sd, "senryaku-kpi.tsv"), ks.KPI_COLS, K)
+        ks.kian(self.tmp, out=lambda *a: None)
+        _, K, _ = ks.load_all(self.tmp)
+        r = next(x for x in K if ks.kid(x) == ks.kid(r))
+        self.assertEqual(r["jisseki"], "")
+        # 人が決めた値と note を書く
+        r["jisseki"] = "30"
+        r["note"] += "。人が画像で決めた：jisseki はページの字（2026-11-29、someone）"
+        k["line"] = "見本の課題。"
+        k["note"] += "。人が画像で決めた：line は a の読みの字（2026-11-29、someone）"
+        kozo.write_table(os.path.join(sd, "senryaku-kpi.tsv"), ks.KPI_COLS, K)
+        kozo.write_table(os.path.join(sd, "senryaku-bun.tsv"), ks.BUN_COLS, B)
+        with open(os.path.join(sd, "senryaku-kpi.tsv"), encoding="utf-8") as f:
+            kpi_before = f.read()
+        with open(os.path.join(sd, "senryaku-bun.tsv"), encoding="utf-8") as f:
+            bun_before = f.read()
+        ks.kian(self.tmp, out=lambda *a: None)
+        with open(os.path.join(sd, "senryaku-kpi.tsv"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), kpi_before)
+        with open(os.path.join(sd, "senryaku-bun.tsv"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), bun_before)
+        S, K, B = ks.load_all(self.tmp)
+        res, _ = ks.check(S, K, B, ks.Src(self.tmp))
+        self.assertEqual(res[ks.kid(r)]["fails"], [])
+        self.assertFalse(res[ks.kid(r)]["agree"])
+        self.assertEqual(res[ks.bid(k)]["fails"], [])
+        # 人が入れた値も、原典の文字との照合（(2)・(3)）は受ける
+        k2 = next(x for x in B if ks.bid(x) == ks.bid(k))
+        k2["line"] = "見本の課題とは違う字。"
+        res, _ = ks.check(S, K, B, ks.Src(self.tmp))
+        self.assertIn("line", [c for c, _ in res[ks.bid(k2)]["fails"]])
+        # 人の確認の印は、key が同じなら動かし直しても保つ
+        k2["line"] = "見本の課題。"
+        ks.senryaku_check(self.tmp, out=lambda *a: None, today="2026-11-28")
+        path = os.path.join(sd, "audit", "senryaku.tsv")
+        rows = htd.read_tsv(path, kozo.AUDIT_COLS)
+        for x in rows:
+            if x["row"] in (ks.kid(r), ks.bid(k)):
+                self.assertEqual(x["checked"], "" if x["table"] == "senryaku-kpi" else "✓")
+                x["checked"], x["reviewer"], x["date"] = "✓", "someone", "2026-11-29"
+                x["note"] = "人が確認：値を入れた（2026-11-29）"
+        kozo.write_table(path, kozo.AUDIT_COLS, rows)
+        with open(path, encoding="utf-8") as f:
+            before = f.read()
+        ks.kian(self.tmp, out=lambda *a: None)
+        ks.senryaku_check(self.tmp, out=lambda *a: None, today="2026-11-30")
+        with open(path, encoding="utf-8") as f:
+            self.assertEqual(f.read(), before)
+
     def test_tantou_crosscheck_fails(self):
         text = text_of(PAGES_RAW)
         text[2] = text[2].replace("\n\n学校教育課", "")
