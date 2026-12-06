@@ -13,7 +13,12 @@ name: watch
 on:
   schedule:
     - cron: "0 22 28-31 * *" # 月末の 22:00 UTC。次の手順で、日本時間で1日のときだけ動く（1日 7:00 JST）
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      archive_dake:
+        description: "保存版の確かめだけを動かす（町のサイトの巡回はしない。失敗した回の動かし直し用）"
+        type: boolean
+        default: false
 permissions:
   contents: read
   issues: write
@@ -22,6 +27,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   watch:
+    # 手で動かして「保存版の確かめだけ」を選んだときは、巡回をしない（DOCS_SCHEMA.md §14）
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.archive_dake) }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
