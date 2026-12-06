@@ -368,7 +368,7 @@ class TestFetch(Tmp):
     def test_new_categories(self):
         htd.check_request([req("kaiken-20260225-shiryo-03", date="2026-02-25"), req("hyoka-r6-senryaku-kensho"),
                            req("chiiki-jichikai-chosa"), req("tokei-r8-jidoseito"),
-                           req("shingi-sogokyoiku-gijiroku-r6-01")], set())
+                           req("shingi-sogokyoiku-gijiroku-r6-01"), req("column-202009", date="2020-09-01")], set())
 
 
 def make_xlsx(path):
