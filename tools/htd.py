@@ -57,7 +57,7 @@ REQUEST_COLUMNS = ["id", "category", "title", "fiscal_year", "date", "page_url",
 REQUEST_COLUMNS_ARCHIVE = REQUEST_COLUMNS + ["archive_url"]   # §6：Webアーカイブの保存版から取るとき
 ARCHIVE_RE = re.compile(r"https://web\.archive\.org/web/([0-9]{14})id_/(.+)")
 CATEGORIES = ("yosan", "kessan", "zaisei", "kofukin", "kansa", "kyoi", "koho", "jinji", "gyokaku", "shingi", "jigyo", "bosai",
-              "kaiken", "hyoka", "chiiki", "tokei")
+              "kaiken", "hyoka", "chiiki", "tokei", "column")
 ID_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 PAGE_MIN = 50          # §6：文字のあるページの下限（空白と改ページを除いた文字数）
 OK_RATE, IMAGE_RATE = 0.8, 0.2
