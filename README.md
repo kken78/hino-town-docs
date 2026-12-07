@@ -76,7 +76,7 @@
 | 保存版の確かめに失敗した | 台帳が読めない、Webアーカイブの一覧で確かめられた url が1件も無い | 翌日以降に、入力「保存版の確かめだけを動かす」を選んで手で動かし直す |
 | 巡回に失敗した | トップの分類が取れない、取れないページが5%以上 | 手元で `python3 -B tools/watch_docs.py` を動かして原因を見る |
 
-巡回は見つけるだけで、台帳・テキスト・一覧は変えない。作った一覧は実行の成果物（artifact、90日）に残る。毎月1日の巡回のあとを「取り込みの日」とし、Issue を片付けてから一覧を `data/inventory/` にコミットする（Issue に手順がある）。コミットした一覧が、次の巡回でくらべる相手になる。巡回のあと、同じ workflow で、台帳の資料の保存版が Webアーカイブにあるかを確かめ、無いものは保存を頼む（DOCS_SCHEMA.md §14。結果の `data/archive.tsv` も取り込みの日にコミットする）。取り込んだら、同じ日に hino-ronten・hino-zaisei・hino-shisan・hino-shiryo の inputs.lock.json を上げる。
+巡回は見つけるだけで、台帳・テキスト・一覧は変えない。作った一覧は実行の成果物（artifact、90日）に残る。毎月1日の巡回のあとを「取り込みの日」とし、Issue を片付けてから一覧を `data/inventory/` にコミットする（Issue に手順がある）。コミットした一覧が、次の巡回でくらべる相手になる。巡回のあと、同じ workflow で、台帳の資料の保存版が Webアーカイブにあるかを確かめ、無いものは保存を頼む（DOCS_SCHEMA.md §14。結果の `data/archive.tsv` も取り込みの日にコミットする）。取り込んだら、このリポジトリを読むリポジトリのうち、読むファイルの中身が変わったものだけ、inputs.lock.json を上げる（`python3 -B tools/lock_kakunin.py <inputs.lock.json> …` で確かめる。DOCS_SCHEMA.md §12）。
 
 必要な設定：Settings → Actions → General → Workflow permissions を「Read and write permissions」にする。保存版の確かめが失敗した回の動かし直しは、手で動かすときの入力「保存版の確かめだけを動かす」を選ぶ（町のサイトの巡回はしない。DOCS_SCHEMA.md §14）。手で動かすときは Actions の画面の watch から「Run workflow」。`keepalive.yml` が毎月1日に定期実行を有効化し直す（60日間動きが無いと定期実行が止まるため）。
 
