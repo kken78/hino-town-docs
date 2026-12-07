@@ -291,8 +291,16 @@ class TestKian(Base):
     def test_tani_rule(self):
         self.assertEqual(ks.tani_of("27 回", {"回"}), ("回", ""))
         t, n = ks.tani_of("16 自治会(累計)", {"自治会", "人"})
+        self.assertEqual(t, "自治会")
+        self.assertEqual(n, "基準値の字の単位「自治会(累計)」の、括弧の字を除いた「自治会」が、単位の字の行にある")
+        t, n = ks.tani_of("0 社・団体（累計）", {"件", "社・団体"})
+        self.assertEqual(t, "社・団体")
+        self.assertEqual(ks.tani_of("16 自治会(累計)", {"自治会(累計)"}), ("自治会(累計)", ""))
+        t, n = ks.tani_of("16 自治会(累計)", {"人"})
         self.assertEqual(t, "")
         self.assertIn("単位の字の行に無い", n)
+        t, n = ks.tani_of("5 (累計)", {"人"})
+        self.assertEqual(t, "")
 
     def test_split_comment(self):
         c = [r for r in self.B if r["page"] == "4" and r["ran"] == "comment"]

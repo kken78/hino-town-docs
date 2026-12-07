@@ -2,7 +2,8 @@
 
   python3 -B tools/kozo.py senryaku-kian       AI 2人の読み（data/struct/yomi/senryaku/<資料の id>/）から、
                                               senryaku-sheet・senryaku-kpi・senryaku-bun を起票する
-  python3 -B tools/kozo.py senryaku-check      表を原典の文字と読みで照合し、検収の台帳 data/struct/audit/senryaku.tsv を書く（段1・段2）
+  python3 -B tools/kozo.py senryaku-check      表を原典の文字と読みで照合し、検収の台帳 data/struct/audit/senryaku.tsv を書く（段1・段2）。
+                                              台帳の senryaku-ichiran の行（tools/kozo_senryaku_ichiran.py）は変えない
   python3 -B tools/kozo.py senryaku-selftest   段1 の道具に、誤りを入れた表を読ませて、誤りを見つけることを確かめる
   python3 -B tools/kozo.py senryaku-tantou-yomi <出力の置き場所>
                                               担当部署の欄の読み手の出力（<a|b>-taba-<N>.tsv）を検査し、
@@ -271,13 +272,20 @@ def split_kijun(kijun):
     return m.group(1), m.group(2).strip()
 
 
+RE_KAKKO_END = re.compile(r"^(.+?)[(（][^()（）]*[)）]$")
+
+
 def tani_of(kijun, units):
-    """(tani, note)。"""
+    """(tani, note)。候補が単位の字の行に無く、括弧の字で終わるときは、括弧の字を除いて探す（13.17）。"""
     num, unit = split_kijun(kijun)
     if not unit:
         return "", f"基準値の字「{kijun}」から単位を読めない"
     if unit in units:
         return unit, ""
+    m = RE_KAKKO_END.match(unit)
+    if m and m.group(1).strip() in units:
+        u = m.group(1).strip()
+        return u, f"基準値の字の単位「{unit}」の、括弧の字を除いた「{u}」が、単位の字の行にある"
     return "", f"基準値の字の単位「{unit}」が、単位の字の行に無い"
 
 
@@ -660,7 +668,7 @@ def build(root, doc):
     yomi = load_yomi(root, doc)
     ty = load_tantou_yomi(root, doc)
     sheets, kpis, buns, tantous, diffs = [], [], [], [], []
-    rep = dict(tantou2=[], tantou_ng=[], tantou_none=ty is None, tani_blank=[], heads=[], split=[], kijun_apart=[],
+    rep = dict(tantou2=[], tantou_ng=[], tantou_none=ty is None, tani_blank=[], tani_kakko=[], heads=[], split=[], kijun_apart=[],
                diffs=[])
     for page in sorted(yomi):
         a, b = yomi[page]
@@ -707,7 +715,7 @@ def build(root, doc):
                     tani, tn = tani_of(kij, units)
                     if tn:
                         note.append(tn)
-                        rep["tani_blank"].append((page, n, k["shihyo"], tn))
+                        rep["tani_blank" if not tani else "tani_kakko"].append((page, n, k["shihyo"], tn))
                 kpis.append(dict(doc=doc, page=str(page), no=m["no"], shihyo_n=str(n), shihyo=k["shihyo"],
                                  shu=r["shu"], nendo=r["nendo"], mokuhyo=r["mokuhyo"], jisseki=r["jisseki"],
                                  tasseiritsu=r["tasseiritsu"], tani=tani, note=join_note(*note)))
@@ -829,6 +837,9 @@ def kian(root=ROOT, out=print):
         ny = sum(1 for r in K if r["doc"] == doc and r["shu"] == "nendo" and is_report_year(r["nendo"], doc))
         out(f"  tani：報告書の年度の行 {ny}、書いた {ny - len(rep['tani_blank'])}、空 {len(rep['tani_blank'])}" +
             "".join(f"\n    p.{p} 指標{n}「{s}」：{w}" for p, n, s, w in rep["tani_blank"]))
+        if rep["tani_kakko"]:
+            out(f"  tani：括弧の字を除いて読んだ {len(rep['tani_kakko'])}" +
+                "".join(f"\n    p.{p} 指標{n}「{s}」：{w}" for p, n, s, w in rep["tani_kakko"]))
         for p, h in rep["heads"]:
             out(f"  p.{p}：{h}")
         for p, r, x in rep["split"]:
@@ -1371,8 +1382,10 @@ def senryaku_check(root=ROOT, out=print, today=TODAY):
     old = htd.read_tsv(path, AUDIT_COLS) if os.path.exists(path) else []
     h4t = pick_tantou_h4(T, src, old)
     led, stats, h4 = audit(S, K, B, res, sp, old, today, T, h4t)
+    # 施策検証結果一覧表の行（senryaku-ichiran）は、tools/kozo_senryaku_ichiran.py が書く。ここでは変えずに後ろに置く
+    ichiran = [r for r in old if r["table"] == "senryaku-ichiran"]
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    write_table(path, AUDIT_COLS, led)
+    write_table(path, AUDIT_COLS, led + ichiran)
     out(f"台帳の行 {len(led)}：段1 で一致 {stats['pdftext']}（auto:pdftext）、段2 で一致 {stats['ai']}（auto:ai）、"
         f"要人確認:段1・段2 {stats['ng']}")
     for r in led:
