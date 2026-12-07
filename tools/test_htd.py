@@ -648,5 +648,27 @@ class TestOcr(Tmp):
         self.assertIn("作業ツリーに変更がある", str(cm.exception))
 
 
+class TestPopplerTrouble(unittest.TestCase):
+    """§5：poppler が字を読めなかったと知らせたら止める。"""
+
+    def test_missing_language_pack_stops(self):
+        err = "Syntax Error: Missing language pack for 'Adobe-Japan1' mapping\nSyntax Error: Unknown font tag 'C0_3'\nSyntax Error (3171457): No font in show\nSyntax Error (3171461): No font in show\n"
+        with self.assertRaises(htd.Stop) as c:
+            htd.poppler_trouble("koho-no796-03.pdf", err)
+        m = str(c.exception)
+        self.assertIn("koho-no796-03.pdf", m)
+        self.assertIn("Missing language pack 1件", m)
+        self.assertIn("No font in show 2件", m)
+
+    def test_bytes_are_read(self):
+        with self.assertRaises(htd.Stop):
+            htd.poppler_trouble("a.pdf", b"Syntax Error (12): No font in show\n")
+
+    def test_other_messages_pass(self):
+        htd.poppler_trouble("a.pdf", "Syntax Warning: Invalid Font Weight\n")
+        htd.poppler_trouble("a.pdf", "")
+        htd.poppler_trouble("a.pdf", None)
+
+
 if __name__ == "__main__":
     unittest.main()
