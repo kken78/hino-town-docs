@@ -721,6 +721,16 @@ class TestHumanTani(unittest.TestCase):
         x = next(x for x in led if x["row"] == ks.kid(r))
         self.assertEqual((x["checked"], x["reviewer"], x["note"]), ("✓", "someone", "人が確認"))
 
+    def test_human_tani_with_other_char(self):
+        # 目標と実績の数の下の字が違うときも、依頼者が決めた単位を書く（13.17。2026-12-07）
+        hn = "人が画像で決めた：tani は目標の数の下の字で、実績の数の下の字は「0」（2026-12-07、someone）"
+        r = self.put("回", hn)
+        ks.kian(self.tmp, out=lambda *a: None)
+        _, K, _ = ks.load_all(self.tmp)
+        self.assertEqual(self.row(K)["tani"], "回")
+        self.assertTrue(self.row(K)["note"].endswith(hn))
+        self.assertEqual(self.fails(r), [])
+
     def test_human_tani_not_in_text(self):
         r = self.put("件", "人が画像で決めた：tani は目標と実績の数の下の字（2026-12-07、someone）")
         self.assertEqual(self.fails(r), ["tani"])
