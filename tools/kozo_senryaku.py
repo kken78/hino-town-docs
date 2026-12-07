@@ -2,7 +2,8 @@
 
   python3 -B tools/kozo.py senryaku-kian       AI 2人の読み（data/struct/yomi/senryaku/<資料の id>/）から、
                                               senryaku-sheet・senryaku-kpi・senryaku-bun を起票する
-  python3 -B tools/kozo.py senryaku-check      表を原典の文字と読みで照合し、検収の台帳 data/struct/audit/senryaku.tsv を書く（段1・段2）
+  python3 -B tools/kozo.py senryaku-check      表を原典の文字と読みで照合し、検収の台帳 data/struct/audit/senryaku.tsv を書く（段1・段2）。
+                                              台帳の senryaku-ichiran の行（tools/kozo_senryaku_ichiran.py）は変えない
   python3 -B tools/kozo.py senryaku-selftest   段1 の道具に、誤りを入れた表を読ませて、誤りを見つけることを確かめる
   python3 -B tools/kozo.py senryaku-tantou-yomi <出力の置き場所>
                                               担当部署の欄の読み手の出力（<a|b>-taba-<N>.tsv）を検査し、
@@ -1371,8 +1372,10 @@ def senryaku_check(root=ROOT, out=print, today=TODAY):
     old = htd.read_tsv(path, AUDIT_COLS) if os.path.exists(path) else []
     h4t = pick_tantou_h4(T, src, old)
     led, stats, h4 = audit(S, K, B, res, sp, old, today, T, h4t)
+    # 施策検証結果一覧表の行（senryaku-ichiran）は、tools/kozo_senryaku_ichiran.py が書く。ここでは変えずに後ろに置く
+    ichiran = [r for r in old if r["table"] == "senryaku-ichiran"]
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    write_table(path, AUDIT_COLS, led)
+    write_table(path, AUDIT_COLS, led + ichiran)
     out(f"台帳の行 {len(led)}：段1 で一致 {stats['pdftext']}（auto:pdftext）、段2 で一致 {stats['ai']}（auto:ai）、"
         f"要人確認:段1・段2 {stats['ng']}")
     for r in led:
