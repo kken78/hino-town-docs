@@ -8,6 +8,8 @@ name: watch
 # 巡回そのものに失敗したときは、ワークフローを失敗させて「巡回に失敗した」Issue を作る。
 # 別の job（archive）で、巡回と並べて、台帳と shiga-hino-plans の原典の url の保存版が Webアーカイブにあるかを確かめ、
 # 取得日以後の保存版が無いものは保存を頼む（DOCS_SCHEMA.md §14。アカウントは使わない。20秒に1件、4時間分まで）。
+# 一覧に2回とも問い合わせられなかった url は「確かめられなかった」として結果に出し、保存は頼まない。
+# 失敗の Issue を作るのは、台帳が読めないときと、確かめられた url が0件のときだけ。
 # 同じ内容の Issue が開いていれば作らない（題に入れた内容の印で見分ける）。
 # 必要な設定：Settings → Actions → General → Workflow permissions を「Read and write permissions」にする。
 on:
@@ -164,8 +166,10 @@ jobs:
 
   archive:
     # 保存版の確かめ（DOCS_SCHEMA.md §14）。巡回とは別の job で、並べて動かす
+    # 上限は360分（GitHub が用意する実行環境の上限）。道具は問い合わせと保存の依頼を合わせて330分で切り上げる
+    # （tools/watch_archive.py の TOTAL_SECONDS。残りの30分は準備・結果の保存・Issue づくり）
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 360
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -182,7 +186,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: 保存版の確かめと保存の依頼（一覧は1秒に1件、保存は20秒に1件・4時間分まで）
+      - name: 保存版の確かめと保存の依頼（一覧は1秒に1件・失敗は1回だけやり直し、保存は20秒に1件・4時間分まで、合わせて5時間30分まで）
         id: archive
         if: steps.day.outputs.go == '1'
         run: |
@@ -225,7 +229,8 @@ jobs:
           tail = ["", "## 次にやること",
                   "1. 保存を頼んだもの・次の月に回したものは、次の月の実行で確かめ直す（手で何かする必要はない）",
                   "2. 失敗が2か月以上続くもの（大きな PDF の時間切れなど）は、ブラウザで https://web.archive.org/save から頼むかどうかを決める",
-                  "3. 取り込みの日に、結果の archive.tsv をコミットする（失敗の続いた月を数えるのに使う）：",
+                  "3. 確かめられなかったもの（一覧に2回とも問い合わせられなかった。保存は頼んでいない）は、次の月の実行で確かめ直す。数と理由を見ておく（「多い」とみなす線は、2〜3か月の数を見てから決める。DOCS_SCHEMA.md §14）",
+                  "4. 取り込みの日に、結果の archive.tsv をコミットする（失敗と確かめられないことの続いた月を数えるのに使う）：",
                   "```",
                   f"gh run download {rid} -R kken78/hino-town-docs -n archive-{rid} -D /tmp/archive-{rid}",
                   f"cp /tmp/archive-{rid}/archive.tsv data/archive.tsv",
@@ -234,7 +239,7 @@ jobs:
           open(os.path.join(out, "issue-archive.md"), "w", encoding="utf-8").write(body + "\n" + "\n".join(tail) + "\n")
           n = c["requested"] + c["failed"] + c["pending"]
           open(os.path.join(out, "issue-archive.title"), "w", encoding="utf-8").write(
-              f"保存版の無い資料 {n}件（頼んだ {c['requested']}・失敗 {c['failed']}・次の月 {c['pending']}）（{sig}）")
+              f"保存版の無い資料 {n}件（頼んだ {c['requested']}・失敗 {c['failed']}・次の月 {c['pending']}）・確かめられなかった {c['unknown']}件（{sig}）")
           PY
           T="$RUNNER_TEMP/issue-archive.title"; [ -f "$T" ] || exit 0
           TITLE=$(cat "$T"); SIG=$(sed -E 's/.*（(.*)）$/\1/' "$T")
@@ -257,7 +262,7 @@ jobs:
               echo
               echo '```'; tail -20 build/archive/archive.err 2>/dev/null; echo '```'
               echo
-              echo "Webアーカイブの一覧（CDX）に問い合わせられない url が5%以上あった。Webアーカイブが一時的に止まっていることが多い。翌日以降に Actions の画面から手で動かし直し、この Issue を閉じる。"
+              echo "台帳が読めなかったか、Webアーカイブの一覧（CDX）で確かめられた url が1件も無かった（上の文に理由ごとの数がある）。一覧に1件も届かないときは、Webアーカイブが一時的に止まっていることが多い。翌日以降に Actions の画面の watch を手で動かし、入力「保存版の確かめだけを動かす」を選んで動かし直し、この Issue を閉じる（DOCS_SCHEMA.md §14）。"
             } > "$RUNNER_TEMP/fail.md"
             gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/fail.md"
           fi

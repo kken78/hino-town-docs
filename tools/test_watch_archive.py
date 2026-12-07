@@ -262,6 +262,10 @@ class TestRun(unittest.TestCase):
         self.assertLessEqual(w.TOTAL_SECONDS + 30 * 60, 360 * 60)
         self.assertLessEqual(w.SAVE_SECONDS, w.TOTAL_SECONDS)
         self.assertEqual(w.CDX_TIMEOUT, 30)
+        with open(os.path.join(os.path.dirname(HERE), ".github", "workflows", "watch.yml"), encoding="utf-8") as f:
+            wf = f.read()
+        job = wf[wf.index("\n  archive:"):]
+        self.assertIn("timeout-minutes: 360", job)
 
 
 class TestCdxQuery(unittest.TestCase):
