@@ -1223,11 +1223,11 @@ hyoka-r6-senryaku-kensho	34	2	2	保育所等待機児童数	nendo	令和6年度	
 hyoka-r6-senryaku-kensho	36	3	1	地域学校協働活動ボランティア登録数	kijun	基準値【R1・2】		271 人			
 hyoka-r6-senryaku-kensho	36	3	1	地域学校協働活動ボランティア登録数	mokuhyochi	目標値【R7】	350 人				
 hyoka-r6-senryaku-kensho	36	3	1	地域学校協働活動ボランティア登録数	nendo	令和5年度	323	330	100%		
-hyoka-r6-senryaku-kensho	36	3	1	地域学校協働活動ボランティア登録数	nendo	令和6年度	336	335	99.7%		基準値の字の単位「人」が、単位の字の行に無い
+hyoka-r6-senryaku-kensho	36	3	1	地域学校協働活動ボランティア登録数	nendo	令和6年度	336	335	99.7%	人	基準値の字の単位「人」が、単位の字の行に無い。人が画像で決めた：tani は目標と実績の数の下の字（2026-12-07、kken78）
 hyoka-r6-senryaku-kensho	36	3	2	コミュニティ・スクールの実施校数	kijun	基準値【R1・2】		0 校			
 hyoka-r6-senryaku-kensho	36	3	2	コミュニティ・スクールの実施校数	mokuhyochi	目標値【R7】	6 校				
 hyoka-r6-senryaku-kensho	36	3	2	コミュニティ・スクールの実施校数	nendo	令和5年度	6	6	100%		
-hyoka-r6-senryaku-kensho	36	3	2	コミュニティ・スクールの実施校数	nendo	令和6年度	6	6	100.0%		基準値の字の単位「校」が、単位の字の行に無い
+hyoka-r6-senryaku-kensho	36	3	2	コミュニティ・スクールの実施校数	nendo	令和6年度	6	6	100.0%	校	基準値の字の単位「校」が、単位の字の行に無い。人が画像で決めた：tani は目標の数の下の字で、実績の数の下の字は「0」（2026-12-07、kken78）
 hyoka-r6-senryaku-kensho	38	4	1	ファミリーサポートセンター会員数	kijun	基準値【R1】		272 人			
 hyoka-r6-senryaku-kensho	38	4	1	ファミリーサポートセンター会員数	mokuhyochi	目標値【R7】	290 人				
 hyoka-r6-senryaku-kensho	38	4	1	ファミリーサポートセンター会員数	nendo	令和5年度	270	285	100.0%		
