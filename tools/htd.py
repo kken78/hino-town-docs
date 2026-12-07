@@ -241,6 +241,19 @@ def unexpected_note(text):
     return f"想定外の字のあるページ：{'・'.join(found)}" if found else ""
 
 
+POPPLER_TROUBLE = ("Missing language pack", "Unknown font tag", "No font in show")   # §5：字を読めなかった知らせ
+
+
+def poppler_trouble(name, stderr):
+    """§5：poppler のエラー出力に、字を読めなかった知らせがあれば止める（終了コードは 0 のまま字が抜けるため）。"""
+    if isinstance(stderr, bytes):
+        stderr = stderr.decode("utf-8", "replace")
+    found = [(k, stderr.count(k)) for k in POPPLER_TROUBLE if k in (stderr or "")]
+    if found:
+        what = "・".join(f"{k} {n}件" for k, n in found)
+        raise Stop(f"{name}：poppler が字を読めなかったと知らせた（{what}）。poppler-data が入っているかを確かめる（DOCS_SCHEMA.md §5）")
+
+
 def extract_pdf(path):
     """（テキスト、ページ数、ページごとの文字数）。pdftotext のテキストは改ページ（\\f）で区切られる。"""
     info = subprocess.run(["pdfinfo", path], capture_output=True, text=True)
@@ -251,6 +264,7 @@ def extract_pdf(path):
     r = subprocess.run(["pdftotext", "-enc", "UTF-8", path, "-"], capture_output=True)
     if r.returncode != 0:
         raise Stop(f"{os.path.basename(path)}：pdftotext が終了コード {r.returncode}")
+    poppler_trouble(os.path.basename(path), r.stderr)
     text = r.stdout.decode("utf-8")
     parts = text.split("\f")
     if parts and parts[-1].strip() == "":
@@ -280,6 +294,7 @@ def bbox_lines(path):
     r = subprocess.run(["pdftotext", "-enc", "UTF-8", "-bbox-layout", path, "-"], capture_output=True)
     if r.returncode != 0:
         raise Stop(f"{os.path.basename(path)}：pdftotext -bbox-layout が終了コード {r.returncode}")
+    poppler_trouble(os.path.basename(path), r.stderr)
     out = BAD_XML.sub("", re.sub(r"<!DOCTYPE[^>]*>", "", r.stdout.decode("utf-8")))
     try:
         root = ET.fromstring(out)
@@ -377,6 +392,7 @@ def extract_raw(path, pages):
     r = subprocess.run(["pdftotext", "-raw", "-enc", "UTF-8", path, "-"], capture_output=True)
     if r.returncode != 0:
         raise Stop(f"{os.path.basename(path)}：pdftotext -raw が終了コード {r.returncode}")
+    poppler_trouble(os.path.basename(path), r.stderr)
     text = r.stdout.decode("utf-8")
     parts = text.split("\f")
     if parts and parts[-1].strip() == "":
@@ -935,8 +951,12 @@ def ocr_one(row, method, today):
     os.makedirs(img)
     os.makedirs(out)
     for n in range(1, pages + 1):   # 画像の名前にページの番号を4桁で入れ、読む順にかかわらず番号で並べる
-        run(["pdftoppm", "-r", str(OCR_DPI), "-gray", "-png", "-singlefile", "-f", str(n), "-l", str(n),
-             pdf, os.path.join(img, f"p{n:04d}")])
+        r = subprocess.run(["pdftoppm", "-r", str(OCR_DPI), "-gray", "-png", "-singlefile", "-f", str(n), "-l", str(n),
+                            pdf, os.path.join(img, f"p{n:04d}")], capture_output=True, text=True)
+        if r.returncode != 0:
+            tail = (r.stderr or r.stdout).strip().splitlines()[-3:]
+            raise Stop(f"pdftoppm が終了コード {r.returncode}（{' / '.join(tail)}）")
+        poppler_trouble(f"{i}.pdf の {n}ページ", r.stderr)
     run([NDLOCR_PYTHON, "ocr.py", "--sourcedir", img, "--output", out], cwd=os.path.join(NDLOCR_DIR, "src"))
     texts = []
     for n in range(1, pages + 1):
