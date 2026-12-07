@@ -26,19 +26,34 @@ def plan(id_, file, url, fetched=""):
 
 
 class FakeArchive:
-    """cdx：{url: 保存日時の並び}。save_code：{url: HTTP の状態}（既定 200）。"""
+    """cdx：{url: 保存日時の並び}。save_code：{url: HTTP の状態}（既定 200）。
+    cdx_fail：失敗させる url。並びなら毎回 503。辞書 {url: [1回目の返事, 2回目の返事, …]} なら、回ごとに
+    その返事（HTTP の状態の数、w.TIMEOUT_CODE、-1、"bad"（読めない本文））を返し、並びが尽きたら成功する。
+    clock を渡すと、時間切れの返事で clock を CDX_TIMEOUT 進める。"""
 
-    def __init__(self, cdx=None, save_code=None, cdx_fail=()):
-        self.cdx, self.save_code, self.cdx_fail = cdx or {}, save_code or {}, set(cdx_fail)
-        self.saved, self.asked = [], []
+    def __init__(self, cdx=None, save_code=None, cdx_fail=(), clock=None):
+        self.cdx, self.save_code = cdx or {}, save_code or {}
+        self.cdx_fail = dict(cdx_fail) if isinstance(cdx_fail, dict) else {u: None for u in cdx_fail}
+        self.clock = clock
+        self.saved, self.asked, self.cdx_asked = [], [], []
 
     def get(self, url, timeout):
         self.asked.append(url)
         if url.startswith(w.CDX):
             q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
             u = q["url"][0]
+            self.cdx_asked.append(u)
             if u in self.cdx_fail:
-                return 503, "", {}
+                plan = self.cdx_fail[u]
+                if plan is None:
+                    return 503, "", {}
+                if plan:
+                    r = plan.pop(0)
+                    if r == "bad":
+                        return 200, "<html>", {}
+                    if r == w.TIMEOUT_CODE and self.clock:
+                        self.clock.t += timeout
+                    return r, "", {}
             ts = self.cdx.get(u, [])
             if not ts:
                 return 200, "", {}
@@ -62,11 +77,11 @@ class Clock:
         self.t += s
 
 
-def run(sources, plans=(), prev=(), fake=None, **kw):
-    c = Clock()
+def run(sources, plans=(), prev=(), fake=None, clock=None, **kw):
+    c = clock or Clock()
     fake = fake or FakeArchive()
-    rows, errs = w.run(list(sources), list(plans), list(prev), "2026-12-01", get=fake.get, clock=c, sleep=c.sleep, **kw)
-    return {r["url"]: r for r in rows}, errs, fake, c
+    rows, stats = w.run(list(sources), list(plans), list(prev), "2026-12-01", get=fake.get, clock=c, sleep=c.sleep, **kw)
+    return {r["url"]: r for r in rows}, stats, fake, c
 
 
 class TestTargets(unittest.TestCase):
@@ -128,17 +143,135 @@ class TestRun(unittest.TestCase):
         self.assertEqual(fake.saved, [])
         self.assertEqual(rows[T + "a.pdf"]["status"], "pending")
 
-    def test_cdx_failures(self):
+    def test_cdx_failures_do_not_stop_the_run(self):
+        # 5%以上が2回とも失敗しても止めず、確かめられた url の保存の依頼まで進む（§14。2026-12-07）
         urls = [T + f"{i}.pdf" for i in range(40)]
-        fake = FakeArchive(cdx={u: ["20261201000000"] for u in urls}, cdx_fail=[urls[0]])
-        rows, errs, fake, _ = run([src(str(i), u) for i, u in enumerate(urls)], fake=fake)
-        self.assertEqual(errs, [urls[0]])                                # 1/40 は5%未満なので続ける
-        self.assertEqual(rows[urls[0]]["status"], "pending")
-        self.assertEqual(fake.saved, [])                                 # 確かめられないものは頼まない
-        fake = FakeArchive(cdx_fail=urls[:2])                            # 2/40 は5%以上
-        with self.assertRaises(w.Fail):
+        fake = FakeArchive(cdx={u: ["20261201000000"] for u in urls[:30]}, cdx_fail=urls[:10])
+        rows, stats, fake, _ = run([src(str(i), u) for i, u in enumerate(urls)], fake=fake)
+        self.assertEqual(len(stats["unknown"]), 10)                     # 10/40 = 25%
+        self.assertEqual([rows[u]["status"] for u in urls[:10]], ["unknown"] * 10)
+        self.assertEqual([rows[u]["status"] for u in urls[10:30]], ["ok"] * 20)
+        self.assertEqual(sorted(fake.saved), sorted(urls[30:]))           # 確かめられて保存版の無いものは頼む
+        self.assertFalse(set(fake.saved) & set(urls[:10]))               # 確かめられないものは頼まない
+
+    def test_retry_once_after_all(self):
+        a, b, c = T + "a.pdf", T + "b.pdf", T + "c.pdf"
+        fake = FakeArchive(cdx={a: ["20261201000000"], b: ["20261201000000"], c: ["20261201000000"]},
+                           cdx_fail={a: [503]})
+        rows, stats, fake, _ = run([src("a", a), src("b", b), src("c", c)], fake=fake)
+        self.assertEqual(fake.cdx_asked, [a, b, c, a])                   # 全部を回ったあとに1回だけ
+        self.assertEqual(rows[a]["status"], "ok")                         # やり直しで確かめられた
+        self.assertEqual((stats["first_fail"], stats["recovered"], stats["unknown"]), (1, 1, []))
+        self.assertEqual(rows[a]["unknowns"], "0")
+
+    def test_retry_pacing(self):
+        a, b = T + "a.pdf", T + "b.pdf"
+        c = Clock()
+        fake = FakeArchive(cdx_fail={a: [503]}, clock=c)
+        stamps = []
+        orig = fake.get
+
+        def get(url, timeout):
+            if url.startswith(w.CDX):
+                stamps.append(c.t)
+            return orig(url, timeout)
+        fake.get = get
+        run([src("a", a), src("b", b)], fake=fake, clock=c, dry_run=True)
+        self.assertEqual(len(stamps), 3)
+        self.assertTrue(all(y - x >= w.CDX_INTERVAL for x, y in zip(stamps, stamps[1:])))  # やり直しも1秒に1件
+
+    def test_both_fail_unknown_with_reasons(self):
+        u = [T + f"{i}.pdf" for i in range(6)]
+        fake = FakeArchive(cdx={x: ["20261201000000"] for x in u},
+                           cdx_fail={u[0]: [w.TIMEOUT_CODE, w.TIMEOUT_CODE], u[1]: [503, w.TIMEOUT_CODE],
+                                     u[2]: [503, 503], u[3]: [-1, -1], u[4]: ["bad", "bad"]})
+        prev = [{"url": u[0], "latest": "20250101000000", "fails": "2", "unknowns": "1"}]
+        rows, stats, fake, _ = run([src(str(i), x) for i, x in enumerate(u)], prev=prev, fake=fake)
+        self.assertEqual(rows[u[5]]["status"], "ok")
+        self.assertEqual([rows[x]["status"] for x in u[:5]], ["unknown"] * 5)
+        self.assertEqual(stats["reasons"], {"時間切れ": 2, "HTTP 503": 1, "つながらない": 1, "返事が読めない": 1})
+        self.assertIn("1回目：HTTP 503、2回目：時間切れ", rows[u[1]]["note"])
+        self.assertEqual(rows[u[0]]["latest"], "20250101000000")          # 前の結果の値を写す
+        self.assertEqual(rows[u[0]]["fails"], "2")                        # fails は進めも戻しもしない
+        self.assertEqual(fake.saved, [])                                  # 確かめられないものは頼まない
+        md = w.report(list(rows.values()), stats, "2026-12-01", "plans.tsv", False)
+        self.assertIn("確かめられなかった 5 件", md)
+        self.assertIn("時間切れ 2件", md)
+        self.assertIn("## 確かめられなかった（保存は頼んでいない）（5件）", md)
+
+    def test_unknowns_count_months(self):
+        a, b = T + "a.pdf", T + "b.pdf"
+        prev = [{"url": a, "status": "unknown", "unknowns": "2", "fails": "0"},
+                {"url": b, "status": "unknown", "unknowns": "3", "fails": "1"}]
+        fake = FakeArchive(cdx={b: ["20261201000000"]}, cdx_fail=[a])
+        rows, _, _, _ = run([src("a", a), src("b", b)], prev=prev, fake=fake)
+        self.assertEqual((rows[a]["status"], rows[a]["unknowns"]), ("unknown", "3"))   # 前の月も → 続けて3か月
+        self.assertEqual((rows[b]["status"], rows[b]["unknowns"]), ("ok", "0"))        # 確かめられたら0
+        rows, _, _, _ = run([src("a", a), src("b", b)], fake=FakeArchive(cdx={b: ["20261201000000"]}, cdx_fail=[a]))
+        self.assertEqual(rows[a]["unknowns"], "1")                                     # 前の結果が無ければ1
+
+    def test_zero_confirmed_fails(self):
+        urls = [T + f"{i}.pdf" for i in range(3)]
+        fake = FakeArchive(cdx_fail=urls)
+        with self.assertRaises(w.Fail) as e:
             run([src(str(i), u) for i, u in enumerate(urls)], fake=fake)
+        self.assertIn("0件", str(e.exception))
+        self.assertIn("HTTP 503 3件", str(e.exception))
         self.assertEqual(fake.saved, [])
+        # 1件でも確かめられれば失敗にしない
+        fake = FakeArchive(cdx_fail=urls[:2])
+        rows, stats, fake, _ = run([src(str(i), u) for i, u in enumerate(urls)], fake=fake)
+        self.assertEqual(len(stats["unknown"]), 2)
+        self.assertEqual(fake.saved, [urls[2]])
+
+    def test_no_targets_is_not_failure(self):
+        rows, stats, _, _ = run([])
+        self.assertEqual(rows, {})
+
+    def test_total_limit_cuts_save_time(self):
+        # 問い合わせにかかった時間を、保存の依頼の時間から引く
+        u = [T + f"{i}.pdf" for i in range(6)]
+        c = Clock()
+        fake = FakeArchive(cdx_fail={u[0]: [w.TIMEOUT_CODE, w.TIMEOUT_CODE]}, clock=c)
+        rows, stats, fake, _ = run([src(str(i), x) for i, x in enumerate(u)], fake=fake, clock=c, limit=100)
+        # 問い合わせ：1回目6件（時間切れ30秒を含む）とやり直し1件（30秒）で約66秒。保存は残りの約34秒で2件
+        self.assertLess(stats["cdx_seconds"], 100)
+        self.assertEqual(stats["save_seconds"], 100 - stats["cdx_seconds"])
+        self.assertEqual(len(fake.saved), 2)
+        self.assertEqual(sum(1 for x in u if rows[x]["status"] == "pending"), 3)
+        self.assertEqual(rows[u[0]]["status"], "unknown")
+
+    def test_total_limit_during_cdx(self):
+        # 問い合わせの途中で全体の上限に達したら、残りは問い合わせず unknown（理由：時間の上限）。保存は頼まない
+        u = [T + f"{i}.pdf" for i in range(5)]
+        c = Clock()
+        fake = FakeArchive(cdx_fail={u[0]: [w.TIMEOUT_CODE, w.TIMEOUT_CODE], u[1]: [w.TIMEOUT_CODE, w.TIMEOUT_CODE]},
+                           clock=c)
+        rows, stats, fake, _ = run([src(str(i), x) for i, x in enumerate(u)], fake=fake, clock=c, limit=61)
+        # 0秒（時間切れで30秒へ）・30秒（時間切れで60秒へ）・60秒・61秒に問い合わせ、61秒で上限に達する
+        self.assertEqual(fake.cdx_asked, u[:4])                           # やり直しもしない
+        self.assertEqual(stats["reasons"], {"時間切れ": 2, "時間の上限で問い合わせなかった": 1})
+        self.assertIn("時間の上限で問い合わせなかった", rows[u[4]]["note"])
+        self.assertIn("1回目：時間切れ。時間の上限で問い合わせなかった", rows[u[0]]["note"])
+        self.assertEqual([rows[x]["status"] for x in u], ["unknown", "unknown", "pending", "pending", "unknown"])
+        self.assertEqual(stats["save_seconds"], 0)                        # 確かめられたが時間が無いので次の月
+        self.assertEqual(fake.saved, [])
+
+    def test_default_limits_fit_the_job(self):
+        # watch.yml の job archive の timeout-minutes（360）より、全体の上限が30分以上短い
+        self.assertLessEqual(w.TOTAL_SECONDS + 30 * 60, 360 * 60)
+        self.assertLessEqual(w.SAVE_SECONDS, w.TOTAL_SECONDS)
+        self.assertEqual(w.CDX_TIMEOUT, 30)
+
+
+class TestCdxQuery(unittest.TestCase):
+    def test_reasons(self):
+        for code, body, want in ((w.TIMEOUT_CODE, "", (None, "時間切れ")), (-1, "x", (None, "つながらない")),
+                                 (502, "", (None, "HTTP 502")), (200, "<html>", (None, "返事が読めない")),
+                                 (200, "{}", (None, "返事が読めない")), (200, "", ("", "")),
+                                 (200, '[["timestamp","statuscode"],["20260101000000","200"]]', ("20260101000000", ""))):
+            self.assertEqual(w.cdx_query(T + "a.pdf", lambda u, t: (code, body, {})), want)
+        self.assertIsNone(w.cdx_latest(T + "a.pdf", lambda u, t: (503, "", {})))      # 巡回が使う形は変えない
 
 
 class TestMain(unittest.TestCase):
@@ -164,6 +297,26 @@ class TestMain(unittest.TestCase):
             lines = f.read().splitlines()
         self.assertEqual(lines[0].split("\t"), w.COLUMNS)
         self.assertEqual(lines[1].split("\t")[5], "pending")
+        self.assertEqual(lines[1].split("\t")[7], "0")                   # unknowns
+
+    def test_main_zero_confirmed_exit_2(self):
+        d = tempfile.mkdtemp()
+        s = os.path.join(d, "sources.tsv")
+        with open(s, "w", encoding="utf-8") as f:
+            f.write("id\turl\tfetched\tremoved\na\t" + T + "a.pdf\t2026-10-21\t\n")
+        p = os.path.join(d, "plans.tsv")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("id\tfile\turl\tfetched\n")
+        out = os.path.join(d, "out")
+        orig = w.http_get
+        w.http_get = FakeArchive(cdx_fail=[T + "a.pdf"]).get
+        try:
+            code = w.main(["--sources", s, "--plans", p, "--prev", os.path.join(d, "none.tsv"), "--out", out,
+                           "--dry-run", "--date", "2026-12-01"])
+        finally:
+            w.http_get = orig
+        self.assertEqual(code, 2)
+        self.assertFalse(os.path.exists(os.path.join(out, "archive.tsv")))  # 失敗の回は archive.tsv を作らない
 
 
 if __name__ == "__main__":

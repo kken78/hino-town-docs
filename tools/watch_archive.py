@@ -11,14 +11,19 @@ Save Page Now に保存を頼む（アカウントは使わない）。結果を
                                                          （既定は GitHub の main の版）
   python3 -B tools/watch_archive.py --json out.json       結果を JSON にも書く（Actions の Issue づくりに使う）
 
-終了コード：0 確かめられた／2 失敗（一覧への問い合わせの失敗が5%以上、台帳が読めない）
+一覧への問い合わせに失敗した url は、全部を回ったあとに1回だけ問い合わせ直す。2回とも失敗した url は status unknown
+（確かめられなかった）とし、保存は頼まない。割合でその回の全部を止めることはしない（§14。2026-12-07）。
+
+終了コード：0 終えた（確かめられなかった url があっても0）／2 失敗（台帳が読めない、確かめられた url が0件）
 """
 import argparse
 import csv
 import io
 import json
 import os
+import http.client
 import re
+import socket
 import sys
 import time
 import urllib.error
@@ -34,12 +39,15 @@ SAVE = "https://web.archive.org/save/"
 CDX_INTERVAL = 1.0      # §14：一覧への問い合わせは1秒に1件以内
 SAVE_INTERVAL = 20.0    # §14：保存の依頼は20秒に1件以内（1分に3件以内）
 SAVE_SECONDS = 4 * 3600  # §14：1回の実行で頼むのは4時間分まで
-CDX_TIMEOUT = 60
+TOTAL_SECONDS = 330 * 60  # §14：一覧への問い合わせ（やり直しを含む）と保存の依頼を合わせて5時間30分まで
+                          # （watch.yml の job archive の timeout-minutes 360 より30分短く）
+CDX_TIMEOUT = 30        # §14：一覧の返事を待つのは30秒まで（2026-12-07 に60秒から改めた）
 SAVE_TIMEOUT = 180
-FAIL_RATIO = 0.05
 JST = timezone(timedelta(hours=9))
-COLUMNS = ["url", "src", "latest", "since", "checked", "status", "fails", "note"]
-STATUSES = ("ok", "requested", "failed", "pending")
+COLUMNS = ["url", "src", "latest", "since", "checked", "status", "fails", "unknowns", "note"]
+STATUSES = ("ok", "requested", "failed", "pending", "unknown")
+TIMEOUT_CODE = -2       # http_get が時間切れを返す状態
+NOT_ASKED = "時間の上限で問い合わせなかった"
 TS_RE = re.compile(r"/web/(\d{14})")
 
 
@@ -50,14 +58,20 @@ class Fail(Exception):
 # ---- 通信（試験では差し替える） ----
 
 def http_get(url, timeout):
-    """(HTTP の状態, 本文の文字, 見出し)。つながらないときは (-1, 理由, {})。試し直さない。"""
+    """(HTTP の状態, 本文の文字, 見出し)。時間切れは (-2, 理由, {})、つながらないときは (-1, 理由, {})。試し直さない。"""
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return r.status, r.read().decode("utf-8", "replace"), dict(r.headers)
     except urllib.error.HTTPError as e:
         return e.code, "", dict(e.headers or {})
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, (socket.timeout, TimeoutError)):
+            return TIMEOUT_CODE, str(e), {}
+        return -1, str(e), {}
+    except (socket.timeout, TimeoutError) as e:
+        return TIMEOUT_CODE, str(e), {}
+    except (OSError, http.client.HTTPException) as e:
         return -1, str(e), {}
 
 
@@ -77,23 +91,36 @@ class Pacer:
 
 # ---- 一覧（CDX） ----
 
-def cdx_latest(url, get=None):
-    """状態が 200 の保存版の、いちばん新しい保存日時（14桁）。無ければ ""。問い合わせに失敗したら None。"""
+def cdx_query(url, get=None):
+    """(保存日時, 理由)。保存日時は、状態が 200 の保存版のいちばん新しいもの（14桁）か、無ければ ""。
+    問い合わせに失敗したら (None, 理由)。理由は「時間切れ」「HTTP <状態>」「つながらない」「返事が読めない」"""
     get = get or http_get
     q = urllib.parse.urlencode({"url": url, "output": "json", "fl": "timestamp,statuscode",
                                 "filter": "statuscode:200", "limit": "-1"})
     code, body, _ = get(f"{CDX}?{q}", CDX_TIMEOUT)
+    if code == TIMEOUT_CODE:
+        return None, "時間切れ"
+    if code < 0:
+        return None, "つながらない"
     if code != 200:
-        return None
+        return None, f"HTTP {code}"
     body = body.strip()
     if not body:
-        return ""
+        return "", ""
     try:
         rows = json.loads(body)
     except ValueError:
-        return None
-    rows = [r for r in rows[1:] if r and re.fullmatch(r"\d{14}", r[0])]
-    return max((r[0] for r in rows), default="")
+        return None, "返事が読めない"
+    if not isinstance(rows, list) or any(not isinstance(r, list) for r in rows):
+        return None, "返事が読めない"
+    rows = [r for r in rows[1:] if r and isinstance(r[0], str) and re.fullmatch(r"\d{14}", r[0])]
+    return max((r[0] for r in rows), default=""), ""
+
+
+def cdx_latest(url, get=None):
+    """状態が 200 の保存版の、いちばん新しい保存日時（14桁）。無ければ ""。問い合わせに失敗したら None。
+    （巡回 watch_docs.py が、掲載が終わった資料の保存版の候補を探すのに使う）"""
+    return cdx_query(url, get)[0]
 
 
 def save(url, get=None):
@@ -159,35 +186,80 @@ def is_ok(latest, since):
 
 # ---- 本体 ----
 
-def run(sources, plans, prev, today, get=None, dry_run=False, seconds=SAVE_SECONDS,
+def run(sources, plans, prev, today, get=None, dry_run=False, seconds=SAVE_SECONDS, limit=TOTAL_SECONDS,
         clock=time.monotonic, sleep=time.sleep, log=None):
+    """(行の並び, 集計)。集計は {"first_fail": 1回目に失敗した数, "recovered": やり直しで確かめられた数,
+    "unknown": 確かめられなかった url の並び, "reasons": {理由: 数}, "cdx_seconds": 問い合わせにかかった秒,
+    "save_seconds": 保存の依頼に使えた秒}。確かめられた url が0件なら Fail（§14）"""
     get = get or http_get
     t = targets(sources, plans)
     prev = {r["url"]: r for r in prev}
     cdx_pace, save_pace = Pacer(CDX_INTERVAL, clock, sleep), Pacer(SAVE_INTERVAL, clock, sleep)
-    rows, cdx_errors = {}, []
-    for n, url in enumerate(sorted(t)):
-        cdx_pace.wait()
-        latest = cdx_latest(url, get)
-        x = t[url]
-        row = {"url": url, "src": "・".join(x["src"]), "since": x["since"], "checked": today, "latest": "", "status": "",
-               "fails": "", "note": ""}
-        if latest is None:
-            cdx_errors.append(url)
-            p = prev.get(url, {})
-            row.update(latest=p.get("latest", ""), status="pending", fails=p.get("fails", "0") or "0",
-                       note="一覧（CDX）に問い合わせられなかった")
-        else:
-            row["latest"] = latest
-            if is_ok(latest, x["since"]):
-                row.update(status="ok", fails="0")
-        rows[url] = row
-        if log and (n + 1) % 100 == 0:
-            log(f"一覧を確かめた：{n + 1} / {len(t)}")
-    if t and len(cdx_errors) / len(t) >= FAIL_RATIO:
-        raise Fail(f"一覧（CDX）への問い合わせの失敗が {len(cdx_errors)} / {len(t)} 件（5%以上）。保存は頼まずに終える")
+    begin = clock()
+    found, first = {}, {}          # found：url → 保存日時。first：1回目に失敗した url → 理由
 
-    need = [u for u in sorted(rows) if not rows[u]["status"]]
+    def ask(url):
+        if clock() - begin >= limit:
+            return None, NOT_ASKED
+        cdx_pace.wait()
+        return cdx_query(url, get)
+
+    order = sorted(t)
+    for n, url in enumerate(order):
+        latest, why = ask(url)
+        if latest is None:
+            first[url] = why
+        else:
+            found[url] = latest
+        if log and (n + 1) % 100 == 0:
+            log(f"一覧を確かめた：{n + 1} / {len(t)}（失敗 {len(first)}）")
+    # §14 手順2：失敗した url は、全部を回ったあとに1回だけ問い合わせ直す
+    second = {}
+    retry = [u for u in order if u in first and first[u] != NOT_ASKED]
+    if log and retry:
+        log(f"一覧への問い合わせに失敗した {len(retry)} 件を問い合わせ直す")
+    for url in order:
+        if url not in first:
+            continue
+        if first[url] == NOT_ASKED:
+            second[url] = NOT_ASKED
+            continue
+        latest, why = ask(url)
+        if latest is None:
+            second[url] = why
+        else:
+            found[url] = latest
+    cdx_seconds = clock() - begin
+
+    rows, reasons, unknown = {}, {}, []
+    for url in order:
+        x, p = t[url], prev.get(url, {})
+        row = {"url": url, "src": "・".join(x["src"]), "since": x["since"], "checked": today, "latest": "", "status": "",
+               "fails": "", "unknowns": "0", "note": ""}
+        if url in found:
+            row["latest"] = found[url]
+            if is_ok(found[url], x["since"]):
+                row.update(status="ok", fails="0")
+        else:
+            unknown.append(url)
+            why = second[url]
+            # 理由ごとの数は2回目の理由で数える。やり直しを時間の上限で問い合わせなかったときは1回目の理由で数える
+            key = first[url] if why == NOT_ASKED else why
+            reasons[key] = reasons.get(key, 0) + 1
+            note = (f"一覧（CDX）に{why}" if first[url] == NOT_ASKED else
+                    f"一覧（CDX）に問い合わせられなかった（1回目：{first[url]}。{why}）" if why == NOT_ASKED else
+                    f"一覧（CDX）に2回とも問い合わせられなかった（1回目：{first[url]}、2回目：{why}）")
+            row.update(latest=p.get("latest", ""), status="unknown", fails=p.get("fails", "0") or "0",
+                       unknowns=str(int(p.get("unknowns") or 0) + 1), note=note)
+        rows[url] = row
+    if t and not found:
+        detail = "、".join(f"{k} {v}件" for k, v in sorted(reasons.items(), key=lambda kv: (-kv[1], kv[0])))
+        raise Fail(f"一覧（CDX）で確かめられた url が0件（対象 {len(t)} 件。理由：{detail}）。"
+                   "Webアーカイブに届いていないとみられる。保存は頼まずに終える")
+
+    # §14：保存の依頼に使えるのは、4時間と、全体の上限から問い合わせにかかった時間を引いた残りの、短いほう
+    save_seconds = max(0.0, min(seconds, limit - cdx_seconds))
+    need = [u for u in order if not rows[u]["status"]]
     start, throttled = clock(), False
     for url in need:
         row, p = rows[url], prev.get(url, {})
@@ -195,9 +267,9 @@ def run(sources, plans, prev, today, get=None, dry_run=False, seconds=SAVE_SECON
         if dry_run:
             row.update(status="pending", fails=str(pf), note="保存を頼んでいない（--dry-run）")
             continue
-        if not throttled:
+        if not throttled and clock() - start < save_seconds:
             save_pace.wait()
-        if throttled or clock() - start >= seconds:
+        if throttled or clock() - start >= save_seconds:
             row.update(status="pending", fails=str(pf),
                        note="Webアーカイブに断られたので次の月に回した" if throttled else "時間の上限で次の月に回した")
             continue
@@ -209,31 +281,51 @@ def run(sources, plans, prev, today, get=None, dry_run=False, seconds=SAVE_SECON
             row.update(status="requested", fails="0", note=(f"保存日時 {ts}" if ts else ""))
         else:
             row.update(status="failed", fails=str(pf + 1), note=note)
-    out = [rows[u] for u in sorted(rows)]
-    return out, cdx_errors
+    out = [rows[u] for u in order]
+    stats = {"first_fail": len(first), "recovered": len(first) - len(unknown), "unknown": unknown,
+             "reasons": dict(sorted(reasons.items(), key=lambda kv: (-kv[1], kv[0]))),
+             "cdx_seconds": round(cdx_seconds), "save_seconds": round(save_seconds)}
+    return out, stats
 
 
-def report(rows, cdx_errors, day, plans_from, dry_run):
+def reasons_text(reasons):
+    return "、".join(f"{k} {v}件" for k, v in reasons.items()) or "なし"
+
+
+def report(rows, stats, day, plans_from, dry_run):
     by = {s: [r for r in rows if r["status"] == s] for s in STATUSES}
     L = [f"保存版の確かめ（{day}）。対象 {len(rows)} 件（台帳と shiga-hino-plans の原典。台帳の removed がある行は除く）。"
          f"取得日以後の保存版がある {len(by['ok'])} 件、保存を頼んだ {len(by['requested'])} 件、"
-         f"失敗 {len(by['failed'])} 件、次の月に回した {len(by['pending'])} 件。", f"shiga-hino-plans の台帳：{plans_from}"]
+         f"失敗 {len(by['failed'])} 件、次の月に回した {len(by['pending'])} 件、"
+         f"確かめられなかった {len(by['unknown'])} 件。", f"shiga-hino-plans の台帳：{plans_from}",
+         f"一覧（CDX）への問い合わせ：1回目に失敗 {stats['first_fail']} 件、問い合わせ直して確かめられた {stats['recovered']} 件、"
+         f"2回とも失敗（確かめられなかった）{len(stats['unknown'])} 件。理由ごと（2回目）：{reasons_text(stats['reasons'])}",
+         f"かかった時間：一覧への問い合わせ {stats['cdx_seconds'] // 60} 分。保存の依頼に使えた時間 {stats['save_seconds'] // 60} 分"]
     if dry_run:
         L.append("--dry-run：保存は頼んでいない")
     L.append("")
-    for s, title in (("requested", "保存を頼んだ"), ("failed", "頼んだが失敗した"), ("pending", "次の月に回した")):
+    for s, title in (("requested", "保存を頼んだ"), ("failed", "頼んだが失敗した"), ("pending", "次の月に回した"),
+                     ("unknown", "確かめられなかった（保存は頼んでいない）")):
         L.append(f"## {title}（{len(by[s])}件）")
         items = by[s]
         if s == "failed":
             items = sorted(items, key=lambda r: -int(r["fails"] or 0))
+        if s == "unknown":
+            items = sorted(items, key=lambda r: -int(r["unknowns"] or 0))
+            months = {}
+            for r in items:
+                months[int(r["unknowns"] or 0)] = months.get(int(r["unknowns"] or 0), 0) + 1
+            if items:
+                L.append("続けて確かめられていない月の数ごと：" + "、".join(f"{m}か月 {n}件" for m, n in sorted(months.items(), reverse=True)))
+                L.append("")
         L += [f"- {r['src']}：{r['url']}（保存版 {r['latest'] or 'なし'}、境の日 {r['since'] or 'なし'}"
-              f"{'、続けて失敗 ' + r['fails'] + 'か月' if s == 'failed' else ''}）{('。' + r['note']) if r['note'] else ''}"
+              f"{'、続けて失敗 ' + r['fails'] + 'か月' if s == 'failed' else ''}"
+              f"{'、続けて確かめられていない ' + r['unknowns'] + 'か月' if s == 'unknown' else ''}）"
+              f"{('。' + r['note']) if r['note'] else ''}"
               for r in items[:300]] or ["- なし"]
         if len(items) > 300:
             L.append(f"- ほか {len(items) - 300} 件（全部は archive.tsv にある）")
         L.append("")
-    if cdx_errors:
-        L.append(f"一覧（CDX）に問い合わせられなかった url：{len(cdx_errors)} 件（5%未満なので続けた）")
     return "\n".join(L)
 
 
@@ -255,6 +347,8 @@ def main(argv=None):
     ap.add_argument("--json", help="結果の JSON")
     ap.add_argument("--dry-run", action="store_true", help="確かめるだけで、保存は頼まない")
     ap.add_argument("--seconds", type=int, default=SAVE_SECONDS, help="保存を頼む時間の上限（秒）")
+    ap.add_argument("--limit", type=int, default=TOTAL_SECONDS,
+                    help="一覧への問い合わせと保存の依頼を合わせた時間の上限（秒）。保存の時間はここから問い合わせの時間を引いた残りまで")
     ap.add_argument("--date", help="確かめた日（既定は今日。JST）")
     a = ap.parse_args(argv)
     day = a.date or datetime.now(JST).strftime("%Y-%m-%d")
@@ -266,8 +360,8 @@ def main(argv=None):
         if os.path.exists(a.prev):
             with open(a.prev, encoding="utf-8", newline="") as f:
                 prev = read_tsv_text(f.read(), a.prev)
-        rows, cdx_errors = run(sources, plans, prev, day, dry_run=a.dry_run, seconds=a.seconds,
-                               log=lambda m: print(m, file=sys.stderr))
+        rows, stats = run(sources, plans, prev, day, dry_run=a.dry_run, seconds=a.seconds, limit=a.limit,
+                          log=lambda m: print(m, file=sys.stderr))
     except Fail as e:
         print(str(e), file=sys.stderr)
         return 2
@@ -277,9 +371,11 @@ def main(argv=None):
         by = {s: [r for r in rows if r["status"] == s] for s in STATUSES}
         with open(a.json, "w", encoding="utf-8") as f:
             json.dump({"date": day, "total": len(rows), "counts": {s: len(v) for s, v in by.items()},
-                       "items": [r for r in rows if r["status"] != "ok"], "cdx_errors": cdx_errors,
-                       "out": out_tsv}, f, ensure_ascii=False, indent=1)
-    print(report(rows, cdx_errors, day, a.plans, a.dry_run))
+                       "items": [r for r in rows if r["status"] != "ok"], "cdx_errors": stats["unknown"],
+                       "cdx_first_fail": stats["first_fail"], "cdx_recovered": stats["recovered"],
+                       "unknown_reasons": stats["reasons"], "cdx_seconds": stats["cdx_seconds"],
+                       "save_seconds": stats["save_seconds"], "out": out_tsv}, f, ensure_ascii=False, indent=1)
+    print(report(rows, stats, day, a.plans, a.dry_run))
     return 0
 
 
