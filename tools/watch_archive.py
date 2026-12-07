@@ -259,7 +259,11 @@ def run(sources, plans, prev, today, get=None, dry_run=False, seconds=SAVE_SECON
 
     # §14：保存の依頼に使えるのは、4時間と、全体の上限から問い合わせにかかった時間を引いた残りの、短いほう
     save_seconds = max(0.0, min(seconds, limit - cdx_seconds))
+    # §14 頼む順：保存版が1つも無いものを先に、次に取得日より前の保存版しか無いもの。組の中は取得日の新しい順、
+    # 同じなら url の字の順（取得日が空のものは組の最後）
     need = [u for u in order if not rows[u]["status"]]
+    need.sort(key=lambda u: rows[u]["since"], reverse=True)   # order が url の字の順なので、安定な並べ替えで同じ日は字の順
+    need.sort(key=lambda u: bool(rows[u]["latest"]))
     start, throttled = clock(), False
     for url in need:
         row, p = rows[url], prev.get(url, {})

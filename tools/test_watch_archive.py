@@ -138,6 +138,27 @@ class TestRun(unittest.TestCase):
         self.assertEqual((rows[T + "big.pdf"]["status"], rows[T + "big.pdf"]["fails"]), ("failed", "3"))
         self.assertEqual((rows[T + "ok.pdf"]["status"], rows[T + "ok.pdf"]["fails"]), ("requested", "0"))
 
+    def test_save_order_no_snapshot_first(self):
+        # 保存版の無い url が先、取得日より前の保存版しか無い url が後。組の中は取得日の新しい順、同じなら字の順
+        old = ["20200101000000"]
+        fake = FakeArchive(cdx={T + "a-old.pdf": old, T + "b-old.pdf": old, T + "c-old.pdf": old})
+        rows, _, fake, _ = run([src("1", T + "a-old.pdf", "2026-12-07"), src("2", T + "b-old.pdf", "2026-10-21"),
+                                src("3", T + "c-old.pdf", "2026-12-07"), src("4", T + "x-none.pdf", "2026-10-21"),
+                                src("5", T + "y-none.pdf", "2026-12-07"), src("6", T + "z-none.pdf", "2026-11-05")],
+                               [plan("p", "h.pdf", T + "p-none.pdf")], fake=fake)
+        self.assertEqual(fake.saved, [T + "y-none.pdf", T + "z-none.pdf", T + "x-none.pdf", T + "p-none.pdf",
+                                      T + "a-old.pdf", T + "c-old.pdf", T + "b-old.pdf"])
+
+    def test_save_limit_takes_no_snapshot_first(self):
+        # 時間の上限で途中までしか頼めないとき、頼まれるのは保存版の無いものから
+        old = ["20200101000000"]
+        fake = FakeArchive(cdx={T + "a.pdf": old, T + "b.pdf": old})
+        rows, _, fake, _ = run([src("1", T + "a.pdf", "2026-12-07"), src("2", T + "b.pdf", "2026-12-07"),
+                                src("3", T + "y.pdf", "2026-10-21"), src("4", T + "z.pdf", "2026-11-05")],
+                               fake=fake, seconds=30)
+        self.assertEqual(fake.saved, [T + "z.pdf", T + "y.pdf"])
+        self.assertEqual([rows[T + x]["status"] for x in ("a.pdf", "b.pdf")], ["pending", "pending"])
+
     def test_dry_run_does_not_save(self):
         rows, _, fake, _ = run([src("a", T + "a.pdf")], dry_run=True)
         self.assertEqual(fake.saved, [])
