@@ -95,7 +95,7 @@ jobs:
                 "2. 取り込むものは、依頼の TSV を書いて `python3 -B tools/htd.py fetch <依頼.tsv>` で取得し、PR にする（§6）",
                 "3. 繰り返し出るが取り込まないもの（様式・案内など）は、`data/watch_ignore.tsv` に kind・value・note を足す",
                 "4. 一覧（下）をコミットすると、ここに出たものは次の巡回で出なくなる。「今は決めない」ものは、一覧をコミットする前に控えておく",
-                "5. 取り込んだら、同じ日に hino-ronten・hino-zaisei・hino-shisan・hino-shiryo の inputs.lock.json を上げる"]),
+                "5. 取り込んだら、このリポジトリを読むリポジトリのうち、読むファイルの中身が変わったものだけ inputs.lock.json を上げる（`python3 -B tools/lock_kakunin.py <inputs.lock.json> …` で確かめる。DOCS_SCHEMA.md §12）"]),
               ("gone", "台帳の資料の掲載が終わった", "台帳の url が、たどったどのページからもリンクされていない。",
                ["1. 「町のサイトから無くなった」は、掲載ページで差し替えの版を探す。差し替えなら新しい id で取る（§2）",
                 "2. 元の資料は台帳から消さない。掲載が終わった事情を確かめ、依頼者が removed_judgment（replaced・withheld）を決め、removed（確かめた日）・archive_url（保存版の候補を開いて確かめたもの）とあわせて台帳に書く（§4）",
