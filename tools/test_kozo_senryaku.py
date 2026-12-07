@@ -654,5 +654,100 @@ class TestAudit(Base):
         self.assertEqual(ks.selftest(self.tmp, out=lambda *a: None), 0)
 
 
+
+class TestHumanTani(unittest.TestCase):
+    """人が決めた単位（13.17）：単位の字の行に数字が混じり、道具が tani を空にする行。"""
+
+    def setUp(self):
+        global PAGES1_RAW
+        self.tmp = tempfile.mkdtemp(prefix="test-kozo-senryaku-tani-")
+        save = PAGES1_RAW
+        PAGES1_RAW = [x.replace("回 回 100.0%", "回 0 100.0%") for x in save]
+        try:
+            make_sample(self.tmp)
+        finally:
+            PAGES1_RAW = save
+        ks.kian(self.tmp, out=lambda *a: None)
+        self.sd = kozo.struct_dir(self.tmp)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def row(self, K):
+        return next(x for x in K if x["doc"] == DOC1 and x["shu"] == "nendo" and x["nendo"] == "令和4年度")
+
+    def put(self, tani, extra):
+        S, K, B = ks.load_all(self.tmp)
+        r = self.row(K)
+        r["tani"] = tani
+        r["note"] = ks.join_note(r["note"], extra)
+        kozo.write_table(os.path.join(self.sd, "senryaku-kpi.tsv"), ks.KPI_COLS, K)
+        return r
+
+    def fails(self, r):
+        S, K, B = ks.load_all(self.tmp)
+        T = kozo.load_table(self.tmp, "senryaku-tantou")
+        return [c for c, _ in ks.check(S, K, B, ks.Src(self.tmp), T)[0][ks.kid(r)]["fails"]]
+
+    def test_blank_by_tool(self):
+        _, K, _ = ks.load_all(self.tmp)
+        r = self.row(K)
+        self.assertEqual(r["tani"], "")
+        self.assertIn("基準値の字の単位「回」が、単位の字の行に無い", r["note"])
+        self.assertEqual(self.fails(r), [])
+
+    def test_human_tani_kept_and_checked(self):
+        hn = "人が画像で決めた：tani は目標と実績の数の下の字（2026-12-07、someone）"
+        r = self.put("回", hn)
+        with open(os.path.join(self.sd, "senryaku-kpi.tsv"), encoding="utf-8") as f:
+            before = f.read()
+        ks.kian(self.tmp, out=lambda *a: None)
+        with open(os.path.join(self.sd, "senryaku-kpi.tsv"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), before)
+        self.assertEqual(self.fails(r), [])
+        _, _, led, _ = ks.senryaku_check(self.tmp, out=lambda *a: None, today="2026-12-07")
+        x = next(x for x in led if x["row"] == ks.kid(r))
+        self.assertEqual((x["checked"], x["unit"]), ("", "回"))
+        self.assertTrue(x["note"].startswith("要人確認:段2 tani は人が画像で決めた値"))
+        # 人の確認を書けば、動かし直しても保つ
+        path = os.path.join(self.sd, "audit", "senryaku.tsv")
+        with open(path, encoding="utf-8") as f:
+            lines = f.read().split("\n")
+        lines = [ln if ln.split("\t")[0] != x["key"] else "\t".join(ln.split("\t")[:7] + ["✓", "someone", "2026-12-07", "人が確認"])
+                 for ln in lines]
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
+        _, _, led, _ = ks.senryaku_check(self.tmp, out=lambda *a: None, today="2026-12-08")
+        x = next(x for x in led if x["row"] == ks.kid(r))
+        self.assertEqual((x["checked"], x["reviewer"], x["note"]), ("✓", "someone", "人が確認"))
+
+    def test_human_tani_with_other_char(self):
+        # 目標と実績の数の下の字が違うときも、依頼者が決めた単位を書く（13.17。2026-12-07）
+        hn = "人が画像で決めた：tani は目標の数の下の字で、実績の数の下の字は「0」（2026-12-07、someone）"
+        r = self.put("回", hn)
+        ks.kian(self.tmp, out=lambda *a: None)
+        _, K, _ = ks.load_all(self.tmp)
+        self.assertEqual(self.row(K)["tani"], "回")
+        self.assertTrue(self.row(K)["note"].endswith(hn))
+        self.assertEqual(self.fails(r), [])
+
+    def test_human_tani_not_in_text(self):
+        r = self.put("件", "人が画像で決めた：tani は目標と実績の数の下の字（2026-12-07、someone）")
+        self.assertEqual(self.fails(r), ["tani"])
+
+    def test_tani_without_human_note(self):
+        r = self.put("回", "")
+        self.assertEqual(self.fails(r), ["tani"])
+
+    def test_kakunin_note_kept(self):
+        hn = "人が画像で確かめた：数の下の字は、目標が「回」、実績が「0」で、単位が1つに決まらない（2026-12-07、someone）"
+        r = self.put("", hn)
+        ks.kian(self.tmp, out=lambda *a: None)
+        _, K, _ = ks.load_all(self.tmp)
+        self.assertEqual(self.row(K)["tani"], "")
+        self.assertTrue(self.row(K)["note"].endswith(hn))
+        self.assertEqual(self.fails(r), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1049,7 +1049,11 @@ def check(S, K, B, src, T=None):
                     # tani
                     if r["shu"] == "nendo" and is_report_year(r["nendo"], r["doc"]):
                         tw, _ = tani_of(rs[0]["jisseki"], units)
-                        if r["tani"] != tw:
+                        if "tani" in hc and not tw and r["tani"]:
+                            # 人が画像で決めた単位（13.17 の「人が決めた単位」）：字が text_raw に在ることを確かめる
+                            if flat(r["tani"]) not in src2:
+                                t["fails"].append(("tani", f"人が決めた単位「{r['tani']}」が text_raw に無い"))
+                        elif r["tani"] != tw:
                             t["fails"].append(("tani", f"text_raw から読んだ単位「{tw}」と違う"))
                         if not r["tani"] and "tani が空の行がある" not in sp["why"]:
                             sp["why"].append("tani が空の行がある")
@@ -1339,6 +1343,10 @@ def audit(S, K, B, res, sheet_pts, old_ledger, today=TODAY, T=(), h4t=None):
             reviewer = "auto:pdftext"
             if not good:
                 notes.insert(0, "要人確認:段1 " + "・".join(f"{c}：{m}" for c, m in s["fails"]))
+            elif table == "senryaku-kpi" and r["tani"] and "tani" in human_cols(r["note"]):
+                # 2人の読みに tani が無いので、人が画像で決めた単位は段2 で通さない（13.17）
+                good = False
+                notes.insert(0, "要人確認:段2 tani は人が画像で決めた値")
             elif table in ("senryaku-kpi", "senryaku-tantou"):
                 if s["agree"]:
                     reviewer = "auto:ai"
