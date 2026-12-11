@@ -1,0 +1,63 @@
+name: check
+# プルリクエストと main への push で、道具の検査（tools/test_*.py）と、構造化の層の段1 の検査（DOCS_SCHEMA.md §13.10）を動かす。
+#  - 道具の検査：python3 -B -m unittest discover -s tools。PDF と Excel の検査も飛ばさずに動かすため、poppler と openpyxl を入れる
+#  - 段1 の検査：補正予算（令和3〜8年度）・決算・財政指標・監査の結果・決算審査の意見・施策検証シート・施策検証結果一覧表・
+#    固定資産台帳の照合と検算。どれかの終了コードが 0 でなければ失敗にする
+#  - 段1 の検査は検収の台帳（data/struct/audit/）を書き直す。書き直した台帳がコミットされたものと違えば失敗にする
+#    （表を直したのに台帳を作り直していない、または道具と表が合っていない）
+# 原典の PDF（sources_raw/）と町のサイト・Webアーカイブは使わない。
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+
+      - name: poppler と openpyxl を入れる（道具の検査の PDF と Excel の見本に使う）
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q poppler-utils poppler-data
+          python3 -m pip install --disable-pip-version-check -q "openpyxl==3.1.5"
+          pdftotext -v 2>&1 | head -1
+          python3 -c "import openpyxl; print('openpyxl', openpyxl.__version__)"
+
+      - name: 道具の検査（tools/test_*.py）
+        run: python3 -B -m unittest discover -s tools -v 2>&1 | tail -n 60; exit "${PIPESTATUS[0]}"
+
+      - name: 段1 の検査（構造化の層の照合と検算）
+        run: |
+          set -u
+          fail=0
+          run() {
+            echo "::group::$*"
+            python3 -B "$@"; c=$?
+            echo "::endgroup::"
+            echo "$* → 終了コード $c"
+            [ "$c" = 0 ] || fail=1
+          }
+          for y in r3 r4 r5 r6 r7 r8; do run tools/kozo.py hosei-check "$y"; done
+          for c in kessan-check zaisei-check kansa-check iken-check senryaku-check senryaku-ichiran-check; do run tools/kozo.py "$c"; done
+          run tools/kotei.py check
+          run tools/kotei.py zaimu
+          exit "$fail"
+
+      - name: 段1 の検査で書き直した台帳が、コミットされたものと同じか
+        run: |
+          git status --short
+          if [ -n "$(git status --porcelain)" ]; then
+            git diff --stat
+            echo "段1 の検査のあとで、リポジトリのファイルが変わった（上の一覧）。手元で同じ検査を動かし、作り直した台帳をコミットする"
+            exit 1
+          fi
