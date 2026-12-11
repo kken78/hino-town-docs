@@ -34,7 +34,8 @@ jobs:
           python3 -c "import openpyxl; print('openpyxl', openpyxl.__version__)"
 
       - name: 道具の検査（tools/test_*.py）
-        run: python3 -B -m unittest discover -s tools -v 2>&1 | tail -n 60; exit "${PIPESTATUS[0]}"
+        # -u：検査の中の道具の出力と、unittest の結果の行（Ran N tests、OK）の順をそろえる
+        run: python3 -B -u -m unittest discover -s tools
 
       - name: 段1 の検査（構造化の層の照合と検算）
         run: |
