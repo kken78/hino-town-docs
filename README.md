@@ -63,6 +63,8 @@
 
 検収は shiga-hino-plans の段1〜段4 を写して使う。論点ノート（hino-ronten）は、検収の済んだ行だけを、`hs:`・`hj:`・`hk:`・`hz:` のキーで指す。2026-12-11 時点で、上の表のうち固定資産台帳の施設へのまとめの3表を除く表に行があり（補正予算は令和3〜8年度の51本）、検収の台帳12の 27,963 行はすべて checked が ✓。
 
+プルリクエストと main への push では、GitHub Actions（`.github/workflows/check.yml`）が、道具の検査（`python3 -B -m unittest discover -s tools`）と、構造化の層の段1 の検査（`kozo.py` の `hosei-check r3`〜`r8`・`kessan-check`・`zaisei-check`・`kansa-check`・`iken-check`・`senryaku-check`・`senryaku-ichiran-check`、`kotei.py check`・`zaimu`）を動かし、検査で書き直した検収の台帳がコミットされたものと同じかを確かめる。原典の PDF と町のサイトは使わない。
+
 ## 町のサイトの巡回
 
 毎月1日 7:00 JST に、GitHub Actions（`.github/workflows/watch.yml`）が町のサイトの全体をたどり（約40分。1秒に1件以内）、資料の一覧とページの一覧を作り直して、`data/inventory/` のいちばん新しい一覧と台帳 `data/sources.tsv` とくらべる。見つけたものは、種類ごとに Issue になる（[DOCS_SCHEMA.md](DOCS_SCHEMA.md) §12）。
