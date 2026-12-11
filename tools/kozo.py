@@ -1509,14 +1509,14 @@ def run_check(t, texts, issues=()):
                         gk = ("hosei-kaikei", cand[0]["kai"], tname, r["doc"])
                         fail("主な内容の金額", g, [rid], "", f"{rid}：amount {r['amount']}≠会計の額の表の今回補正額 {s}")
                         fail("主な内容の金額", gk, [rid], "", f"{rid}：amount {r['amount']}≠会計の額の表の今回補正額 {s}")
-    # issues に記録のある箇所
+    # issues に記録のある箇所。検算の対象の行（rows の先頭。和の検算は合計・親の行）が where にあるときだけ通す。
+    # rows のどれか1つが where にあれば通す形では、記録にある行を内訳に含む別の検算（例 会計の和の合計の行の誤り）まで通していた
     for f in fails:
         f["excused"] = []
+        rw = f["rows"][0] if f["rows"] else ""
         for doc, no, where in issues:
-            for rw in f["rows"]:
-                if rw and re.search(re.escape(rw) + r"(?![0-9a-z-])", where):
-                    f["excused"].append((doc, no))
-                    break
+            if rw and re.search(re.escape(rw) + r"(?![0-9a-z-])", where):
+                f["excused"].append((doc, no))
     return dict(fails=fails, rownotes=rownotes)
 
 

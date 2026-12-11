@@ -656,6 +656,26 @@ class TestKianCheck(unittest.TestCase):
         self.assertEqual(r["checked"], "✓")
         self.assertIn(f"段1 不一致（原典）：issues/{DOC_B}.tsv no.1", r["note"])
 
+    def test_issue_excuses_only_target_row(self):
+        # 記録の where にある行（会計の行 a001）を内訳に含むだけの検算（会計の和。対象は合計の行 a003）は通さない
+        kozo.kian(self.root, SAMPLE_YEAR, out=quiet)
+        kk = self.table("hosei-kaikei")
+        for r in kk:
+            if r["kai"] == "r9-ippan-01" and r["key"] == "a003":
+                r["hosei"] = kozo.bump(r["hosei"])
+        kozo.write_table(os.path.join(self.root, "data", "struct", "hosei-kaikei.tsv"), kozo.KAIKEI_COLS, kk)
+        t = kozo.load_year(self.root, SAMPLE_YEAR)
+        issues = [(DOC_A, "1", "特別会計の表の国民健康保険特別会計の今回補正額。r9-ippan-01/a001")]
+        res = kozo.run_check(t, kozo.Texts(self.root), issues)
+        wa = [f for f in res["fails"] if f["kind"] == "会計の和"]
+        self.assertTrue(wa)
+        self.assertIn("r9-ippan-01/a001", wa[0]["rows"])
+        self.assertEqual([f["excused"] for f in wa], [[] for _ in wa])
+        # 対象の行（rows の先頭）が where にあれば通す
+        issues2 = [(DOC_A, "1", "特別会計の表の合計の今回補正額。r9-ippan-01/a003")]
+        res2 = kozo.run_check(t, kozo.Texts(self.root), issues2)
+        self.assertTrue(all(f["excused"] for f in res2["fails"] if f["kind"] == "会計の和"))
+
     def test_selftest_sample(self):
         empty = tempfile.mkdtemp(prefix="test-kozo-empty-")
         try:
