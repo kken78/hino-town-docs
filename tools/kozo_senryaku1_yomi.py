@@ -5,6 +5,8 @@
   a/<資料の id>-p<ページ>.json・b/<同じ>.json  読み手 a・b の出力（1ページ1ファイル。手で直さない）
   c/c1.tsv・c/c2.tsv                            3人めの読み（a と b が分かれた所と、読めなかった所を画像で決めたもの）
   c-basho.tsv                                   c の basho が字の並び（mae・ato）でない行の、表の中の所（作業者が書いた）
+  d/<資料の id>-p<ページ>.json・e/<同じ>.json  2回めの読みの読み手 d・e の出力（一覧表のコメントの列と、平成28年度の枠）
+  c/c4.tsv                                      d と e が分かれた所と、2冊の欄の項目で a と b が空白だけで違う所の決め方
   shiji.md・shiji-c.md・bun-chigai.tsv           読み手への指示と、c に渡した分かれた所の一覧
 
 読み手ごとの形の違い（欄の名前の字、年度の行の見出し、値と単位を分けるか、項目の頭の「・」、担当部署の欄の形）を
@@ -357,6 +359,8 @@ class Kettei:
             self.by.setdefault((r["doc"], r["page"], r["_mae"], r["a"], r["b"], r["_ato"]), []).append(r)
             self.by_ab.setdefault((r["doc"], r["page"], r["a"], r["b"]), []).append(r)
         self.used = set()
+        self.c4 = c4_rows(yomi)
+        self.c4_used = set()
 
     def find(self, doc, page, mae, a, b, ato):
         c = self.by.get((doc, str(page), mae, a, b, ato))
@@ -369,6 +373,101 @@ class Kettei:
             self.used.add((x["_file"], x["_gyo"]))
             return x
         return None
+
+
+# ---- c/c4.tsv（13.18 の「起票」の c4） ----
+# 一覧表のコメント（読み手 d・e）の分かれた所：basho「comment <kihon_no>-<no> <n>：mae「…」ato「…」」、a・b は d・e の字
+# 2冊の欄の項目の空白だけの違い（読み手 a・b）：basho「<ran>：mae「…」ato「…」」（前と後ろの字は nz の字）、a・b は空白の字
+C4_FILE = "c4.tsv"
+C4_USED = set()     # 最後の build で当てた c4 の行
+RE_C4_COMMENT = re.compile(r"^comment ([1-4])-(\d+) (\d+)：mae「(.*)」ato「(.*)」$", re.S)
+RE_C4_WS = re.compile(r"^(\S+)：mae「(.*)」ato「(.*)」$", re.S)
+C4_PDF = "原典の PDF の文字の層"    # riyu がこの字で始まる空白の行は、PDF の文字の層で決めた（要人確認にしない）
+
+
+def c4_rows(yomi):
+    f = os.path.join(yomi.d, "c", C4_FILE)
+    if not os.path.exists(f):
+        return []
+    out = []
+    with open(f, encoding="utf-8", newline="") as fp:
+        for i, r in enumerate(csv.DictReader(fp, delimiter="\t", quoting=csv.QUOTE_NONE)):
+            r = {k: (v or "") for k, v in r.items()}
+            r["_file"], r["_gyo"] = f"c/{C4_FILE}", str(i + 2)
+            m = RE_C4_COMMENT.match(r["basho"])
+            if m:
+                r["_kind"] = "comment"
+                r["_kn"], r["_no"], r["_n"], r["_mae"], r["_ato"] = m.groups()
+            else:
+                m = RE_C4_WS.match(r["basho"])
+                r["_kind"] = "ws" if m else "?"
+                if m:
+                    r["_ran"], r["_mae"], r["_ato"] = m.groups()
+            out.append(r)
+    return out
+
+
+def ws_soroe(K, doc, page, ran, xa, xb):
+    """2人の欄の文（項目か、項目の区切りが違う欄のつないだ字）の、空白だけが違う所を c4 の行でそろえる。
+    返り値 (xa, xb, notes)。c4 の行の前の字と後ろの字のあいだの空白が、a と b の字と同じときだけ当てる"""
+    notes = []
+    for c in getattr(K, "c4", []):
+        if c["_kind"] != "ws" or c["doc"] != doc or c["page"] != str(page) or c["_ran"] != ran:
+            continue
+        fa, ia = flat_index(xa)
+        fb, ib = flat_index(xb)
+        if fa != fb:
+            continue
+        ks = [k for k in range(1, len(fa)) if fa[:k].endswith(c["_mae"]) and fa[k:].startswith(c["_ato"])]
+        if len(ks) != 1:
+            continue
+        k = ks[0]
+        ga, gb = xa[ia[k - 1] + 1:ia[k]], xb[ib[k - 1] + 1:ib[k]]
+        if ga != c["a"] or gb != c["b"] or c["kettei"] not in ("a", "b"):
+            continue
+        w = ga if c["kettei"] == "a" else gb
+        xa = xa[:ia[k - 1] + 1] + w + xa[ia[k]:]
+        xb = xb[:ib[k - 1] + 1] + w + xb[ib[k]:]
+        K.c4_used.add(c["_gyo"])
+        where = f"{c['kettei']}。{c['_file']} の {c['_gyo']} 行"
+        if c["riyu"].startswith(C4_PDF):
+            notes.append(f"2人の読みが空白だけで違う所（a「{c['a']}」、b「{c['b']}」）を、原典の PDF の文字の層の空白で決めた（{where}）")
+        else:
+            notes.append(f"2人の読みが空白だけで違う所（a「{c['a']}」、b「{c['b']}」）を3人めの読みで決めた（{where}）")
+    return xa, xb, notes
+
+
+def comment_kettei(K, doc, page, kn, no, n, xd, xe):
+    """一覧表のコメントの項目1つの、d と e の分かれた所を c4 の行で決める。返り値 (字か None, notes)"""
+    notes = []
+    for c in getattr(K, "c4", []):
+        if c["_kind"] != "comment" or c["doc"] != doc or c["page"] != str(page) or \
+                (c["_kn"], c["_no"], c["_n"]) != (kn, no, str(n)):
+            continue
+        pd, pe = c["_mae"] + c["a"] + c["_ato"], c["_mae"] + c["b"] + c["_ato"]
+        if xd.count(pd) != 1 or xe.count(pe) != 1:
+            continue
+        k = c["kettei"]
+        if k == "d":
+            ji = c["a"]
+        elif k == "e":
+            ji = c["b"]
+        elif k == "dochira-demo-nai" and c["ji"]:
+            ji = c["ji"]
+        else:
+            ji = "〓" * (len(c["ji"]) if c["ji"] and set(c["ji"]) == {"〓"} else
+                        (len(c["a"]) if len(c["a"]) == len(c["b"]) and c["a"] else 1))
+        xd = xd.replace(pd, c["_mae"] + ji + c["_ato"])
+        xe = xe.replace(pe, c["_mae"] + ji + c["_ato"])
+        K.c4_used.add(c["_gyo"])
+        where = f"{k}。{c['_file']} の {c['_gyo']} 行"
+        if k in ("d", "e", "dochira-demo-nai") and (c["ji"] or k != "dochira-demo-nai"):
+            notes.append(f"2人の読みが違う所（d「{c['a']}」、e「{c['b']}」）を3人めの読みで決めた（{where}）")
+        else:
+            notes.append(f"3人めの読みで読めない所（d「{c['a']}」、e「{c['b']}」）を「〓」にした（{where}）")
+    if xd != xe:
+        return None, notes
+    return xd, notes
 
 
 def page_flat(items):
@@ -415,15 +514,18 @@ def merge_bun(doc, page, A, Bb, K):
         if len(ia) == len(ib):
             pairs = list(zip(ia, ib))
             for n, (i, j) in enumerate(pairs, 1):
-                line, note = merge_item(doc, page, A[i][2], Bb[j][2], PA, offa[i], PB, offb[j], K)
-                rows.append(dict(ran=r, head=A[i][1] if A[i][1] == Bb[j][1] else "", n=n, line=line, note=note,
-                                 _g={"line": (A[i][2], Bb[j][2], line)}))
+                xa, xb, wn = ws_soroe(K, doc, page, r, A[i][2], Bb[j][2])
+                line, note = merge_item(doc, page, xa, xb, PA, offa[i], PB, offb[j], K)
+                rows.append(dict(ran=r, head=A[i][1] if A[i][1] == Bb[j][1] else "", n=n, line=line,
+                                 note="。".join(x for x in wn + [note] if x), _g={"line": (xa, xb, line)}))
         else:
             more, who = (ia, "a") if len(ia) > len(ib) else (ib, "b")
             src = A if who == "a" else Bb
             ja = "".join(A[i][2] for i in ia)
             jb = "".join(Bb[j][2] for j in ib)
+            ja, jb, wn = ws_soroe(K, doc, page, r, ja, jb)
             line, note = merge_item(doc, page, ja, jb, PA, offa[ia[0]], PB, offb[ib[0]], K)
+            note = "。".join(x for x in wn + [note] if x)
             base = f"項目の区切りは2人の読みで違う（a の {len(ia)}、b の {len(ib)}）。項目の数が多いほうの区切りで書いた"
             if line:
                 joined = "".join(src[i][2] for i in more)
@@ -432,10 +534,15 @@ def merge_bun(doc, page, A, Bb, K):
                     cuts.append(cuts[-1] + len(src[i][2]))
                 pos = [map_pos(joined, line, c) for c in cuts] + [len(line)]
                 for n, i in enumerate(more, 1):
-                    rows.append(dict(ran=r, head=src[i][1], n=n, line=line[pos[n - 1]:pos[n]],
+                    piece = line[pos[n - 1]:pos[n]]
+                    # 区切る所が、そろえた空白に当たるとき：その読みの項目に無い頭と終わりの空白は、項目に入れない
+                    if not src[i][2][:1].isspace():
+                        piece = piece.lstrip()
+                    if not src[i][2][-1:].isspace():
+                        piece = piece.rstrip()
+                    rows.append(dict(ran=r, head=src[i][1], n=n, line=piece,
                                      note="。".join(x for x in (base, note) if x),
-                                     _g={"line": (line[pos[n - 1]:pos[n]], line[pos[n - 1]:pos[n]],
-                                                  line[pos[n - 1]:pos[n]])}))
+                                     _g={"line": (piece, piece, piece)}))
             else:
                 for n, i in enumerate(more, 1):
                     rows.append(dict(ran=r, head=src[i][1], n=n, line="",
@@ -572,9 +679,9 @@ def kpi_kettei(K, doc, page, shihyo_n, nendo, col):
 # ---- 原典の文字の層を使える2冊の字の欄（13.18 の「原典の文字の層を使える2冊の字の欄」） ----
 # 字の欄は、原典の文字（data/text_raw/）の字を採る。2人の読みは、ページの原典の文字の中の所を決めるのに使う。
 # 空白は、原典の文字では決まらない（pdftotext は全角の空白の並びを半角の空白1つにする）ので、2人の読みの空白を使う。
-GENTEN_DOCS = ("hyoka-h27-senryaku-kensho-2", "hyoka-r2-senryaku-kensho")
+GENTEN_DOCS = ("hyoka-h27-senryaku-kensho-2", "hyoka-r2-senryaku-kensho", "hyoka-h27-senryaku-kensho")
 GENTEN_COLS = {"sheet": ("kihon", "name"), "kpi": ("shihyo", "mokuhyo_ji", "jisseki_ji", "tasseiritsu_ji", "tani"),
-               "bun": ("line",), "tantou": ("ji",)}
+               "bun": ("line",), "tantou": ("ji",), "comment": ("line",)}
 GENTEN_FUZZY_MIN = 8      # これより短い字は、字の並びが同じ所だけで引く
 GENTEN_MATCH = 0.9        # 近い並びで引くとき、読みの字のうち原典の文字と同じ字の割合の下限
 
@@ -707,7 +814,7 @@ def apply_genten(T, root, lst):
     G = Genten(root)
     cnt = {}
     for t, cols in GENTEN_COLS.items():
-        table = "senryaku1-" + t
+        table = "senryaku1-" + ("ichiran-comment" if t == "comment" else t)
         for r in T[t]:
             g = r.get("_g") or {}
             if r["doc"] not in GENTEN_DOCS:
@@ -886,7 +993,10 @@ def build(root):
             nb, bad = apply_basho(brows, doc, p, K)
             for x in bad:
                 lst("c を当てられない", doc, p, "", x)
+            waku = waku_rows(Y, K, doc, p, row["no"], b)
             for r_, who, cnt in katahou:
+                if waku is not None and r_ in WAKU_HEAD:
+                    continue    # 枠は2回めの読み（d・e）で入れる
                 lst("片方だけが読んだ欄", doc, p, r_, f"{who} だけが読んだ（{cnt} 項目）。表に入れていない")
             for r_ in [x for x in heads if heads[x][0] == "（見出しだけ）"]:
                 notes.append(f"欄 {r_} は見出しだけで、項目の字が無い（2人の読み）")
@@ -902,6 +1012,11 @@ def build(root):
             for x in brows:
                 T["bun"].append(dict(doc=doc, page=str(p), no=row["no"], ran=x["ran"], n=str(x["n"]), line=x["line"],
                                      note=x["note"], _g=x.get("_g", {})))
+            if waku is not None:
+                wrows, wl = waku
+                T["bun"] += wrows
+                for x in wl:
+                    lst("枠（2回めの読み）", doc, p, "", x)
             # 担当部署
             ta, tb = canon_tantou(a), canon_tantou(b)
             if len(ta) != len(tb):
@@ -975,7 +1090,13 @@ def build(root):
                 notes.append("年度の列が無い（nendo は報告書の年度を補った）")
             r["note"] = "。".join(notes)
             T["ichiran"].append(r)
-        # 検証委員（懇話会）からのコメント（施策ごと。年度の行のどれかに読み手が書いたもの）
+        # 検証委員（懇話会）からのコメント。平成28年度は a・b の読み、ほかは2回めの読み（d・e）
+        if nendo != "H28":
+            crows, cl = comment_rows_de(Y, K, doc, range(p1, p2 + 1), T["sheet"], rb)
+            T["comment"] += crows
+            for x in cl:
+                lst(*x)
+            continue
         for kn, no in sorted({(k[0], k[1]) for k in set(ra) | set(rb) if k[0]}, key=lambda x: (int(x[0]), int(x[1]))):
             xs = [ra[k] for k in ra if (k[0], k[1]) == (kn, no) and ra[k]["comment"] is not None]
             ys = [rb[k] for k in rb if (k[0], k[1]) == (kn, no) and rb[k]["comment"] is not None]
@@ -995,9 +1116,133 @@ def build(root):
                 lst("片方だけが読んだ欄", doc, page, f"{kn}-{no} コメント",
                     f"一覧表の検証委員（懇話会）からのコメント。{'a' if xs else 'b'} だけが読んだ。表に入れていない")
     unused = [r for r in K.rows if (r["_file"], r["_gyo"]) not in K.used]
+    C4_USED.clear()
+    C4_USED.update(K.c4_used)
+    for c in K.c4:
+        if c["_gyo"] not in K.c4_used:
+            lst("c4 を当てられない", c["doc"], c["page"], c["basho"], f"{c['_file']} の {c['_gyo']} 行")
     T["_c3"] = apply_c3(T, Y, lst)
     T["_genten"] = apply_genten(T, root, lst)
     return T, L, unused
+
+
+# ---- 2回めの読み（d・e）：一覧表のコメントの列と、平成28年度の枠（13.18 の「起票」） ----
+
+def b_note(xs, i, line):
+    """照らす相手の b の読み（項目の並び xs）の i 番めと、決めた字 line を比べた注"""
+    if xs is None:
+        return ""
+    if len(xs) <= i:
+        return "b の読みに、この項目が無い"
+    return "b の読みとも同じ" if xs[i] == line else f"b の読みは「{xs[i]}」"
+
+
+def waku_rows(Y, K, doc, page, no, b):
+    """平成28年度の枠（d・e の読みに waku があるページだけ）。返り値 None か (bun の行, 一覧に出す注)"""
+    d, e = Y.load("d", doc, page), Y.load("e", doc, page)
+    if d is None and e is None:
+        return None
+    if d is None or e is None:
+        return [], ["d か e の読みが無い。枠は表に入れていない"]
+    def ws(x):
+        out = {}
+        for w in x.get("waku") or []:
+            r = ran_of(w.get("midashi"))
+            if r not in WAKU_HEAD:
+                return None
+            out.setdefault(r, []).append(line_of(w.get("line")))
+        return out
+    wd, we = ws(d), ws(e)
+    if wd is None or we is None:
+        return [], ["枠の見出しの字が決まりの字に当たらない。枠は表に入れていない"]
+    if not wd and not we:
+        return None
+    wb = {}
+    for r_, _, line in canon_bun(b or {}):
+        if r_ in WAKU_HEAD:
+            wb.setdefault(r_, []).append(line)
+    rows, notes = [], []
+    for r_ in [x for x in RAN if x in wd or x in we]:
+        xs, ys = wd.get(r_), we.get(r_)
+        if xs is None or ys is None or len(xs) != len(ys):
+            notes.append(f"枠 {r_} の項目の数が2人の読みで違う（d {len(xs or [])}、e {len(ys or [])}）。表に入れていない")
+            continue
+        for i, (u, v) in enumerate(zip(xs, ys)):
+            if u == v:
+                line, note = u, ""
+            else:
+                line, note = "", f"line は2人の読みが違う（d「{first_diff(u, v)[0]}」、e「{first_diff(u, v)[1]}」）。書いていない"
+            nt = ["枠は2回めの読み（d・e）", b_note(wb.get(r_), i, line) if line else "", note,
+                  "読めない字「〓」がある" if "〓" in line else ""]
+            rows.append(dict(doc=doc, page=str(page), no=no, ran=r_, n=str(i + 1), line=line,
+                             note="。".join(x for x in nt if x), _g={}))
+    return rows, notes
+
+
+def comment_rows_de(Y, K, doc, pages, sheets, rb):
+    """一覧表のコメントの列（d・e の読み）。rb は b の一覧表の読み（照らす相手）。返り値 (行, 一覧に出す (kind, doc, page, where, note))"""
+    names = {}
+    for s_ in sheets:
+        if s_["name"]:
+            names.setdefault(nz(s_["name"]), set()).add((s_["kihon_no"], s_["no"]))
+    L = []
+
+    def items(who):
+        out, hokan = {}, set()
+        for p in pages:
+            x = Y.load(who, doc, p)
+            if x is None:
+                L.append(("読みが無い", doc, p, "", f"{who} の読みが無い"))
+                continue
+            for c in x.get("comment") or []:
+                kn, no = kihon_no_of(c), nk(c.get("no")).strip()
+                if not kn:
+                    h = names.get(nz(c.get("name")), set())
+                    if len(h) == 1 and list(h)[0][1] == no:
+                        kn = list(h)[0][0]
+                        hokan.add((kn, no))
+                out.setdefault((kn, no), []).append((str(p), line_of(c.get("line"))))
+        return out, hokan
+    xd, hd = items("d")
+    xe, he = items("e")
+    bc = {}
+    for k, x in rb.items():
+        if x["comment"] is not None:
+            bc.setdefault((k[0], k[1]), []).extend(x["comment"])
+    rows = []
+    for k in sorted(set(xd) | set(xe), key=lambda k: (int(k[0] or 0), int(k[1] or 0))):
+        a, b = xd.get(k), xe.get(k)
+        kn, no = k
+        where = f"{kn}-{no}"
+        if not kn or not a or not b:
+            L.append(("一覧表のコメント", doc, (a or b)[0][0], where, "d か e の読みにだけある施策か、基本目標の番号が決まらない。表に入れていない"))
+            continue
+        if len(a) != len(b):
+            L.append(("一覧表のコメント", doc, a[0][0], where, f"コメントの項目の数が2人の読みで違う（d {len(a)}、e {len(b)}）。表に入れていない"))
+            continue
+        for n, ((pd, u), (pe, v)) in enumerate(zip(a, b), 1):
+            notes = []
+            if pd != pe:
+                L.append(("一覧表のコメント", doc, pd, f"{where} {n}", f"項目のページが2人の読みで違う（d p.{pd}、e p.{pe}）。表に入れていない"))
+                continue
+            if u == v:
+                line = u
+            else:
+                line, cn = comment_kettei(K, doc, pd, kn, no, n, u, v)
+                notes += cn
+                if line is None:
+                    d_ = first_diff(u, v)
+                    notes.append(f"line は2人の読みが違う（d「{d_[0]}」、e「{d_[1]}」）。書いていない")
+                    line = ""
+            if k in hd and k in he:
+                notes.insert(0, "kihon_no は、2人の読みの施策の名前を、シートの表の施策の名前に当てて補った")
+            if line and k in bc:
+                notes.append(b_note(bc[k], n - 1, line))
+            if "〓" in line:
+                notes.append("読めない字「〓」がある")
+            rows.append(dict(doc=doc, page=pd, kihon_no=kn, no=no, n=str(n), line=line,
+                             note="。".join(x for x in notes if x), _g={"line": (line, line, line)} if line else {}))
+    return rows, L
 
 
 def merge_kpi(doc, page, sheet, n, x, y, K):

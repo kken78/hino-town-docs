@@ -394,6 +394,30 @@ class TestYomi(unittest.TestCase):
             self.assertEqual(k1.yomi_status(T["bun"][1]["note"]), "ok")
             self.assertEqual(L, [])
 
+    def test_c4_ws(self):
+        K = FakeK([])
+        K.c4 = [dict(_kind="ws", doc="x", page="1", _ran="jokyo", _mae="組織地区", _ato="1地区", a="\u3000\u3000",
+                     b="\u3000", kettei="a", riyu=y1.C4_PDF + "で", _file="c/c4.tsv", _gyo="2")]
+        K.c4_used = set()
+        xa, xb, notes = y1.ws_soroe(K, "x", 1, "jokyo", "組織地区\u3000\u3000１地区", "組織地区\u30001地区")
+        self.assertEqual((xa, xb), ("組織地区\u3000\u3000１地区", "組織地区\u3000\u30001地区"))
+        self.assertIn("原典の PDF の文字の層", notes[0])
+        self.assertEqual(K.c4_used, {"2"})
+        # 前と後ろの字が合わなければ当てない
+        xa, xb, notes = y1.ws_soroe(K, "x", 1, "kongo", "組織地区\u3000\u3000１地区", "組織地区\u30001地区")
+        self.assertEqual(notes, [])
+
+    def test_c4_comment(self):
+        K = FakeK([])
+        K.c4 = [dict(_kind="comment", doc="x", page="3", _kn="4", _no="9", _n="5", _mae="数値で", _ato="いか",
+                     a="なは", b="はな", kettei="d", ji="なは", _file="c/c4.tsv", _gyo="5")]
+        K.c4_used = set()
+        line, notes = y1.comment_kettei(K, "x", "3", "4", "9", 5, "数値でなはいか", "数値ではないか")
+        self.assertEqual(line, "数値でなはいか")
+        self.assertIn("3人めの読みで決めた", notes[0])
+        line, notes = y1.comment_kettei(K, "x", "3", "4", "9", 4, "数値でなはいか", "数値ではないか")
+        self.assertIsNone(line)
+
     def test_minaoshi(self):
         a = {"bun": [{"ran": "（KPIの見直し内容）指標名 件数 見直した理由", "line": "理由。"},
                      {"ran": "（KPIの見直し内容）指標名 件数 年度・前・後", "line": "H28｜1,183 件｜550 件"}]}

@@ -733,6 +733,7 @@ def kian(root=ROOT, out=print):
         f"2人の読みと原典の文字が違い原典の文字の字を採った {g.get('chigau', 0)}、原典の文字で引けない {g.get('kimaranai', 0)}")
     out("文字の層の無い4冊で、2人の読みが同じ所を画像で確かめた行（c/c3.tsv）：" +
         ("、".join(f"{k} {n}" for k, n in sorted(C3_CNT.items())) or "0"))
+    out(f"2回めの読みの分かれた所と空白の決め方（c/c4.tsv）：当てた行 {len(Y.C4_USED)}")
     out(f"3人めの読みのうち、表の値に当てなかった行：{len(unused)}（片方だけが読んだ欄、KPI の見直しの欄の形の違い、"
         "2人が同じ字を読んだ所の確かめなど）")
     return 0, dict(tables=T, ichiran=L, unused=unused)
@@ -955,6 +956,9 @@ def check(T, root):
     for r in TT:
         if r["doc"] in TEXT_DOCS and r["ji"] and flat(r["ji"]) not in src.flat(r["doc"], int(r["page"])):
             fail("senryaku1-tantou", tid(r), "欄の字がページの原典の文字に無い")
+    for r in T["senryaku1-ichiran-comment"]:
+        if r["doc"] in TEXT_DOCS and r["line"] and flat(r["line"]) not in src.flat(r["doc"], int(r["page"])):
+            fail("senryaku1-ichiran-comment", cid(r), "項目の字がページの原典の文字に無い")
     for r in I:
         if r["doc"] not in TEXT_DOCS or not r["page"]:
             continue
@@ -1057,7 +1061,7 @@ def shogo(T):
                     out.append(("rg", "senryaku1-kpi", kid(k), f"p.{k['page']} 指標{k['shihyo_n']} {k['nendo']}",
                                 f"減らすことを目標にする指標（目標値の目標「{tv}」が基準値「{kv}」より小さい）で、達成率「"
                                 f"{k['tasseiritsu']}」は、{' か '.join(RATE_SHIKI[x] for x in gy)}（小数1桁に四捨五入。"
-                                "100% を超えるときは 100.0%）と合う。求め方は報告書に書かれていない"))
+                                "100% を超えるときは 100.0%）と合う。報告書に求め方の説明は無い。数から当てた求め方"))
                     continue
                 out.append(("r", "senryaku1-kpi", kid(k), f"p.{k['page']} 指標{k['shihyo_n']} {k['nendo']}",
                             f"達成率「{k['tasseiritsu']}」が、実績「{k['jisseki']}」÷目標「{k['mokuhyo']}」と合わない"))
