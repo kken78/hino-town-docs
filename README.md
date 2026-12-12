@@ -40,7 +40,7 @@
 | `kansa-kekka.tsv`・`kansa-jiko.tsv` | 監査の結果の報告（1本1行。告示の番号・公表の日・監査の日・対象・指摘事項と、`data/text/` の中の監査の結果の本文の行の範囲）と、監査の事項（定期監査の○の項目、財政援助団体等の監査の名目と額）。台帳の check が ok の80本（§13.15） |
 | `kessan-iken.tsv` | 決算審査の意見（各会計決算審査意見書の令和3〜7年度。各会計のまとめと健全化判断比率・資金不足比率の節の、番号の付いた意見1つか文のまとまり1つが1行）。番号・ページ・印刷のページ番号と、`data/text/` の中の行の範囲を持ち、意見の文は写さない（§13.16） |
 | `senryaku-sheet.tsv`・`senryaku-kpi.tsv`・`senryaku-bun.tsv`・`senryaku-tantou.tsv`・`senryaku-ichiran.tsv` | 総合戦略（第2期）施策検証結果報告書（令和3〜7年度）の施策検証シート（シート1枚1行）、KPI の年度ごとの値、質的検証の欄の項目、担当部署の欄と、施策検証結果一覧表の施策ごと・年度ごとの点と区分（§13.17） |
-| `senryaku1-sheet.tsv`・`senryaku1-kpi.tsv`・`senryaku1-bun.tsv`・`senryaku1-tantou.tsv`・`senryaku1-ichiran.tsv` | 総合戦略（第1期）施策検証結果報告書（平成27年度と令和2年度）の施策検証シート、指標が1つのシートの KPI の値、施策内容と内部検証・外部検証の欄の項目、担当部署の欄と、平成27年度の施策検証結果一覧表。原典の文字の並びで欄が決まる所だけ（§13.18） |
+| `senryaku1-sheet.tsv`・`senryaku1-kpi.tsv`・`senryaku1-bun.tsv`・`senryaku1-tantou.tsv`・`senryaku1-ichiran.tsv`・`senryaku1-ichiran-comment.tsv`・`senryaku1-minaoshi.tsv` | 総合戦略（第1期）施策検証結果報告書（平成27〜令和2年度の6冊）の施策検証シート、KPI の値、施策内容と内部検証・外部検証の欄の項目、担当部署の欄、施策検証結果一覧表と、平成28年度の一覧表のコメントと KPI の見直しの欄。ページの画像を AI 2人が別々に読み、2人の読みが同じ値と3人めの読みが画像で決めた値だけ（読みは `yomi/senryaku1/`。§13.18） |
 | `audit/`・`issues/` | 検収の台帳と、原典の誤りの記録 |
 
 - `python3 -B tools/kozo.py hosei-kian r6`：令和6年度の補正予算の概要の原典の文字（`data/text_raw/`）から、補正予算の6つの表を起票する。既存の行の key は保つ。道具が値を出せなかった列で人が書いた値（回の表の label_mae・label_hosei、主な内容の行の amount・sub、事項の amount、款の行の額）も保つ（DOCS_SCHEMA.md §13.9・§13.11）
