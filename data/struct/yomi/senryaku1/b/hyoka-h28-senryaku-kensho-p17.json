@@ -1,0 +1,214 @@
+{
+ "doc": "hyoka-h28-senryaku-kensho",
+ "page": 17,
+ "insatsu_page": "15",
+ "shurui": "そのほか",
+ "sheet": {},
+ "kpi": [
+  {
+   "shihyo_n": 1,
+   "shihyo": "観光入込客数（年間）過去３年平均",
+   "tani": "人",
+   "gyo": [
+    {
+     "shu": "基準値（H26）",
+     "nendo": "",
+     "mokuhyo": "",
+     "mokuhyo_tani": "",
+     "jisseki": "625,667",
+     "jisseki_tani": "人（H24-H26）",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H27",
+     "mokuhyo": "628,000",
+     "mokuhyo_tani": "人（H25-H27）",
+     "jisseki": "619,500",
+     "jisseki_tani": "人（H25-H27）",
+     "tasseiritsu": "98.6%"
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H28",
+     "mokuhyo": "629,500",
+     "mokuhyo_tani": "人（H26-H28）",
+     "jisseki": "595400",
+     "jisseki_tani": "人（H26-H28）",
+     "tasseiritsu": "94.6%"
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H29",
+     "mokuhyo": "631,000",
+     "mokuhyo_tani": "人（H27-H29）",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H30",
+     "mokuhyo": "633,000",
+     "mokuhyo_tani": "人（H28-H30）",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H31",
+     "mokuhyo": "635,000",
+     "mokuhyo_tani": "人（H29-H31）",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    }
+   ]
+  },
+  {
+   "shihyo_n": 2,
+   "shihyo": "転入者数（住民基本台帳）過去３年平均",
+   "tani": "人",
+   "gyo": [
+    {
+     "shu": "基準値（H26）",
+     "nendo": "",
+     "mokuhyo": "",
+     "mokuhyo_tani": "",
+     "jisseki": "678",
+     "jisseki_tani": "人（H24-H26）",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H27",
+     "mokuhyo": "680",
+     "mokuhyo_tani": "人（H25-H27）",
+     "jisseki": "717",
+     "jisseki_tani": "人（H25-H27）",
+     "tasseiritsu": "105.4%"
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H28",
+     "mokuhyo": "690",
+     "mokuhyo_tani": "人（H26-H28）",
+     "jisseki": "713",
+     "jisseki_tani": "人（H26-H28）",
+     "tasseiritsu": "103.3%"
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H29",
+     "mokuhyo": "700",
+     "mokuhyo_tani": "人（H27-H29）",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H30",
+     "mokuhyo": "715",
+     "mokuhyo_tani": "人（H28-H30）",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H31",
+     "mokuhyo": "730",
+     "mokuhyo_tani": "人（H29-H31）",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    }
+   ]
+  },
+  {
+   "shihyo_n": 3,
+   "shihyo": "転出者数（住民基本台帳）過去３年平均",
+   "tani": "人",
+   "gyo": [
+    {
+     "shu": "基準値（H26）",
+     "nendo": "",
+     "mokuhyo": "",
+     "mokuhyo_tani": "",
+     "jisseki": "806",
+     "jisseki_tani": "人（H24-H26）",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H27",
+     "mokuhyo": "800",
+     "mokuhyo_tani": "人（H25-H27）",
+     "jisseki": "843",
+     "jisseki_tani": "人（H25-H27）",
+     "tasseiritsu": "94.9%"
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H28",
+     "mokuhyo": "780",
+     "mokuhyo_tani": "人（H26-H28）",
+     "jisseki": "820",
+     "jisseki_tani": "人（H26-H28）",
+     "tasseiritsu": "95.1%"
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H29",
+     "mokuhyo": "760",
+     "mokuhyo_tani": "人（H27-H29）",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H30",
+     "mokuhyo": "730",
+     "mokuhyo_tani": "人（H28-H30）",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H31",
+     "mokuhyo": "710",
+     "mokuhyo_tani": "人（H29-H31）",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    }
+   ]
+  }
+ ],
+ "bun": [],
+ "tantou": [],
+ "ichiran": [],
+ "midashi": [
+  "基本目標別の検証結果（指標と目標値の表を含む）",
+  "日野町くらし安心ひとづくり総合戦略",
+  "基 本 目 標 別 検 証 結 果",
+  "基本目標（２）出会いと発見で人の流れを作る",
+  "重要業績評価指標（KPI）",
+  "指標名",
+  "基準値（H26）",
+  "講ずべき施策に関する基本的方向",
+  "施策の検証結果状況",
+  "基本目標に対するコメント"
+ ],
+ "memo": [
+  "指標と目標値の表（基本目標の重要業績評価指標）として行を書いた。目標・実績は数を mokuhyo・jisseki に、数の右の字を mokuhyo_tani・jisseki_tani に分けた。基準値の行は jisseki に基準値の数",
+  "小さい字の「.」と「,」は画像では見分けにくい。3桁ごとの区切りは「,」、小数は「.」として読んだ",
+  "括弧の全角・半角は画像で決めきれないので、全角で書いた",
+  "数の右の字は「人」の右に「（H25-H27）」などが2行に小さく書かれている。tani はそれをつないだ字",
+  "指標1の H28 の実績は画像では「595400」（区切りの「,」が無い）"
+ ]
+}

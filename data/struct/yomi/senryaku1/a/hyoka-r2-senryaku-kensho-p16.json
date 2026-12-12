@@ -1,0 +1,140 @@
+{
+ "doc": "hyoka-r2-senryaku-kensho",
+ "page": 16,
+ "insatsu_page": "13",
+ "shurui": "そのほか",
+ "sheet": {},
+ "kpi": [
+  {
+   "shihyo_n": "1",
+   "shihyo": "出生数（住民基本台帳）過去３年平均",
+   "tani": "人",
+   "gyo": [
+    {
+     "shu": "kijun",
+     "nendo": "基準値（H26）",
+     "mokuhyo": "",
+     "jisseki": "180",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H27",
+     "mokuhyo": "179",
+     "jisseki": "174",
+     "tasseiritsu": "97.2%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H28",
+     "mokuhyo": "178",
+     "jisseki": "174",
+     "tasseiritsu": "97.8%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H29",
+     "mokuhyo": "177",
+     "jisseki": "159",
+     "tasseiritsu": "89.8%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H30",
+     "mokuhyo": "176",
+     "jisseki": "156",
+     "tasseiritsu": "88.8%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "R1",
+     "mokuhyo": "175",
+     "jisseki": "160",
+     "tasseiritsu": "91.4%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "R2",
+     "mokuhyo": "176",
+     "jisseki": "150",
+     "tasseiritsu": "85.2%"
+    }
+   ]
+  },
+  {
+   "shihyo_n": "2",
+   "shihyo": "合計特殊出生率",
+   "tani": "",
+   "gyo": [
+    {
+     "shu": "kijun",
+     "nendo": "基準値（H26）",
+     "mokuhyo": "",
+     "jisseki": "1.59",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H27",
+     "mokuhyo": "1.59",
+     "jisseki": "1.51",
+     "tasseiritsu": "95.0%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H28",
+     "mokuhyo": "1.60",
+     "jisseki": "1.48",
+     "tasseiritsu": "92.5%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H29",
+     "mokuhyo": "1.60",
+     "jisseki": "1.38",
+     "tasseiritsu": "86.3%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H30",
+     "mokuhyo": "1.61",
+     "jisseki": "1.58",
+     "tasseiritsu": "98.1%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "R1",
+     "mokuhyo": "1.62",
+     "jisseki": "1.58",
+     "tasseiritsu": "97.5%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "R2",
+     "mokuhyo": "1.64",
+     "jisseki": "－",
+     "tasseiritsu": "－"
+    }
+   ]
+  }
+ ],
+ "bun": [],
+ "tantou": [],
+ "ichiran": [],
+ "midashi": [
+  "基本目標別検証結果のページ",
+  "日野町くらし安心ひとづくり総合戦略",
+  "基本目標別検証結果",
+  "基本目標（３） 結婚・出産・子育ての希望をみんなで支えてかなえる",
+  "重要業績評価指標（KPI）",
+  "講ずべき施策に関する基本的方向",
+  "施策の検証結果状況",
+  "基本目標に対するコメント"
+ ],
+ "memo": [
+  "基本目標の重要業績評価指標（KPI）の表は、指標と目標値の一覧として kpi に書いた（施策のKPIではない）。行の見出しは「目標」「実績」「達成率」、列が年度",
+  "指標1の単位は「人（H24-H26）」（基準値）、年度の値は「人（H25-H27）」〜「人（H30-R2）」。tani は「人」とした",
+  "指標2の基準値の右に小さい字で「(H26独自推計)」。単位の字は無い",
+  "指標2の R2 の実績と達成率は「－」"
+ ]
+}

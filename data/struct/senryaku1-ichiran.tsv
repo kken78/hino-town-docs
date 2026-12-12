@@ -1,0 +1,1001 @@
+doc	page	kihon_no	no	nendo	ten1	ten2	ten3	ten4	ten5	gokei	ryo	shitsu	kekka	note
+hyoka-h27-senryaku-kensho	25	1	1	H27	10	2	2	1	1	16	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	25	1	2	H27	8.5	2	1	1	1	13.5	量A	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	25	1	3	H27	5	2	3	2	2	14	量B	質B	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	25	1	4	H27	9	3	2	2	2	18	量S	質B	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	25	1	5	H27	10	3	3	3	3	22	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	25	1	6	H27	10	2	2	3	3	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	25	1	7	H27	9.5	2	2	2	2	17.5	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	25	1	8	H27	10	2	2	2	3	19	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	25	1	9	H27	0	3	2	2	2	9	量D	質B	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	25	1	10	H27	10	2	2	2	2	18	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	26	2	1	H27	5.3	2	1	1	1	10.3	量B	質C	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	26	2	2	H27	10	3	3	3	3	22	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	26	2	3	H27	5	3	3	2	2	15	量B	質B	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	26	2	4	H27	10	2	2	2	1	17	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	26	2	5	H27	10	2	1	2	1	16	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	26	2	6	H27	10	1	2	1	2	16	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	26	2	7	H27	10	3	3	3	2	21	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	26	2	8	H27	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	26	2	9	H27	0	2	2	1	1	6	量D	質C	D	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	26	2	10	H27	9	3	3	2	2	19	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	27	2	11	H27	9	1	1	1	1	13	量S	質D	B	kihon_no は、一覧表の基本目標の欄に字が無いので、2人の読みが同じ施策の名前「スポーツによる交流の促進」をシートの表の施策の名前に当てて補った。年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	28	3	1	H27	9	2	2	1	3	17	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	28	3	2	H27	10	3	2	2	1	18	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	28	3	3	H27	9	2	2	2	1	16	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	28	3	4	H27	8	3	3	2	2	18	量A	質B	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	28	3	5	H27	10	2	1	2	2	17	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	28	3	6	H27	10	1	3	1	2	17	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	28	3	7	H27	0	3	3	2	2	10	量D	質B	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	28	3	8	H27	0	1	2	2	3	8	量D	質C	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	28	3	9	H27	10	3	3	2	2	20	量S	質B	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	28	3	10	H27	0	2	3	3	3	11	量D	質B	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	29	3	11	H27	10	2	3	2	2	19	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	29	3	12	H27	10	2	3	2	2	19	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	29	3	13	H27	10	2	1	2	2	17	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	29	3	14	H27	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	29	3	15	H27	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	30	4	1	H27	10	3	3	3	3	22	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	30	4	2	H27	9.6	2	1	2	1	15.6	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	30	4	3	H27	10	1	1	1	1	14	量S	質D	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	30	4	4	H27	0	2	3	2	2	9	量D	質B	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	30	4	5	H27	0	2	2	2	3	9	量D	質B	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	30	4	6	H27	9.6	3	3	3	2	20.6	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	30	4	7	H27	0	2	2	2	2	8	量D	質C	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	30	4	8	H27	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	30	4	9	H27	10	3	2	2	2	19	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	30	4	10	H27	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	31	4	11	H27	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	31	4	12	H27	10	3	3	3	2	21	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	31	4	13	H27	10	2	3	2	2	19	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h27-senryaku-kensho	31	4	14	H27	9	2	3	2	2	18	量S	質B	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	22	1	1	H28	6	2	2	2	2	14	量B	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	22	1	2	H28	10	3	4	2	2	21	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	22	1	3	H28	5	2	2	2	1	12	量B	質C	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	22	1	4	H28	9	3	3	2	2	19	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	22	1	5	H28	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	22	1	6	H28	9	4	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	22	1	7	H28	8	3	3	3	3	20	量A	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	22	1	8	H28	10	3	3	3	2	21	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	22	1	9	H28	0	2	2	2	2	8	量D	質C	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	22	1	10	H28	10	2	2	2	2	18	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	23	2	1	H28	10	4	3	2	2	21	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	23	2	2	H28	9	2	3	1	2	17	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	23	2	3	H28	4	2	3	2	2	13	量C	質B	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	23	2	4	H28	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	23	2	5	H28	10	2	2	2	1	17	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	23	2	6	H28	10	3	3	2	1	19	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	23	2	7	H28	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	23	2	8	H28	10	3	3	3	3	22	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	23	2	9	H28	0	2	2	3	3	10	量D	質B	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	24	2	10	H28	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	24	2	11	H28	10	3	2	2	2	19	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	25	3	1	H28	10	2	2	2	2	18	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	25	3	2	H28	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	25	3	3	H28	9	2	2	2	2	17	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	25	3	4	H28	10	3	3	3	3	22	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	25	3	5	H28	10	2	2	2	2	18	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	25	3	6	H28	7	2	2	2	2	15	量A	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	25	3	7	H28	10	2	2	2	2	18	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	25	3	8	H28	0	2	2	2	2	8	量D	質C	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	25	3	9	H28	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	26	3	10	H28	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	26	3	11	H28	9	3	2	3	3	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	26	3	12	H28	9	2	2	1	1	15	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	26	3	13	H28	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	26	3	14	H28	5	3	3	2	2	15	量B	質B	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	26	3	15	H28	3	3	2	2	2	12	量C	質B	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	27	4	1	H28	10	2	2	2	2	18	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	27	4	2	H28	9	3	3	1	1	17	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	27	4	3	H28	10	2	2	1	1	16	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	27	4	4	H28	0	2	2	2	2	8	量D	質C	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	27	4	5	H28	10	3	2	3	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	27	4	6	H28	9	3	3	3	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	27	4	7	H28	0	3	3	1	1	8	量D	質C	C	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	28	4	8	H28	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	28	4	9	H28	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	28	4	10	H28	9	3	3	2	3	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	28	4	11	H28	10	3	3	2	2	20	量S	質B	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	28	4	12	H28	10	2	2	2	2	18	量S	質C	A	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	28	4	13	H28	10	2	2	2	2	18	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h28-senryaku-kensho	28	4	14	H28	9	2	2	2	2	17	量S	質C	B	年度の列が無い（nendo は報告書の年度を補った）
+hyoka-h29-senryaku-kensho	19	1	1	H27	10	2	2	1	1	16	量S	質C	B	
+hyoka-h29-senryaku-kensho	19	1	1	H28	6	2	2	2	2	14	量B	質C	B	
+hyoka-h29-senryaku-kensho	19	1	1	H29	4	3	2	2	2	13	量C	質B	B	
+hyoka-h29-senryaku-kensho	19	1	2	H27	8.5	2	1	1	1	13.5	量A	質C	B	
+hyoka-h29-senryaku-kensho	19	1	2	H28	10	3	4	2	2	21	量S	質B	A	
+hyoka-h29-senryaku-kensho	19	1	2	H29	9	4	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	19	1	3	H27	5	2	3	2	2	14	量B	質B	B	
+hyoka-h29-senryaku-kensho	19	1	3	H28	5	2	2	2	1	12	量B	質C	C	
+hyoka-h29-senryaku-kensho	19	1	3	H29	6	2	2	1	2	13	量B	質C	B	
+hyoka-h29-senryaku-kensho	19	1	4	H27	9	3	2	2	2	18	量S	質B	B	
+hyoka-h29-senryaku-kensho	19	1	4	H28	9	3	3	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	19	1	4	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	19	1	5	H27	10	3	3	3	3	22	量S	質B	A	
+hyoka-h29-senryaku-kensho	19	1	5	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	19	1	5	H29	10	3	2	2	3	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	19	1	6	H27	10	2	2	3	3	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	19	1	6	H28	9	4	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	19	1	6	H29	10	3	3	3	2	21	量S	質B	A	
+hyoka-h29-senryaku-kensho	20	1	7	H27	9.5	2	2	2	2	17.5	量S	質C	B	
+hyoka-h29-senryaku-kensho	20	1	7	H28	8	3	3	3	3	20	量A	質B	A	
+hyoka-h29-senryaku-kensho	20	1	7	H29	7	3	3	3	2	18	量A	質B	B	
+hyoka-h29-senryaku-kensho	20	1	8	H27	10	2	2	2	3	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	20	1	8	H28	10	3	3	3	2	21	量S	質B	A	
+hyoka-h29-senryaku-kensho	20	1	8	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	20	1	9	H27	0	3	2	2	2	9	量D	質B	C	
+hyoka-h29-senryaku-kensho	20	1	9	H28	0	2	2	2	2	8	量D	質C	C	
+hyoka-h29-senryaku-kensho	20	1	9	H29	0	3	3	3	3	12	量D	質B	C	
+hyoka-h29-senryaku-kensho	20	1	10	H27	10	2	2	2	2	18	量S	質C	B	
+hyoka-h29-senryaku-kensho	20	1	10	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-h29-senryaku-kensho	20	1	10	H29	9	3	3	3	3	21	量S	質B	A	
+hyoka-h29-senryaku-kensho	21	2	1	H27	5.3	2	1	1	1	10.3	量B	質C	C	
+hyoka-h29-senryaku-kensho	21	2	1	H28	10	4	3	2	2	21	量S	質B	A	
+hyoka-h29-senryaku-kensho	21	2	1	H29	8	3	3	3	3	20	量A	質B	A	
+hyoka-h29-senryaku-kensho	21	2	2	H27	10	3	3	3	3	22	量S	質B	A	
+hyoka-h29-senryaku-kensho	21	2	2	H28	9	2	3	1	2	17	量S	質C	B	
+hyoka-h29-senryaku-kensho	21	2	2	H29	8	3	3	3	3	20	量A	質B	A	
+hyoka-h29-senryaku-kensho	21	2	3	H27	5	3	3	2	2	15	量B	質B	B	
+hyoka-h29-senryaku-kensho	21	2	3	H28	4	2	3	2	2	13	量C	質B	B	
+hyoka-h29-senryaku-kensho	21	2	3	H29	5	2	2	2	2	13	量B	質C	B	
+hyoka-h29-senryaku-kensho	21	2	4	H27	10	2	2	2	1	17	量S	質C	B	
+hyoka-h29-senryaku-kensho	21	2	4	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	21	2	4	H29	10	3	3	3	3	22	量S	質B	A	
+hyoka-h29-senryaku-kensho	21	2	5	H27	10	2	1	2	1	16	量S	質C	B	
+hyoka-h29-senryaku-kensho	21	2	5	H28	10	2	2	2	1	17	量S	質C	B	
+hyoka-h29-senryaku-kensho	21	2	5	H29	10	3	3	3	2	21	量S	質B	A	
+hyoka-h29-senryaku-kensho	21	2	6	H27	10	1	2	1	2	16	量S	質C	B	
+hyoka-h29-senryaku-kensho	21	2	6	H28	10	3	3	2	1	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	21	2	6	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	22	2	7	H27	10	3	3	3	2	21	量S	質B	A	
+hyoka-h29-senryaku-kensho	22	2	7	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	22	2	7	H29	5	3	2	3	3	16	量B	質B	B	
+hyoka-h29-senryaku-kensho	22	2	8	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	22	2	8	H28	10	3	3	3	3	22	量S	質B	A	
+hyoka-h29-senryaku-kensho	22	2	8	H29	10	3	3	3	3	22	量S	質B	A	
+hyoka-h29-senryaku-kensho	22	2	9	H27	0	2	2	1	1	6	量D	質C	D	
+hyoka-h29-senryaku-kensho	22	2	9	H28	0	2	2	3	3	10	量D	質B	C	
+hyoka-h29-senryaku-kensho	22	2	9	H29	0	3	3	3	3	12	量D	質B	C	
+hyoka-h29-senryaku-kensho	22	2	10	H27	9	3	3	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	22	2	10	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	22	2	10	H29	10	3	3	3	3	22	量S	質B	A	
+hyoka-h29-senryaku-kensho	22	2	11	H27	9	1	1	1	1	13	量S	質D	B	
+hyoka-h29-senryaku-kensho	22	2	11	H28	10	3	2	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	22	2	11	H29	8	2	2	2	2	16	量A	質C	B	
+hyoka-h29-senryaku-kensho	23	3	1	H27	9	2	2	1	3	17	量S	質C	B	
+hyoka-h29-senryaku-kensho	23	3	1	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-h29-senryaku-kensho	23	3	1	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	23	3	2	H27	10	3	2	2	1	18	量S	質C	B	
+hyoka-h29-senryaku-kensho	23	3	2	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	23	3	2	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	23	3	3	H27	9	2	2	2	1	16	量S	質C	B	
+hyoka-h29-senryaku-kensho	23	3	3	H28	9	2	2	2	2	17	量S	質C	B	
+hyoka-h29-senryaku-kensho	23	3	3	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-h29-senryaku-kensho	23	3	4	H27	8	3	3	2	2	18	量A	質B	B	
+hyoka-h29-senryaku-kensho	23	3	4	H28	10	3	3	3	3	22	量S	質B	A	
+hyoka-h29-senryaku-kensho	23	3	4	H29	10	3	4	2	2	21	量S	質B	A	
+hyoka-h29-senryaku-kensho	23	3	5	H27	10	2	1	2	2	17	量S	質C	B	
+hyoka-h29-senryaku-kensho	23	3	5	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-h29-senryaku-kensho	23	3	5	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-h29-senryaku-kensho	23	3	6	H27	10	1	3	1	2	17	量S	質C	B	
+hyoka-h29-senryaku-kensho	23	3	6	H28	7	2	2	2	2	15	量A	質C	B	
+hyoka-h29-senryaku-kensho	23	3	6	H29	9	2	2	2	2	17	量S	質C	B	
+hyoka-h29-senryaku-kensho	24	3	7	H27	0	3	3	2	2	10	量D	質B	C	
+hyoka-h29-senryaku-kensho	24	3	7	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-h29-senryaku-kensho	24	3	7	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-h29-senryaku-kensho	24	3	8	H27	0	1	2	2	3	8	量D	質C	C	
+hyoka-h29-senryaku-kensho	24	3	8	H28	0	2	2	2	2	8	量D	質C	C	
+hyoka-h29-senryaku-kensho	24	3	8	H29	0	3	3	3	3	12	量D	質B	C	
+hyoka-h29-senryaku-kensho	24	3	9	H27	10	3	3	2	2	20	量S	質B	B	
+hyoka-h29-senryaku-kensho	24	3	9	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	24	3	9	H29	10	4	4	2	2	22	量S	質B	A	
+hyoka-h29-senryaku-kensho	24	3	10	H27	0	2	3	3	3	11	量D	質B	C	
+hyoka-h29-senryaku-kensho	24	3	10	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	24	3	10	H29	1	2	2	2	2	9	量D	質C	C	
+hyoka-h29-senryaku-kensho	24	3	11	H27	10	2	3	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	24	3	11	H28	9	3	2	3	3	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	24	3	11	H29	9	3	3	4	4	23	量S	質A	A	
+hyoka-h29-senryaku-kensho	24	3	12	H27	10	2	3	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	24	3	12	H28	9	2	2	1	1	15	量S	質C	B	
+hyoka-h29-senryaku-kensho	24	3	12	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	25	3	13	H27	10	2	1	2	2	17	量S	質C	B	
+hyoka-h29-senryaku-kensho	25	3	13	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	25	3	13	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-h29-senryaku-kensho	25	3	14	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	25	3	14	H28	5	3	3	2	2	15	量B	質B	B	
+hyoka-h29-senryaku-kensho	25	3	14	H29	7	3	3	2	2	17	量A	質B	B	
+hyoka-h29-senryaku-kensho	25	3	15	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	25	3	15	H28	3	3	2	2	2	12	量C	質B	C	
+hyoka-h29-senryaku-kensho	25	3	15	H29	4	3	3	2	3	15	量C	質B	B	
+hyoka-h29-senryaku-kensho	26	4	1	H27	10	3	3	3	3	22	量S	質B	A	
+hyoka-h29-senryaku-kensho	26	4	1	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-h29-senryaku-kensho	26	4	1	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	26	4	2	H27	9.6	2	1	2	1	15.6	量S	質C	B	
+hyoka-h29-senryaku-kensho	26	4	2	H28	9	3	3	1	1	17	量S	質C	B	
+hyoka-h29-senryaku-kensho	26	4	2	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	26	4	3	H27	10	1	1	1	1	14	量S	質D	B	
+hyoka-h29-senryaku-kensho	26	4	3	H28	10	2	2	1	1	16	量S	質C	B	
+hyoka-h29-senryaku-kensho	26	4	3	H29	9	3	2	2	2	18	量S	質B	B	
+hyoka-h29-senryaku-kensho	26	4	4	H27	0	2	3	2	2	9	量D	質B	C	
+hyoka-h29-senryaku-kensho	26	4	4	H28	0	2	2	2	2	8	量D	質C	C	
+hyoka-h29-senryaku-kensho	26	4	4	H29	10	3	3	2	3	21	量S	質B	A	
+hyoka-h29-senryaku-kensho	26	4	5	H27	0	2	2	2	3	9	量D	質B	C	
+hyoka-h29-senryaku-kensho	26	4	5	H28	10	3	2	3	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	26	4	5	H29	3	3	3	3	3	15	量C	質B	B	
+hyoka-h29-senryaku-kensho	26	4	6	H27	9.6	3	3	3	2	20.6	量S	質B	A	
+hyoka-h29-senryaku-kensho	26	4	6	H28	9	3	3	3	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	26	4	6	H29	8	3	3	3	2	19	量A	質B	A	
+hyoka-h29-senryaku-kensho	27	4	7	H27	0	2	2	2	2	8	量D	質C	C	
+hyoka-h29-senryaku-kensho	27	4	7	H28	0	3	3	1	1	8	量D	質C	C	
+hyoka-h29-senryaku-kensho	27	4	7	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-h29-senryaku-kensho	27	4	8	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	27	4	8	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	27	4	8	H29	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	27	4	9	H27	10	3	2	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	27	4	9	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	27	4	9	H29	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	27	4	10	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	27	4	10	H28	9	3	3	2	3	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	27	4	10	H29	8	2	2	2	2	16	量A	質C	B	
+hyoka-h29-senryaku-kensho	27	4	11	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	27	4	11	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h29-senryaku-kensho	27	4	11	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	27	4	12	H27	10	3	3	3	2	21	量S	質B	A	
+hyoka-h29-senryaku-kensho	27	4	12	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-h29-senryaku-kensho	27	4	12	H29	10	2	3	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	28	4	13	H27	10	2	3	2	2	19	量S	質B	A	
+hyoka-h29-senryaku-kensho	28	4	13	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-h29-senryaku-kensho	28	4	13	H29	8	2	2	2	2	16	量A	質C	B	
+hyoka-h29-senryaku-kensho	28	4	14	H27	9	2	3	2	2	18	量S	質B	B	
+hyoka-h29-senryaku-kensho	28	4	14	H28	9	2	2	2	2	17	量S	質C	B	
+hyoka-h29-senryaku-kensho	28	4	14	H29	9	3	3	3	3	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	19	1	1	H27	10	2	2	1	1	16	量S	質C	B	
+hyoka-h30-senryaku-kensho	19	1	1	H28	6	2	2	2	2	14	量B	質C	B	
+hyoka-h30-senryaku-kensho	19	1	1	H29	4	3	2	2	2	13	量C	質B	B	
+hyoka-h30-senryaku-kensho	19	1	1	H30	5	3	2	2	2	14	量B	質B	B	
+hyoka-h30-senryaku-kensho	19	1	2	H27	8.5	2	1	1	1	13.5	量A	質C	B	
+hyoka-h30-senryaku-kensho	19	1	2	H28	10	3	4	2	2	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	19	1	2	H29	9	4	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	19	1	2	H30	10	3	3	3	3	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	19	1	3	H27	5	2	3	2	2	14	量B	質B	B	
+hyoka-h30-senryaku-kensho	19	1	3	H28	5	2	2	2	1	12	量B	質C	C	
+hyoka-h30-senryaku-kensho	19	1	3	H29	6	2	2	1	2	13	量B	質C	B	
+hyoka-h30-senryaku-kensho	19	1	3	H30	7	3	3	2	2	17	量A	質B	B	
+hyoka-h30-senryaku-kensho	19	1	4	H27	9	3	2	2	2	18	量S	質B	B	
+hyoka-h30-senryaku-kensho	19	1	4	H28	9	3	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	19	1	4	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	19	1	4	H30	9	3	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	19	1	5	H27	10	3	3	3	3	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	19	1	5	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	19	1	5	H29	10	3	2	2	3	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	19	1	5	H30	8	3	2	3	2	18	量A	質B	B	
+hyoka-h30-senryaku-kensho	20	1	6	H27	10	2	2	3	3	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	20	1	6	H28	9	4	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	20	1	6	H29	10	3	3	3	2	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	20	1	6	H30	9	4	3	3	2	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	20	1	7	H27	9.5	2	2	2	2	17.5	量S	質C	B	
+hyoka-h30-senryaku-kensho	20	1	7	H28	8	3	3	3	3	20	量A	質B	A	
+hyoka-h30-senryaku-kensho	20	1	7	H29	7	3	3	3	2	18	量A	質B	B	
+hyoka-h30-senryaku-kensho	20	1	7	H30	7	3	2	3	2	17	量A	質B	B	
+hyoka-h30-senryaku-kensho	20	1	8	H27	10	2	2	2	3	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	20	1	8	H28	10	3	3	3	2	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	20	1	8	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	20	1	8	H30	10	3	2	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	20	1	9	H27	0	3	2	2	2	9	量D	質B	C	
+hyoka-h30-senryaku-kensho	20	1	9	H28	0	2	2	2	2	8	量D	質C	C	
+hyoka-h30-senryaku-kensho	20	1	9	H29	0	3	3	3	3	12	量D	質B	C	
+hyoka-h30-senryaku-kensho	20	1	9	H30	4	3	2	3	2	14	量C	質B	B	
+hyoka-h30-senryaku-kensho	20	1	10	H27	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	20	1	10	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	20	1	10	H29	9	3	3	3	3	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	20	1	10	H30	8	3	2	3	2	18	量A	質B	B	
+hyoka-h30-senryaku-kensho	21	2	1	H27	5.3	2	1	1	1	10.3	量B	質C	C	
+hyoka-h30-senryaku-kensho	21	2	1	H28	10	4	3	2	2	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	21	2	1	H29	8	3	3	3	3	20	量A	質B	A	
+hyoka-h30-senryaku-kensho	21	2	1	H30	7	3	3	3	2	18	量A	質B	B	
+hyoka-h30-senryaku-kensho	21	2	2	H27	10	3	3	3	3	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	21	2	2	H28	9	2	3	1	2	17	量S	質C	B	
+hyoka-h30-senryaku-kensho	21	2	2	H29	8	3	3	3	3	20	量A	質B	A	
+hyoka-h30-senryaku-kensho	21	2	2	H30	6	3	3	2	2	16	量B	質B	B	
+hyoka-h30-senryaku-kensho	21	2	3	H27	5	3	3	2	2	15	量B	質B	B	
+hyoka-h30-senryaku-kensho	21	2	3	H28	4	2	3	2	2	13	量C	質B	B	
+hyoka-h30-senryaku-kensho	21	2	3	H29	5	2	2	2	2	13	量B	質C	B	
+hyoka-h30-senryaku-kensho	21	2	3	H30	5	3	3	2	2	15	量B	質B	B	
+hyoka-h30-senryaku-kensho	21	2	4	H27	10	2	2	2	1	17	量S	質C	B	
+hyoka-h30-senryaku-kensho	21	2	4	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	21	2	4	H29	10	3	3	3	3	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	21	2	4	H30	10	3	3	3	3	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	21	2	5	H27	10	2	1	2	1	16	量S	質C	B	
+hyoka-h30-senryaku-kensho	21	2	5	H28	10	2	2	2	1	17	量S	質C	B	
+hyoka-h30-senryaku-kensho	21	2	5	H29	10	3	3	3	2	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	21	2	5	H30	10	3	2	3	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	22	2	6	H27	10	1	2	1	2	16	量S	質C	B	
+hyoka-h30-senryaku-kensho	22	2	6	H28	10	3	3	2	1	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	22	2	6	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	22	2	6	H30	8	3	3	3	3	20	量A	質B	A	
+hyoka-h30-senryaku-kensho	22	2	7	H27	10	3	3	3	2	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	22	2	7	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	22	2	7	H29	5	3	2	3	3	16	量B	質B	B	
+hyoka-h30-senryaku-kensho	22	2	7	H30	8	3	3	2	2	18	量A	質B	B	
+hyoka-h30-senryaku-kensho	22	2	8	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	22	2	8	H28	10	3	3	3	3	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	22	2	8	H29	10	3	3	3	3	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	22	2	8	H30	9	3	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	22	2	9	H27	0	2	2	1	1	6	量D	質C	D	
+hyoka-h30-senryaku-kensho	22	2	9	H28	0	2	2	3	3	10	量D	質B	C	
+hyoka-h30-senryaku-kensho	22	2	9	H29	0	3	3	3	3	12	量D	質B	C	
+hyoka-h30-senryaku-kensho	22	2	9	H30	0	4	3	2	2	11	量D	質B	C	
+hyoka-h30-senryaku-kensho	22	2	10	H27	9	3	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	22	2	10	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	22	2	10	H29	10	3	3	3	3	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	22	2	10	H30	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	23	2	11	H27	9	1	1	1	1	13	量S	質D	B	
+hyoka-h30-senryaku-kensho	23	2	11	H28	10	3	2	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	23	2	11	H29	8	2	2	2	2	16	量A	質C	B	
+hyoka-h30-senryaku-kensho	23	2	11	H30	7	3	3	2	2	17	量A	質B	B	
+hyoka-h30-senryaku-kensho	24	3	1	H27	9	2	2	1	3	17	量S	質C	B	
+hyoka-h30-senryaku-kensho	24	3	1	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	24	3	1	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	24	3	1	H30	10	3	3	3	3	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	24	3	2	H27	10	3	2	2	1	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	24	3	2	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	24	3	2	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	24	3	2	H30	10	2	3	3	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	24	3	3	H27	9	2	2	2	1	16	量S	質C	B	
+hyoka-h30-senryaku-kensho	24	3	3	H28	9	2	2	2	2	17	量S	質C	B	
+hyoka-h30-senryaku-kensho	24	3	3	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	24	3	3	H30	9	3	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	24	3	4	H27	8	3	3	2	2	18	量A	質B	B	
+hyoka-h30-senryaku-kensho	24	3	4	H28	10	3	3	3	3	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	24	3	4	H29	10	3	4	2	2	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	24	3	4	H30	10	3	3	4	3	23	量S	質A	A	
+hyoka-h30-senryaku-kensho	24	3	5	H27	10	2	1	2	2	17	量S	質C	B	
+hyoka-h30-senryaku-kensho	24	3	5	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	24	3	5	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	24	3	5	H30	9	3	3	4	2	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	25	3	6	H27	10	1	3	1	2	17	量S	質C	B	
+hyoka-h30-senryaku-kensho	25	3	6	H28	7	2	2	2	2	15	量A	質C	B	
+hyoka-h30-senryaku-kensho	25	3	6	H29	9	2	2	2	2	17	量S	質C	B	
+hyoka-h30-senryaku-kensho	25	3	6	H30	10	3	2	3	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	25	3	7	H27	0	3	3	2	2	10	量D	質B	C	
+hyoka-h30-senryaku-kensho	25	3	7	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	25	3	7	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	25	3	7	H30	10	4	2	3	3	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	25	3	8	H27	0	1	2	2	3	8	量D	質C	C	
+hyoka-h30-senryaku-kensho	25	3	8	H28	0	2	2	2	2	8	量D	質C	C	
+hyoka-h30-senryaku-kensho	25	3	8	H29	0	3	3	3	3	12	量D	質B	C	
+hyoka-h30-senryaku-kensho	25	3	8	H30	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	25	3	9	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	25	3	9	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	25	3	9	H29	10	4	4	2	2	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	25	3	9	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	25	3	10	H27	0	2	3	3	3	11	量D	質B	C	
+hyoka-h30-senryaku-kensho	25	3	10	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	25	3	10	H29	1	2	2	2	2	9	量D	質C	C	
+hyoka-h30-senryaku-kensho	25	3	10	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	26	3	11	H27	10	2	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	26	3	11	H28	9	3	2	3	3	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	26	3	11	H29	9	3	3	4	4	23	量S	質A	A	
+hyoka-h30-senryaku-kensho	26	3	11	H30	8	3	3	3	3	20	量A	質B	A	
+hyoka-h30-senryaku-kensho	26	3	12	H27	10	2	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	26	3	12	H28	9	2	2	1	1	15	量S	質C	B	
+hyoka-h30-senryaku-kensho	26	3	12	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	26	3	12	H30	8	3	3	2	3	19	量A	質B	A	
+hyoka-h30-senryaku-kensho	26	3	13	H27	10	2	1	2	2	17	量S	質C	B	
+hyoka-h30-senryaku-kensho	26	3	13	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	26	3	13	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	26	3	13	H30	10	4	3	3	2	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	26	3	14	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	26	3	14	H28	5	3	3	2	2	15	量B	質B	B	
+hyoka-h30-senryaku-kensho	26	3	14	H29	7	3	3	2	2	17	量A	質B	B	
+hyoka-h30-senryaku-kensho	26	3	14	H30	10	3	3	3	2	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	26	3	15	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	26	3	15	H28	3	3	2	2	2	12	量C	質B	C	
+hyoka-h30-senryaku-kensho	26	3	15	H29	4	3	3	2	3	15	量C	質B	B	
+hyoka-h30-senryaku-kensho	26	3	15	H30	3	3	2	2	2	12	量C	質B	C	
+hyoka-h30-senryaku-kensho	27	4	1	H27	10	3	3	3	3	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	27	4	1	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	27	4	1	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	27	4	1	H30	8	3	3	2	2	18	量A	質B	B	
+hyoka-h30-senryaku-kensho	27	4	2	H27	9.6	2	1	2	1	15.6	量S	質C	B	
+hyoka-h30-senryaku-kensho	27	4	2	H28	9	3	3	1	1	17	量S	質C	B	
+hyoka-h30-senryaku-kensho	27	4	2	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	27	4	2	H30	9	3	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	27	4	3	H27	10	1	1	1	1	14	量S	質D	B	
+hyoka-h30-senryaku-kensho	27	4	3	H28	10	2	2	1	1	16	量S	質C	B	
+hyoka-h30-senryaku-kensho	27	4	3	H29	9	3	2	2	2	18	量S	質B	B	
+hyoka-h30-senryaku-kensho	27	4	3	H30	10	3	2	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	27	4	4	H27	0	2	3	2	2	9	量D	質B	C	
+hyoka-h30-senryaku-kensho	27	4	4	H28	0	2	2	2	2	8	量D	質C	C	
+hyoka-h30-senryaku-kensho	27	4	4	H29	10	3	3	2	3	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	27	4	4	H30	10	3	3	3	2	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	27	4	5	H27	0	2	2	2	3	9	量D	質B	C	
+hyoka-h30-senryaku-kensho	27	4	5	H28	10	3	2	3	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	27	4	5	H29	3	3	3	3	3	15	量C	質B	B	
+hyoka-h30-senryaku-kensho	27	4	5	H30	2	3	3	3	3	14	量D	質B	B	
+hyoka-h30-senryaku-kensho	28	4	6	H27	9.6	3	3	3	2	20.6	量S	質B	A	
+hyoka-h30-senryaku-kensho	28	4	6	H28	9	3	3	3	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	28	4	6	H29	8	3	3	3	2	19	量A	質B	A	
+hyoka-h30-senryaku-kensho	28	4	6	H30	8	3	3	3	3	20	量A	質B	A	
+hyoka-h30-senryaku-kensho	28	4	7	H27	0	2	2	2	2	8	量D	質C	C	
+hyoka-h30-senryaku-kensho	28	4	7	H28	0	3	3	1	1	8	量D	質C	C	
+hyoka-h30-senryaku-kensho	28	4	7	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	28	4	7	H30	10	2	2	1	1	16	量S	質C	B	
+hyoka-h30-senryaku-kensho	28	4	8	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	28	4	8	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	28	4	8	H29	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	28	4	8	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	28	4	9	H27	10	3	2	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	28	4	9	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	28	4	9	H29	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	28	4	9	H30	10	3	3	3	3	22	量S	質B	A	
+hyoka-h30-senryaku-kensho	28	4	10	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	28	4	10	H28	9	3	3	2	3	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	28	4	10	H29	8	2	2	2	2	16	量A	質C	B	
+hyoka-h30-senryaku-kensho	28	4	10	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	29	4	11	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	29	4	11	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	29	4	11	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	29	4	11	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	29	4	12	H27	10	3	3	3	2	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	29	4	12	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	29	4	12	H29	10	2	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	29	4	12	H30	10	2	3	2	3	20	量S	質B	A	
+hyoka-h30-senryaku-kensho	29	4	13	H27	10	2	3	2	2	19	量S	質B	A	
+hyoka-h30-senryaku-kensho	29	4	13	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-h30-senryaku-kensho	29	4	13	H29	8	2	2	2	2	16	量A	質C	B	
+hyoka-h30-senryaku-kensho	29	4	13	H30	8	3	3	2	2	18	量A	質B	B	
+hyoka-h30-senryaku-kensho	29	4	14	H27	9	2	3	2	2	18	量S	質B	B	
+hyoka-h30-senryaku-kensho	29	4	14	H28	9	2	2	2	2	17	量S	質C	B	
+hyoka-h30-senryaku-kensho	29	4	14	H29	9	3	3	3	3	21	量S	質B	A	
+hyoka-h30-senryaku-kensho	29	4	14	H30	9	3	3	3	3	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	19	1	1	H27	10	2	2	1	1	16	量S	質C	B	
+hyoka-r1-senryaku-kensho	19	1	1	H28	6	2	2	2	2	14	量B	質C	B	
+hyoka-r1-senryaku-kensho	19	1	1	H29	4	3	2	2	2	13	量C	質B	B	
+hyoka-r1-senryaku-kensho	19	1	1	H30	5	3	2	2	2	14	量B	質B	B	
+hyoka-r1-senryaku-kensho	19	1	1	R1	5	3	3	3	3	17	量B	質B	B	
+hyoka-r1-senryaku-kensho	19	1	2	H27	8.5	2	1	1	1	13.5	量A	質C	B	
+hyoka-r1-senryaku-kensho	19	1	2	H28	10	3	4	2	2	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	19	1	2	H29	9	4	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	19	1	2	H30	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	19	1	2	R1	8	3	2	3	3	19	量A	質B	A	
+hyoka-r1-senryaku-kensho	19	1	3	H27	5	2	3	2	2	14	量B	質B	B	
+hyoka-r1-senryaku-kensho	19	1	3	H28	5	2	2	2	1	12	量B	質C	C	
+hyoka-r1-senryaku-kensho	19	1	3	H29	6	2	2	1	2	13	量B	質C	B	
+hyoka-r1-senryaku-kensho	19	1	3	H30	7	3	3	2	2	17	量A	質B	B	
+hyoka-r1-senryaku-kensho	19	1	3	R1	8	2	2	2	2	16	量A	質C	B	
+hyoka-r1-senryaku-kensho	19	1	4	H27	9	3	2	2	2	18	量S	質B	B	
+hyoka-r1-senryaku-kensho	19	1	4	H28	9	3	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	19	1	4	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	19	1	4	H30	9	3	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	19	1	4	R1	9	3	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	20	1	5	H27	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	20	1	5	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	20	1	5	H29	10	3	2	2	3	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	20	1	5	H30	8	3	2	3	2	18	量A	質B	B	
+hyoka-r1-senryaku-kensho	20	1	5	R1	7	3	3	2	2	17	量A	質B	B	
+hyoka-r1-senryaku-kensho	20	1	6	H27	10	2	2	3	3	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	20	1	6	H28	9	4	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	20	1	6	H29	10	3	3	3	2	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	20	1	6	H30	9	4	3	3	2	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	20	1	6	R1	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	20	1	7	H27	9.5	2	2	2	2	17.5	量S	質C	B	
+hyoka-r1-senryaku-kensho	20	1	7	H28	8	3	3	3	3	20	量A	質B	A	
+hyoka-r1-senryaku-kensho	20	1	7	H29	7	3	3	3	2	18	量A	質B	B	
+hyoka-r1-senryaku-kensho	20	1	7	H30	7	3	2	3	2	17	量A	質B	B	
+hyoka-r1-senryaku-kensho	20	1	7	R1	8	3	2	2	2	17	量A	質B	B	
+hyoka-r1-senryaku-kensho	20	1	8	H27	10	2	2	2	3	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	20	1	8	H28	10	3	3	3	2	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	20	1	8	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	20	1	8	H30	10	3	2	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	20	1	8	R1	10	3	3	2	3	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	21	1	9	H27	0	3	2	2	2	9	量D	質B	C	
+hyoka-r1-senryaku-kensho	21	1	9	H28	0	2	2	2	2	8	量D	質C	C	
+hyoka-r1-senryaku-kensho	21	1	9	H29	0	3	3	3	3	12	量D	質B	C	
+hyoka-r1-senryaku-kensho	21	1	9	H30	4	3	2	3	2	14	量C	質B	B	
+hyoka-r1-senryaku-kensho	21	1	9	R1	4	3	3	3	3	16	量C	質B	B	
+hyoka-r1-senryaku-kensho	21	1	10	H27	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	21	1	10	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	21	1	10	H29	9	3	3	3	3	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	21	1	10	H30	8	3	2	3	2	18	量A	質B	B	
+hyoka-r1-senryaku-kensho	21	1	10	R1	8	3	3	3	3	20	量A	質B	A	
+hyoka-r1-senryaku-kensho	22	2	1	H27	5.3	2	1	1	1	10.3	量B	質C	C	
+hyoka-r1-senryaku-kensho	22	2	1	H28	10	4	3	2	2	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	22	2	1	H29	8	3	3	3	3	20	量A	質B	A	
+hyoka-r1-senryaku-kensho	22	2	1	H30	7	3	3	3	2	18	量A	質B	B	
+hyoka-r1-senryaku-kensho	22	2	1	R1	7	3	3	2	2	17	量A	質B	B	
+hyoka-r1-senryaku-kensho	22	2	2	H27	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	22	2	2	H28	9	2	3	1	2	17	量S	質C	B	
+hyoka-r1-senryaku-kensho	22	2	2	H29	8	3	3	3	3	20	量A	質B	A	
+hyoka-r1-senryaku-kensho	22	2	2	H30	6	3	3	2	2	16	量B	質B	B	
+hyoka-r1-senryaku-kensho	22	2	2	R1	6	3	3	3	3	18	量B	質B	B	
+hyoka-r1-senryaku-kensho	22	2	3	H27	5	3	3	2	2	15	量B	質B	B	
+hyoka-r1-senryaku-kensho	22	2	3	H28	4	2	3	2	2	13	量C	質B	B	
+hyoka-r1-senryaku-kensho	22	2	3	H29	5	2	2	2	2	13	量B	質C	B	
+hyoka-r1-senryaku-kensho	22	2	3	H30	5	3	3	2	2	15	量B	質B	B	
+hyoka-r1-senryaku-kensho	22	2	3	R1	5	3	2	3	2	15	量B	質B	B	
+hyoka-r1-senryaku-kensho	22	2	4	H27	10	2	2	2	1	17	量S	質C	B	
+hyoka-r1-senryaku-kensho	22	2	4	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	22	2	4	H29	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	22	2	4	H30	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	22	2	4	R1	9	3	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	23	2	5	H27	10	2	1	2	1	16	量S	質C	B	
+hyoka-r1-senryaku-kensho	23	2	5	H28	10	2	2	2	1	17	量S	質C	B	
+hyoka-r1-senryaku-kensho	23	2	5	H29	10	3	3	3	2	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	23	2	5	H30	10	3	2	3	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	23	2	5	R1	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	23	2	6	H27	10	1	2	1	2	16	量S	質C	B	
+hyoka-r1-senryaku-kensho	23	2	6	H28	10	3	3	2	1	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	23	2	6	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	23	2	6	H30	8	3	3	3	3	20	量A	質B	A	
+hyoka-r1-senryaku-kensho	23	2	6	R1	5	3	3	3	3	17	量B	質B	B	
+hyoka-r1-senryaku-kensho	23	2	7	H27	10	3	3	3	2	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	23	2	7	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	23	2	7	H29	5	3	2	3	3	16	量B	質B	B	
+hyoka-r1-senryaku-kensho	23	2	7	H30	8	3	3	2	2	18	量A	質B	B	
+hyoka-r1-senryaku-kensho	23	2	7	R1	8	3	3	3	3	20	量A	質B	A	
+hyoka-r1-senryaku-kensho	23	2	8	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	23	2	8	H28	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	23	2	8	H29	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	23	2	8	H30	9	3	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	23	2	8	R1	9	3	3	3	3	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	24	2	9	H27	0	2	2	1	1	6	量D	質C	D	
+hyoka-r1-senryaku-kensho	24	2	9	H28	0	2	2	3	3	10	量D	質B	C	
+hyoka-r1-senryaku-kensho	24	2	9	H29	0	3	3	3	3	12	量D	質B	C	
+hyoka-r1-senryaku-kensho	24	2	9	H30	0	4	3	2	2	11	量D	質B	C	
+hyoka-r1-senryaku-kensho	24	2	9	R1	0	3	3	3	3	12	量D	質B	C	
+hyoka-r1-senryaku-kensho	24	2	10	H27	9	3	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	24	2	10	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	24	2	10	H29	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	24	2	10	H30	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	24	2	10	R1	10	2	2	3	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	24	2	11	H27	9	1	1	1	1	13	量S	質D	B	
+hyoka-r1-senryaku-kensho	24	2	11	H28	10	3	2	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	24	2	11	H29	8	2	2	2	2	16	量A	質C	B	
+hyoka-r1-senryaku-kensho	24	2	11	H30	7	3	3	2	2	17	量A	質B	B	
+hyoka-r1-senryaku-kensho	24	2	11	R1	6	3	2	2	2	15	量B	質B	B	
+hyoka-r1-senryaku-kensho	25	3	1	H27	9	2	2	1	3	17	量S	質C	B	
+hyoka-r1-senryaku-kensho	25	3	1	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	25	3	1	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	25	3	1	H30	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	25	3	1	R1	10	3	2	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	25	3	2	H27	10	3	2	2	1	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	25	3	2	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	25	3	2	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	25	3	2	H30	10	2	3	3	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	25	3	2	R1	9	3	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	25	3	3	H27	9	2	2	2	1	16	量S	質C	B	
+hyoka-r1-senryaku-kensho	25	3	3	H28	9	2	2	2	2	17	量S	質C	B	
+hyoka-r1-senryaku-kensho	25	3	3	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	25	3	3	H30	9	3	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	25	3	3	R1	9	3	3	3	3	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	25	3	4	H27	8	3	3	2	2	18	量A	質B	B	
+hyoka-r1-senryaku-kensho	25	3	4	H28	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	25	3	4	H29	10	3	4	2	2	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	25	3	4	H30	10	3	3	4	3	23	量S	質A	A	
+hyoka-r1-senryaku-kensho	25	3	4	R1	0	3	3	3	4	13	量D	質A	B	
+hyoka-r1-senryaku-kensho	26	3	5	H27	10	2	1	2	2	17	量S	質C	B	
+hyoka-r1-senryaku-kensho	26	3	5	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	26	3	5	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	26	3	5	H30	9	3	3	4	2	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	26	3	5	R1	8	3	4	3	3	21	量A	質A	A	
+hyoka-r1-senryaku-kensho	26	3	6	H27	10	1	3	1	2	17	量S	質C	B	
+hyoka-r1-senryaku-kensho	26	3	6	H28	7	2	2	2	2	15	量A	質C	B	
+hyoka-r1-senryaku-kensho	26	3	6	H29	9	2	2	2	2	17	量S	質C	B	
+hyoka-r1-senryaku-kensho	26	3	6	H30	10	3	2	3	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	26	3	6	R1	10	2	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	26	3	7	H27	0	3	3	2	2	10	量D	質B	C	
+hyoka-r1-senryaku-kensho	26	3	7	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	26	3	7	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	26	3	7	H30	10	4	2	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	26	3	7	R1	10	3	3	3	2	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	26	3	8	H27	0	1	2	2	3	8	量D	質C	C	
+hyoka-r1-senryaku-kensho	26	3	8	H28	0	2	2	2	2	8	量D	質C	C	
+hyoka-r1-senryaku-kensho	26	3	8	H29	0	3	3	3	3	12	量D	質B	C	
+hyoka-r1-senryaku-kensho	26	3	8	H30	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	26	3	8	R1	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	27	3	9	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	27	3	9	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	27	3	9	H29	10	4	4	2	2	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	27	3	9	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	27	3	9	R1	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	27	3	10	H27	0	2	3	3	3	11	量D	質B	C	
+hyoka-r1-senryaku-kensho	27	3	10	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	27	3	10	H29	1	2	2	2	2	9	量D	質C	C	
+hyoka-r1-senryaku-kensho	27	3	10	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	27	3	10	R1	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	27	3	11	H27	10	2	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	27	3	11	H28	9	3	2	3	3	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	27	3	11	H29	9	3	3	4	4	23	量S	質A	A	
+hyoka-r1-senryaku-kensho	27	3	11	H30	8	3	3	3	3	20	量A	質B	A	
+hyoka-r1-senryaku-kensho	27	3	11	R1	7	3	3	3	3	19	量A	質B	A	
+hyoka-r1-senryaku-kensho	27	3	12	H27	10	2	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	27	3	12	H28	9	2	2	1	1	15	量S	質C	B	
+hyoka-r1-senryaku-kensho	27	3	12	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	27	3	12	H30	8	3	3	2	3	19	量A	質B	A	
+hyoka-r1-senryaku-kensho	27	3	12	R1	9	2	3	3	3	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	28	3	13	H27	10	2	1	2	2	17	量S	質C	B	
+hyoka-r1-senryaku-kensho	28	3	13	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	28	3	13	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	28	3	13	H30	10	4	3	3	2	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	28	3	13	R1	10	2	2	3	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	28	3	14	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	28	3	14	H28	5	3	3	2	2	15	量B	質B	B	
+hyoka-r1-senryaku-kensho	28	3	14	H29	7	3	3	2	2	17	量A	質B	B	
+hyoka-r1-senryaku-kensho	28	3	14	H30	10	3	3	3	2	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	28	3	14	R1	10	2	2	2	3	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	28	3	15	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	28	3	15	H28	3	3	2	2	2	12	量C	質B	C	
+hyoka-r1-senryaku-kensho	28	3	15	H29	4	3	3	2	3	15	量C	質B	B	
+hyoka-r1-senryaku-kensho	28	3	15	H30	3	3	2	2	2	12	量C	質B	C	
+hyoka-r1-senryaku-kensho	28	3	15	R1	1	3	3	3	3	13	量D	質B	B	
+hyoka-r1-senryaku-kensho	29	4	1	H27	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	29	4	1	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	29	4	1	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	29	4	1	H30	8	3	3	2	2	18	量A	質B	B	
+hyoka-r1-senryaku-kensho	29	4	1	R1	7	3	3	3	3	19	量A	質B	A	
+hyoka-r1-senryaku-kensho	29	4	2	H27	9.6	2	1	2	1	15.6	量S	質C	B	
+hyoka-r1-senryaku-kensho	29	4	2	H28	9	3	3	1	1	17	量S	質C	B	
+hyoka-r1-senryaku-kensho	29	4	2	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	29	4	2	H30	9	3	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	29	4	2	R1	8	3	3	3	2	19	量A	質B	A	
+hyoka-r1-senryaku-kensho	29	4	3	H27	10	1	1	1	1	14	量S	質D	B	
+hyoka-r1-senryaku-kensho	29	4	3	H28	10	2	2	1	1	16	量S	質C	B	
+hyoka-r1-senryaku-kensho	29	4	3	H29	9	3	2	2	2	18	量S	質B	B	
+hyoka-r1-senryaku-kensho	29	4	3	H30	10	3	2	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	29	4	3	R1	10	3	2	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	29	4	4	H27	0	2	3	2	2	9	量D	質B	C	
+hyoka-r1-senryaku-kensho	29	4	4	H28	0	2	2	2	2	8	量D	質C	C	
+hyoka-r1-senryaku-kensho	29	4	4	H29	10	3	3	2	3	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	29	4	4	H30	10	3	3	3	2	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	29	4	4	R1	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	30	4	5	H27	0	2	2	2	3	9	量D	質B	C	
+hyoka-r1-senryaku-kensho	30	4	5	H28	10	3	2	3	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	30	4	5	H29	3	3	3	3	3	15	量C	質B	B	
+hyoka-r1-senryaku-kensho	30	4	5	H30	2	3	3	3	3	14	量D	質B	B	
+hyoka-r1-senryaku-kensho	30	4	5	R1	2	3	3	3	3	14	量D	質B	B	
+hyoka-r1-senryaku-kensho	30	4	6	H27	9.6	3	3	3	2	20.6	量S	質B	A	
+hyoka-r1-senryaku-kensho	30	4	6	H28	9	3	3	3	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	30	4	6	H29	8	3	3	3	2	19	量A	質B	A	
+hyoka-r1-senryaku-kensho	30	4	6	H30	8	3	3	3	3	20	量A	質B	A	
+hyoka-r1-senryaku-kensho	30	4	6	R1	8	3	3	3	3	20	量A	質B	A	
+hyoka-r1-senryaku-kensho	30	4	7	H27	0	2	2	2	2	8	量D	質C	C	
+hyoka-r1-senryaku-kensho	30	4	7	H28	0	3	3	1	1	8	量D	質C	C	
+hyoka-r1-senryaku-kensho	30	4	7	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	30	4	7	H30	10	2	2	1	1	16	量S	質C	B	
+hyoka-r1-senryaku-kensho	30	4	7	R1	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	30	4	8	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	30	4	8	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	30	4	8	H29	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	30	4	8	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	30	4	8	R1	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	9	H27	10	3	2	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	9	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	9	H29	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	9	H30	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	9	R1	8	3	3	3	3	20	量A	質B	A	
+hyoka-r1-senryaku-kensho	31	4	10	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	10	H28	9	3	3	2	3	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	10	H29	8	2	2	2	2	16	量A	質C	B	
+hyoka-r1-senryaku-kensho	31	4	10	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	10	R1	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	11	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	11	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	11	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	11	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	11	R1	10	3	3	3	3	22	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	12	H27	10	3	3	3	2	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	12	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	31	4	12	H29	10	2	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	12	H30	10	2	3	2	3	20	量S	質B	A	
+hyoka-r1-senryaku-kensho	31	4	12	R1	10	2	3	3	3	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	32	4	13	H27	10	2	3	2	2	19	量S	質B	A	
+hyoka-r1-senryaku-kensho	32	4	13	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-r1-senryaku-kensho	32	4	13	H29	8	2	2	2	2	16	量A	質C	B	
+hyoka-r1-senryaku-kensho	32	4	13	H30	8	3	3	2	2	18	量A	質B	B	
+hyoka-r1-senryaku-kensho	32	4	13	R1	8	3	3	3	3	20	量A	質B	A	
+hyoka-r1-senryaku-kensho	32	4	14	H27	9	2	3	2	2	18	量S	質B	B	
+hyoka-r1-senryaku-kensho	32	4	14	H28	9	2	2	2	2	17	量S	質C	B	
+hyoka-r1-senryaku-kensho	32	4	14	H29	9	3	3	3	3	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	32	4	14	H30	9	3	3	3	3	21	量S	質B	A	
+hyoka-r1-senryaku-kensho	32	4	14	R1	9	3	3	3	3	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	20	1	1	H27	10	2	2	1	1	16	量S	質C	B	
+hyoka-r2-senryaku-kensho	20	1	1	H28	6	2	2	2	2	14	量B	質C	B	
+hyoka-r2-senryaku-kensho	20	1	1	H29	4	3	2	2	2	13	量C	質B	B	
+hyoka-r2-senryaku-kensho	20	1	1	H30	5	3	2	2	2	14	量B	質B	B	
+hyoka-r2-senryaku-kensho	20	1	1	R1	5	3	3	3	3	17	量B	質B	B	
+hyoka-r2-senryaku-kensho	20	1	1	R2	5	3	3	3	3	17	量B	質B	B	
+hyoka-r2-senryaku-kensho	20	1	2	H27	8.5	2	1	1	1	13.5	量A	質C	B	
+hyoka-r2-senryaku-kensho	20	1	2	H28	10	3	4	2	2	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	20	1	2	H29	9	4	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	20	1	2	H30	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	20	1	2	R1	8	3	2	3	3	19	量A	質B	A	
+hyoka-r2-senryaku-kensho	20	1	2	R2	4	3	3	2	2	14	量C	質B	B	
+hyoka-r2-senryaku-kensho	20	1	3	H27	5	2	3	2	2	14	量B	質B	B	
+hyoka-r2-senryaku-kensho	20	1	3	H28	5	2	2	2	1	12	量B	質C	C	
+hyoka-r2-senryaku-kensho	20	1	3	H29	6	2	2	1	2	13	量B	質C	B	
+hyoka-r2-senryaku-kensho	20	1	3	H30	7	3	3	2	2	17	量A	質B	B	
+hyoka-r2-senryaku-kensho	20	1	3	R1	8	2	2	2	2	16	量A	質C	B	
+hyoka-r2-senryaku-kensho	20	1	3	R2	9	3	2	2	2	18	量S	質B	B	
+hyoka-r2-senryaku-kensho	20	1	4	H27	9	3	2	2	2	18	量S	質B	B	
+hyoka-r2-senryaku-kensho	20	1	4	H28	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	20	1	4	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	20	1	4	H30	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	20	1	4	R1	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	20	1	4	R2	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	5	H27	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	5	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	5	H29	10	3	2	2	3	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	5	H30	8	3	2	3	2	18	量A	質B	B	
+hyoka-r2-senryaku-kensho	21	1	5	R1	7	3	3	2	2	17	量A	質B	B	
+hyoka-r2-senryaku-kensho	21	1	5	R2	7	3	3	3	4	20	量A	質A	A	
+hyoka-r2-senryaku-kensho	21	1	6	H27	10	2	2	3	3	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	6	H28	9	4	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	6	H29	10	3	3	3	2	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	6	H30	9	4	3	3	2	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	6	R1	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	6	R2	10	2	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	7	H27	9.5	2	2	2	2	17.5	量S	質C	B	
+hyoka-r2-senryaku-kensho	21	1	7	H28	8	3	3	3	3	20	量A	質B	A	
+hyoka-r2-senryaku-kensho	21	1	7	H29	7	3	3	3	2	18	量A	質B	B	
+hyoka-r2-senryaku-kensho	21	1	7	H30	7	3	2	3	2	17	量A	質B	B	
+hyoka-r2-senryaku-kensho	21	1	7	R1	8	3	2	2	2	17	量A	質B	B	
+hyoka-r2-senryaku-kensho	21	1	7	R2	4	3	3	3	3	16	量C	質B	B	
+hyoka-r2-senryaku-kensho	21	1	8	H27	10	2	2	2	3	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	8	H28	10	3	3	3	2	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	8	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	8	H30	10	3	2	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	8	R1	10	3	3	2	3	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	21	1	8	R2	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	22	1	9	H27	0	3	2	2	2	9	量D	質B	C	
+hyoka-r2-senryaku-kensho	22	1	9	H28	0	2	2	2	2	8	量D	質C	C	
+hyoka-r2-senryaku-kensho	22	1	9	H29	0	3	3	3	3	12	量D	質B	C	
+hyoka-r2-senryaku-kensho	22	1	9	H30	4	3	2	3	2	14	量C	質B	B	
+hyoka-r2-senryaku-kensho	22	1	9	R1	4	3	3	3	3	16	量C	質B	B	
+hyoka-r2-senryaku-kensho	22	1	9	R2	2	3	3	2	2	12	量D	質B	C	
+hyoka-r2-senryaku-kensho	22	1	10	H27	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	22	1	10	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	22	1	10	H29	9	3	3	3	3	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	22	1	10	H30	8	3	2	3	2	18	量A	質B	B	
+hyoka-r2-senryaku-kensho	22	1	10	R1	8	3	3	3	3	20	量A	質B	A	
+hyoka-r2-senryaku-kensho	22	1	10	R2	7	3	3	2	3	18	量A	質B	B	
+hyoka-r2-senryaku-kensho	23	2	1	H27	5.3	2	1	1	1	10.3	量B	質C	C	
+hyoka-r2-senryaku-kensho	23	2	1	H28	10	4	3	2	2	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	23	2	1	H29	8	3	3	3	3	20	量A	質B	A	
+hyoka-r2-senryaku-kensho	23	2	1	H30	7	3	3	3	2	18	量A	質B	B	
+hyoka-r2-senryaku-kensho	23	2	1	R1	7	3	3	2	2	17	量A	質B	B	
+hyoka-r2-senryaku-kensho	23	2	1	R2	1	3	3	3	3	13	量D	質B	B	
+hyoka-r2-senryaku-kensho	23	2	2	H27	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	23	2	2	H28	9	2	3	1	2	17	量S	質C	B	
+hyoka-r2-senryaku-kensho	23	2	2	H29	8	3	3	3	3	20	量A	質B	A	
+hyoka-r2-senryaku-kensho	23	2	2	H30	6	3	3	2	2	16	量B	質B	B	
+hyoka-r2-senryaku-kensho	23	2	2	R1	6	3	3	3	3	18	量B	質B	B	
+hyoka-r2-senryaku-kensho	23	2	2	R2	6	2	2	2	2	14	量B	質C	B	
+hyoka-r2-senryaku-kensho	23	2	3	H27	5	3	3	2	2	15	量B	質B	B	
+hyoka-r2-senryaku-kensho	23	2	3	H28	4	2	3	2	2	13	量C	質B	B	
+hyoka-r2-senryaku-kensho	23	2	3	H29	5	2	2	2	2	13	量B	質C	B	
+hyoka-r2-senryaku-kensho	23	2	3	H30	5	3	3	2	2	15	量B	質B	B	
+hyoka-r2-senryaku-kensho	23	2	3	R1	5	3	2	3	2	15	量B	質B	B	
+hyoka-r2-senryaku-kensho	23	2	3	R2	5	3	3	3	3	17	量B	質B	B	
+hyoka-r2-senryaku-kensho	23	2	4	H27	10	2	2	2	1	17	量S	質C	B	
+hyoka-r2-senryaku-kensho	23	2	4	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	23	2	4	H29	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	23	2	4	H30	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	23	2	4	R1	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	23	2	4	R2	4	4	4	3	3	18	量C	質A	B	
+hyoka-r2-senryaku-kensho	24	2	5	H27	10	2	1	2	1	16	量S	質C	B	
+hyoka-r2-senryaku-kensho	24	2	5	H28	10	2	2	2	1	17	量S	質C	B	
+hyoka-r2-senryaku-kensho	24	2	5	H29	10	3	3	3	2	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	24	2	5	H30	10	3	2	3	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	24	2	5	R1	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	24	2	5	R2	8	3	3	3	3	20	量A	質B	A	
+hyoka-r2-senryaku-kensho	24	2	6	H27	10	1	2	1	2	16	量S	質C	B	
+hyoka-r2-senryaku-kensho	24	2	6	H28	10	3	3	2	1	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	24	2	6	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	24	2	6	H30	8	3	3	3	3	20	量A	質B	A	
+hyoka-r2-senryaku-kensho	24	2	6	R1	5	3	3	3	3	17	量B	質B	B	
+hyoka-r2-senryaku-kensho	24	2	6	R2	0	3	3	3	3	12	量D	質B	C	
+hyoka-r2-senryaku-kensho	24	2	7	H27	10	3	3	3	2	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	24	2	7	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	24	2	7	H29	5	3	2	3	3	16	量B	質B	B	
+hyoka-r2-senryaku-kensho	24	2	7	H30	8	3	3	2	2	18	量A	質B	B	
+hyoka-r2-senryaku-kensho	24	2	7	R1	8	3	3	3	3	20	量A	質B	A	
+hyoka-r2-senryaku-kensho	24	2	7	R2	10	3	4	3	3	23	量S	質A	A	
+hyoka-r2-senryaku-kensho	24	2	8	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	24	2	8	H28	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	24	2	8	H29	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	24	2	8	H30	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	24	2	8	R1	9	3	3	3	3	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	24	2	8	R2	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	25	2	9	H27	0	2	2	1	1	6	量D	質C	D	
+hyoka-r2-senryaku-kensho	25	2	9	H28	0	2	2	3	3	10	量D	質B	C	
+hyoka-r2-senryaku-kensho	25	2	9	H29	0	3	3	3	3	12	量D	質B	C	
+hyoka-r2-senryaku-kensho	25	2	9	H30	0	4	3	2	2	11	量D	質B	C	
+hyoka-r2-senryaku-kensho	25	2	9	R1	0	3	3	3	3	12	量D	質B	C	
+hyoka-r2-senryaku-kensho	25	2	9	R2	1	3	3	3	3	13	量D	質B	B	
+hyoka-r2-senryaku-kensho	25	2	10	H27	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	25	2	10	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	25	2	10	H29	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	25	2	10	H30	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	25	2	10	R1	10	2	2	3	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	25	2	10	R2	10	3	2	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	25	2	11	H27	9	1	1	1	1	13	量S	質D	B	
+hyoka-r2-senryaku-kensho	25	2	11	H28	10	3	2	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	25	2	11	H29	8	2	2	2	2	16	量A	質C	B	
+hyoka-r2-senryaku-kensho	25	2	11	H30	7	3	3	2	2	17	量A	質B	B	
+hyoka-r2-senryaku-kensho	25	2	11	R1	6	3	2	2	2	15	量B	質B	B	
+hyoka-r2-senryaku-kensho	25	2	11	R2	0	3	3	3	2	11	量D	質B	C	
+hyoka-r2-senryaku-kensho	26	3	1	H27	9	2	2	1	3	17	量S	質C	B	
+hyoka-r2-senryaku-kensho	26	3	1	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	26	3	1	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	26	3	1	H30	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	26	3	1	R1	10	3	2	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	26	3	1	R2	9	3	3	3	3	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	26	3	2	H27	10	3	2	2	1	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	26	3	2	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	26	3	2	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	26	3	2	H30	10	2	3	3	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	26	3	2	R1	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	26	3	2	R2	9	3	3	3	3	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	26	3	3	H27	9	2	2	2	1	16	量S	質C	B	
+hyoka-r2-senryaku-kensho	26	3	3	H28	9	2	2	2	2	17	量S	質C	B	
+hyoka-r2-senryaku-kensho	26	3	3	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	26	3	3	H30	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	26	3	3	R1	9	3	3	3	3	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	26	3	3	R2	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	26	3	4	H27	8	3	3	2	2	18	量A	質B	B	
+hyoka-r2-senryaku-kensho	26	3	4	H28	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	26	3	4	H29	10	3	4	2	2	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	26	3	4	H30	10	3	3	4	3	23	量S	質A	A	
+hyoka-r2-senryaku-kensho	26	3	4	R1	0	3	3	3	4	13	量D	質A	B	
+hyoka-r2-senryaku-kensho	26	3	4	R2	10	3	2	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	27	3	5	H27	10	2	1	2	2	17	量S	質C	B	
+hyoka-r2-senryaku-kensho	27	3	5	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	27	3	5	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	27	3	5	H30	9	3	3	4	2	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	27	3	5	R1	8	3	4	3	3	21	量A	質A	A	
+hyoka-r2-senryaku-kensho	27	3	5	R2	5	3	2	3	2	15	量B	質B	B	
+hyoka-r2-senryaku-kensho	27	3	6	H27	10	1	3	1	2	17	量S	質C	B	
+hyoka-r2-senryaku-kensho	27	3	6	H28	7	2	2	2	2	15	量A	質C	B	
+hyoka-r2-senryaku-kensho	27	3	6	H29	9	2	2	2	2	17	量S	質C	B	
+hyoka-r2-senryaku-kensho	27	3	6	H30	10	3	2	3	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	27	3	6	R1	10	2	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	27	3	6	R2	3	3	2	3	2	13	量C	質B	B	
+hyoka-r2-senryaku-kensho	27	3	7	H27	0	3	3	2	2	10	量D	質B	C	
+hyoka-r2-senryaku-kensho	27	3	7	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	27	3	7	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	27	3	7	H30	10	4	2	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	27	3	7	R1	10	3	3	3	2	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	27	3	7	R2	10	2	2	3	3	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	27	3	8	H27	0	1	2	2	3	8	量D	質C	C	
+hyoka-r2-senryaku-kensho	27	3	8	H28	0	2	2	2	2	8	量D	質C	C	
+hyoka-r2-senryaku-kensho	27	3	8	H29	0	3	3	3	3	12	量D	質B	C	
+hyoka-r2-senryaku-kensho	27	3	8	H30	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	27	3	8	R1	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	27	3	8	R2	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	9	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	9	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	9	H29	10	4	4	2	2	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	9	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	9	R1	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	9	R2	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	10	H27	0	2	3	3	3	11	量D	質B	C	
+hyoka-r2-senryaku-kensho	28	3	10	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	10	H29	1	2	2	2	2	9	量D	質C	C	
+hyoka-r2-senryaku-kensho	28	3	10	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	10	R1	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	10	R2	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	11	H27	10	2	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	11	H28	9	3	2	3	3	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	11	H29	9	3	3	4	4	23	量S	質A	A	
+hyoka-r2-senryaku-kensho	28	3	11	H30	8	3	3	3	3	20	量A	質B	A	
+hyoka-r2-senryaku-kensho	28	3	11	R1	7	3	3	3	3	19	量A	質B	A	
+hyoka-r2-senryaku-kensho	28	3	11	R2	7	3	4	3	3	20	量A	質A	A	
+hyoka-r2-senryaku-kensho	28	3	12	H27	10	2	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	12	H28	9	2	2	1	1	15	量S	質C	B	
+hyoka-r2-senryaku-kensho	28	3	12	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	12	H30	8	3	3	2	3	19	量A	質B	A	
+hyoka-r2-senryaku-kensho	28	3	12	R1	9	2	3	3	3	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	28	3	12	R2	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	29	3	13	H27	10	2	1	2	2	17	量S	質C	B	
+hyoka-r2-senryaku-kensho	29	3	13	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	29	3	13	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	29	3	13	H30	10	4	3	3	2	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	29	3	13	R1	10	2	2	3	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	29	3	13	R2	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	29	3	14	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	29	3	14	H28	5	3	3	2	2	15	量B	質B	B	
+hyoka-r2-senryaku-kensho	29	3	14	H29	7	3	3	2	2	17	量A	質B	B	
+hyoka-r2-senryaku-kensho	29	3	14	H30	10	3	3	3	2	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	29	3	14	R1	10	2	2	2	3	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	29	3	14	R2	6	4	3	3	3	19	量B	質A	A	
+hyoka-r2-senryaku-kensho	29	3	15	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	29	3	15	H28	3	3	2	2	2	12	量C	質B	C	
+hyoka-r2-senryaku-kensho	29	3	15	H29	4	3	3	2	3	15	量C	質B	B	
+hyoka-r2-senryaku-kensho	29	3	15	H30	3	3	2	2	2	12	量C	質B	C	
+hyoka-r2-senryaku-kensho	29	3	15	R1	1	3	3	3	3	13	量D	質B	B	
+hyoka-r2-senryaku-kensho	29	3	15	R2	1	3	3	3	3	13	量D	質B	B	
+hyoka-r2-senryaku-kensho	30	4	1	H27	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	30	4	1	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	30	4	1	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	30	4	1	H30	8	3	3	2	2	18	量A	質B	B	
+hyoka-r2-senryaku-kensho	30	4	1	R1	7	3	3	3	3	19	量A	質B	A	
+hyoka-r2-senryaku-kensho	30	4	1	R2	8	3	3	4	4	22	量A	質A	A	
+hyoka-r2-senryaku-kensho	30	4	2	H27	9.6	2	1	2	1	15.6	量S	質C	B	
+hyoka-r2-senryaku-kensho	30	4	2	H28	9	3	3	1	1	17	量S	質C	B	
+hyoka-r2-senryaku-kensho	30	4	2	H29	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	30	4	2	H30	9	3	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	30	4	2	R1	8	3	3	3	2	19	量A	質B	A	
+hyoka-r2-senryaku-kensho	30	4	2	R2	8	2	2	3	3	18	量A	質B	B	
+hyoka-r2-senryaku-kensho	30	4	3	H27	10	1	1	1	1	14	量S	質D	B	
+hyoka-r2-senryaku-kensho	30	4	3	H28	10	2	2	1	1	16	量S	質C	B	
+hyoka-r2-senryaku-kensho	30	4	3	H29	9	3	2	2	2	18	量S	質B	B	
+hyoka-r2-senryaku-kensho	30	4	3	H30	10	3	2	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	30	4	3	R1	10	3	2	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	30	4	3	R2	10	2	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	30	4	4	H27	0	2	3	2	2	9	量D	質B	C	
+hyoka-r2-senryaku-kensho	30	4	4	H28	0	2	2	2	2	8	量D	質C	C	
+hyoka-r2-senryaku-kensho	30	4	4	H29	10	3	3	2	3	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	30	4	4	H30	10	3	3	3	2	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	30	4	4	R1	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	30	4	4	R2	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	31	4	5	H27	0	2	2	2	3	9	量D	質B	C	
+hyoka-r2-senryaku-kensho	31	4	5	H28	10	3	2	3	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	31	4	5	H29	3	3	3	3	3	15	量C	質B	B	
+hyoka-r2-senryaku-kensho	31	4	5	H30	2	3	3	3	3	14	量D	質B	B	
+hyoka-r2-senryaku-kensho	31	4	5	R1	2	3	3	3	3	14	量D	質B	B	
+hyoka-r2-senryaku-kensho	31	4	5	R2	2	3	3	3	3	14	量D	質B	B	
+hyoka-r2-senryaku-kensho	31	4	6	H27	9.6	3	3	3	2	20.6	量S	質B	A	
+hyoka-r2-senryaku-kensho	31	4	6	H28	9	3	3	3	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	31	4	6	H29	8	3	3	3	2	19	量A	質B	A	
+hyoka-r2-senryaku-kensho	31	4	6	H30	8	3	3	3	3	20	量A	質B	A	
+hyoka-r2-senryaku-kensho	31	4	6	R1	8	3	3	3	3	20	量A	質B	A	
+hyoka-r2-senryaku-kensho	31	4	6	R2	6	3	3	3	3	18	量B	質B	B	
+hyoka-r2-senryaku-kensho	31	4	7	H27	0	2	2	2	2	8	量D	質C	C	
+hyoka-r2-senryaku-kensho	31	4	7	H28	0	3	3	1	1	8	量D	質C	C	
+hyoka-r2-senryaku-kensho	31	4	7	H29	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	31	4	7	H30	10	2	2	1	1	16	量S	質C	B	
+hyoka-r2-senryaku-kensho	31	4	7	R1	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	31	4	7	R2	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	31	4	8	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	31	4	8	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	31	4	8	H29	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	31	4	8	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	31	4	8	R1	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	31	4	8	R2	10	3	3	2	4	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	9	H27	10	3	2	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	9	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	9	H29	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	9	H30	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	9	R1	8	3	3	3	3	20	量A	質B	A	
+hyoka-r2-senryaku-kensho	32	4	9	R2	7	3	3	3	3	19	量A	質B	A	
+hyoka-r2-senryaku-kensho	32	4	10	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	10	H28	9	3	3	2	3	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	10	H29	8	2	2	2	2	16	量A	質C	B	
+hyoka-r2-senryaku-kensho	32	4	10	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	10	R1	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	10	R2	8	3	3	3	3	20	量A	質B	A	
+hyoka-r2-senryaku-kensho	32	4	11	H27	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	11	H28	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	11	H29	10	3	2	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	11	H30	10	3	3	2	2	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	11	R1	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	11	R2	10	3	3	3	3	22	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	12	H27	10	3	3	3	2	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	12	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	32	4	12	H29	10	2	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	12	H30	10	2	3	2	3	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	12	R1	10	2	3	3	3	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	32	4	12	R2	10	2	2	3	3	20	量S	質B	A	
+hyoka-r2-senryaku-kensho	33	4	13	H27	10	2	3	2	2	19	量S	質B	A	
+hyoka-r2-senryaku-kensho	33	4	13	H28	10	2	2	2	2	18	量S	質C	B	
+hyoka-r2-senryaku-kensho	33	4	13	H29	8	2	2	2	2	16	量A	質C	B	
+hyoka-r2-senryaku-kensho	33	4	13	H30	8	3	3	2	2	18	量A	質B	B	
+hyoka-r2-senryaku-kensho	33	4	13	R1	8	3	3	3	3	20	量A	質B	A	
+hyoka-r2-senryaku-kensho	33	4	13	R2	8	3	2	3	3	19	量A	質B	A	
+hyoka-r2-senryaku-kensho	33	4	14	H27	9	2	3	2	2	18	量S	質B	B	
+hyoka-r2-senryaku-kensho	33	4	14	H28	9	2	2	2	2	17	量S	質C	B	
+hyoka-r2-senryaku-kensho	33	4	14	H29	9	3	3	3	3	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	33	4	14	H30	9	3	3	3	3	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	33	4	14	R1	9	3	3	3	3	21	量S	質B	A	
+hyoka-r2-senryaku-kensho	33	4	14	R2	8	3	3	3	3	20	量A	質B	A	

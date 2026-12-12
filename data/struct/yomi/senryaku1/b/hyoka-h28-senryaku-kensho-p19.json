@@ -1,0 +1,90 @@
+{
+ "doc": "hyoka-h28-senryaku-kensho",
+ "page": 19,
+ "insatsu_page": "17",
+ "shurui": "そのほか",
+ "sheet": {},
+ "kpi": [
+  {
+   "shihyo_n": 1,
+   "shihyo": "人と人（複数の地域コミュニティ）をつなぐ場の創出",
+   "tani": "ヶ所",
+   "gyo": [
+    {
+     "shu": "基準値（H26）",
+     "nendo": "",
+     "mokuhyo": "",
+     "mokuhyo_tani": "",
+     "jisseki": "0",
+     "jisseki_tani": "ヶ所",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H27",
+     "mokuhyo": "0",
+     "mokuhyo_tani": "ヶ所",
+     "jisseki": "2",
+     "jisseki_tani": "ヶ所",
+     "tasseiritsu": "100.0%"
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H28",
+     "mokuhyo": "5",
+     "mokuhyo_tani": "ヶ所",
+     "jisseki": "5",
+     "jisseki_tani": "ヶ所",
+     "tasseiritsu": "100.0%"
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H29",
+     "mokuhyo": "10",
+     "mokuhyo_tani": "ヶ所",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H30",
+     "mokuhyo": "15",
+     "mokuhyo_tani": "ヶ所",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H31",
+     "mokuhyo": "20",
+     "mokuhyo_tani": "ヶ所",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    }
+   ]
+  }
+ ],
+ "bun": [],
+ "tantou": [],
+ "ichiran": [],
+ "midashi": [
+  "基本目標別の検証結果（指標と目標値の表を含む）",
+  "日野町くらし安心ひとづくり総合戦略",
+  "基 本 目 標 別 検 証 結 果",
+  "基本目標（４）くらしやすい地域とつながり、安心して住み続けられるまちをつくる",
+  "重要業績評価指標（KPI）",
+  "指標名",
+  "基準値（H26）",
+  "講ずべき施策に関する基本的方向",
+  "施策の検証結果状況",
+  "基本目標に対するコメント"
+ ],
+ "memo": [
+  "指標と目標値の表（基本目標の重要業績評価指標）として行を書いた。目標・実績は数を mokuhyo・jisseki に、数の右の字を mokuhyo_tani・jisseki_tani に分けた。基準値の行は jisseki に基準値の数",
+  "小さい字の「.」と「,」は画像では見分けにくい。3桁ごとの区切りは「,」、小数は「.」として読んだ",
+  "括弧の全角・半角は画像で決めきれないので、全角で書いた"
+ ]
+}

@@ -1,0 +1,7 @@
+doc	page	basho	a	b	kettei	ji	riyu
+hyoka-r1-senryaku-kensho	30	comment 4-6 1：mae「の数値も」ato「H31目」	，	、	d	，	原典の PDF の 200dpi の画像（pdfimages で取り出した画像。ページ30）で、「も」の次の字は、点から左下へ伸びる尾のある「，」の形（「、」は左上から右下への短い線）。字の幅は全角
+hyoka-r1-senryaku-kensho	30	comment 4-6 4：mae「携した生」ato「学習の機」	涯	準	d	涯	原典の PDF の 200dpi の画像で、2字めは、さんずいが字の高さの全部にあり、下に縦の線の突き出る「十」が無い。同じ報告書のページ23の「生涯学習」の「涯」（2人とも「涯」と読んだ）と同じ形で、ページ30の「準備」の「準」（さんずいが上にあり、下に「十」がある）とは形が違う
+hyoka-r1-senryaku-kensho	30	comment 4-7 2：mae「グロ」ato「バルGA」	ー	～	d	ー	原典の PDF の 200dpi の画像で、「グロ」と「バル」のあいだの字は、横の線で、上下の幅は1〜2ドット（波の形が無い）。同じ報告書のページ23の「2-1～2-6」の「～」は、上下に4ドットほどの波の形
+hyoka-r1-senryaku-kensho	31	comment 4-9 5：mae「る数値で」ato「いかと考」	なは	はな	d	なは	原典の PDF の 200dpi の画像を8倍に拡大して、「値で」の次は「な」「は」「い」の順（画像のとおり「でなはいか」。原典の誤字とみられる）
+hyoka-h27-senryaku-kensho-2	50	jokyo：mae「自主防災組織地区」ato「1地区」	　　	　	a	　　	原典の PDF の文字の層（pdfminer.six 20260107 で、ページ50の字を1字ずつ取り出した。pdftotext は通さない）で、「地区」と「１」のあいだに U+3000 が2つある
+hyoka-r2-senryaku-kensho	45	jokyo：mae「ことができました。」ato「また立命館大学」	　		a	　	原典の PDF の文字の層（pdfminer.six 20260107 で、ページ45の字を1字ずつ取り出した。pdftotext は通さない）で、「また立命館大学では」の行の頭（「。」で終わる前の行の次の行）に U+3000 が1つある

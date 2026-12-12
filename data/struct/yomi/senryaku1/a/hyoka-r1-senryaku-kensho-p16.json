@@ -1,0 +1,82 @@
+{
+ "doc": "hyoka-r1-senryaku-kensho",
+ "page": 16,
+ "insatsu_page": "14",
+ "shurui": "そのほか",
+ "sheet": {},
+ "kpi": [
+  {
+   "shihyo_n": 1,
+   "shihyo": "人と人（複数の地域コミュニティ）をつなぐ場の創出",
+   "tani": "ヶ所",
+   "gyo": [
+    {
+     "shu": "基準値(H26)",
+     "nendo": "",
+     "mokuhyo": "",
+     "jisseki": "0 ヶ所",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H27",
+     "nendo": "H27",
+     "mokuhyo": "0 ヶ所",
+     "jisseki": "2 ヶ所",
+     "tasseiritsu": "100.0%"
+    },
+    {
+     "shu": "H28",
+     "nendo": "H28",
+     "mokuhyo": "5 ヶ所",
+     "jisseki": "5 ヶ所",
+     "tasseiritsu": "100.0%"
+    },
+    {
+     "shu": "H29",
+     "nendo": "H29",
+     "mokuhyo": "10 ヶ所",
+     "jisseki": "11 ヶ所",
+     "tasseiritsu": "100.0%"
+    },
+    {
+     "shu": "H30",
+     "nendo": "H30",
+     "mokuhyo": "15 ヶ所",
+     "jisseki": "16 ヶ所",
+     "tasseiritsu": "100.0%"
+    },
+    {
+     "shu": "R1",
+     "nendo": "R1",
+     "mokuhyo": "20 ヶ所",
+     "jisseki": "20 ヶ所",
+     "tasseiritsu": "100.0%"
+    },
+    {
+     "shu": "R2",
+     "nendo": "R2",
+     "mokuhyo": "20 ヶ所",
+     "jisseki": "",
+     "tasseiritsu": ""
+    }
+   ]
+  }
+ ],
+ "bun": [],
+ "tantou": [],
+ "ichiran": [],
+ "midashi": [
+  "基本目標別検証結果",
+  "基 本 目 標 別 検 証 結 果",
+  "基本目標 （４） くらしやすい地域とつながり、安心して住み続けられるまちをつくる",
+  "重要業績評価指標（KPI）",
+  "講ずべき施策に関する基本的方向",
+  "施策の検証結果状況",
+  "４．くらしやすい地域とつながり、安心して住み続けられるまちをつくる",
+  "基本目標に対するコメント（まとめはP.89～P.90参照）"
+ ],
+ "memo": [
+  "基本目標の重要業績評価指標（KPI）の表。施策のシートではない。目標・実績は単位の字を含めて書いた",
+  "施策の検証結果状況の表の数は書いていない"
+ ]
+}
