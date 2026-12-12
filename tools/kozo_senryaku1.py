@@ -700,6 +700,7 @@ def build_text(root):
 # ---- 画像の読みからの起票（13.18 の「起票」） ----
 
 C3_CNT = {}       # 最後の build_yomi で、c/c3.tsv の行を当てた数（kettei ごと）
+C6_CNT = {}       # 最後の build_yomi で、c/c6.tsv の行を当てた数（kettei ごと）
 C5_CNT = {}       # 最後の build_yomi で、c/c5.tsv の行を当てた数（kettei ごと）
 F_HIKAKU = {}     # 最後の build_yomi で、表の字と読み手 f の字を比べた結果
 GENTEN_CNT = {}   # 最後の build_yomi で、原典の文字の層を使える2冊の字の欄を原典の文字で引いた数（種類ごと）
@@ -714,6 +715,8 @@ def build_yomi(root):
     C3_CNT.update(T.get("_c3", {}))
     C5_CNT.clear()
     C5_CNT.update(T.get("_c5", {}))
+    C6_CNT.clear()
+    C6_CNT.update(T.get("_c6", {}))
     F_HIKAKU.clear()
     if "_f" in T:
         F_HIKAKU.update(D=T["_f"][0], cnt=T["_f"][1], bad=T["_f"][2])
@@ -745,6 +748,8 @@ def kian(root=ROOT, out=print):
     out(f"文字の層の無い4冊の、読み手 f の読みと表の字の違う所：{len(fd)}（全角と半角だけ {sum(1 for x in fd if x['haba'])}）、"
         f"比べられない所 {len(fb)}。画像で決めた行（c/c5.tsv）：" +
         ("、".join(f"{k} {n}" for k, n in sorted(C5_CNT.items())) or "0"))
+    out("表に字の無かった項目を、読み手 f の読みと画像で決めた行（c/c6.tsv）：" +
+        ("、".join(f"{k} {n}" for k, n in sorted(C6_CNT.items())) or "0"))
     out(f"3人めの読みのうち、表の値に当てなかった行：{len(unused)}（片方だけが読んだ欄、KPI の見直しの欄の形の違い、"
         "2人が同じ字を読んだ所の確かめなど）")
     return 0, dict(tables=T, ichiran=L, unused=unused)
@@ -804,10 +809,14 @@ def load_all(root):
     return {name: kozo.load_table(root, name) for name in TABLES}
 
 
+RE_MATOME1 = re.compile(r"原典では、見出し「[^」]+」の下に、ひとまとめに書かれている")
+
+
 def yomi_status(note):
     """行の note から、読みの状態。'empty'（2人の読みが違って書いていない値がある。起票の道具が「書いていない」と書く）、
     'c'（3人めの読みで決めた値がある）、'c5'（読み手 f の字と違う所を c/c5.tsv で画像の字にした値がある）、
-    'c5-kimaranai'（読み手 f の字と違う所を画像で決められなかった）、'genten'（原典の文字の層を使える2冊で、2人の読みがそろって原典の文字と違い、
+    'c5-kimaranai'（読み手 f の字と違う所を画像で決められなかった）、'c6'（表に字の無かった項目を f の読みと画像で決め、
+    2人の読みが同じ値にならない）、'genten'（原典の文字の層を使える2冊で、2人の読みがそろって原典の文字と違い、
     原典の文字の字を採った）、'ok'"""
     if "書いていない" in note:
         return "empty"
@@ -815,8 +824,10 @@ def yomi_status(note):
         return "c"
     if "c/c5.tsv" in note and ("（b。c/c5.tsv" in note or "（dochira-demo-nai。c/c5.tsv" in note):
         return "c5"
-    if "（yomenai。c/c5.tsv" in note or "（miwakerarenai。c/c5.tsv" in note:
+    if re.search(r"（(yomenai|miwakerarenai)。c/c5\.tsv の \d+ 行）。表の字のまま", note):
         return "c5-kimaranai"
+    if "c/c6.tsv" in note and Y.C6_ONAJI not in note:
+        return "c6"
     if "2人の読みと原典の文字が違う" in note:
         return "genten"
     return "ok"
@@ -966,7 +977,8 @@ def check(T, root):
             f = flat(r["line"])
             if not f:
                 continue
-            need = sum(1 for x in rs if f in flat(x["line"]))
+            # まとめた見出しの項目は、原典に1回だけ書かれ、表では dekiteinai と konnan の両方にある（konnan のほうは数えない）
+            need = sum(1 for x in rs if f in flat(x["line"]) and not (x["ran"] == "konnan" and RE_MATOME1.search(x["note"])))
             if fp.count(f) != need:
                 fail("senryaku1-bun", bid(r), f"項目の字の原典の文字に現れる回数 {fp.count(f)} が {need} でない")
     for r in TT:
@@ -1217,6 +1229,9 @@ def audit(T, fails, sg, old_ledger, today=TODAY):
             elif ys == "c5-kimaranai":
                 good = False
                 notes.append("要人確認:段2 読み手 f の字と違う所を画像で決められなかった（表の字のまま）")
+            elif ys == "c6":
+                good = False
+                notes.append("要人確認:段2 表に字の無かった項目を、読み手 f の読みと画像で決めた")
             if "〓" in value:
                 good = False
                 notes.append("要人確認:段2 読めない字「〓」がある")
@@ -1227,6 +1242,10 @@ def audit(T, fails, sg, old_ledger, today=TODAY):
                       if x in r.get("note", "")]
                 if fo:
                     notes.append(fo[0])
+                if "全角か半角かは画像で見分けられない" in r.get("note", ""):
+                    notes.append("全角か半角かは画像で見分けられない（c/c5.tsv。決まりの字にした）")
+                if Y.C6_ONAJI in r.get("note", ""):
+                    notes.append("表に字の無かった項目を、読み手 f の読みと画像で決めた（c/c6.tsv。2人の読みが同じ）")
             if (table, row) in rgm:
                 notes.append("。".join(rgm[(table, row)]))
             if (table, row) in sgm:
@@ -1296,6 +1315,9 @@ def senryaku1_check(root=ROOT, out=print, today=TODAY, list_path=None):
                 elif yomi_status(r.get("note", "")) == "c":
                     lst.append(dict(kind="3人めの読みで決めた", doc=r["doc"], page=r["page"], table=name, row=f(r),
                                     where="", note=r["note"]))
+                elif yomi_status(r.get("note", "")) == "c6":
+                    lst.append(dict(kind="表に字の無かった項目を f の読みと画像で決めた", doc=r["doc"], page=r["page"],
+                                    table=name, row=f(r), where="", note=r["note"]))
                 elif yomi_status(r.get("note", "")) in ("c5", "c5-kimaranai"):
                     lst.append(dict(kind="読み手 f の字と違う所を画像で決めた" if yomi_status(r["note"]) == "c5"
                                     else "読み手 f の字と違う所を画像で決められなかった", doc=r["doc"], page=r["page"],

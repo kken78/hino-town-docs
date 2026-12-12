@@ -433,12 +433,64 @@ class TestYomi(unittest.TestCase):
             L = []
             cnt = y1.apply_c5(T, Yd, lambda *a: L.append(a))
             self.assertEqual(L, [])
-            self.assertEqual(cnt, {"b": 1, "yomenai": 1, "miwakerarenai": 1})
+            self.assertEqual(cnt, {"b": 1, "yomenai": 1, "miwakerarenai": 1, "haba": 1})
             self.assertEqual(T["bun"][0]["line"], "誘致に務めます。")
             self.assertEqual(k1.yomi_status(T["bun"][0]["note"]), "c5")
             self.assertEqual(T["bun"][2]["line"], "まちの人")
             self.assertEqual(k1.yomi_status(T["bun"][2]["note"]), "c5-kimaranai")
-            self.assertTrue(all(k1.yomi_status(r["note"]) == "c5-kimaranai" for r in T["kpi"]))
+            # 単位の括弧は幅だけの違い：決まりの字（ほかの所が無いので a・b の字）で、要人確認にしない
+            self.assertTrue(all(k1.yomi_status(r["note"]) == "ok" and "全角か半角かは画像で見分けられない" in r["note"]
+                                for r in T["kpi"]))
+            self.assertEqual(T["kpi"][0]["tani"], "人（累計）")
+
+    def test_matome(self):
+        # まとめた見出しの項目は、dekiteinai と konnan の両方に入れる（13.18。13.17 と同じ）
+        lab = "④《実施できていないこと》／《実施が困難なこと》"
+        A = y1.canon_bun(dict(bun=[dict(ran="《実施していること》", line="・ア"), dict(ran=lab, line="・イ")]))
+        B = y1.canon_bun(dict(bun=[dict(ran="④《実施していること》", line="ア"), dict(ran=lab, line="イ")]))
+        rows, katahou, heads = y1.merge_bun("x", "1", A, B, FakeK([]))
+        self.assertEqual([(r["ran"], r["line"]) for r in rows], [("seika", "ア"), ("dekiteinai", "イ"), ("konnan", "イ")])
+        self.assertIn("ひとまとめに書かれている", rows[1]["note"])
+        self.assertEqual(katahou, [])
+
+    def test_haba(self):
+        self.assertTrue(y1.haba_dake("（", "("))
+        self.assertTrue(y1.haba_dake("〜", "～"))
+        self.assertFalse(y1.haba_dake("努", "務"))
+        doc = "hyoka-r1-senryaku-kensho-2"
+        T = {"kpi": [], "bun": [dict(doc=doc, page="1", ran="kadai", n="1", line="1〜2 と 3～4 と 5～6", note="")]}
+        rows = [dict(doc=doc, page="1", kettei="miwakerarenai", a="〜", b="～", _ran="kadai", _gyo="2")]
+        self.assertEqual(y1.haba_kimeru(T, rows), {"2": ("～", 0, 2)})
+        rows[0]["kettei"] = "yomenai"
+        self.assertEqual(y1.haba_kimeru(T, rows), {})
+
+    def test_c6(self):
+        # 表に字の無い項目を、f の読みと画像で決める（13.18 の c6）
+        import json
+        import tempfile
+        doc = "hyoka-r1-senryaku-kensho-2"
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "c"))
+            os.makedirs(os.path.join(d, "f"))
+            with open(os.path.join(d, "f", f"{doc}-p2.json"), "w", encoding="utf-8") as f:
+                json.dump(dict(doc=doc, page=2, shurui="シート", bun=[dict(ran="②【取り組み状況】", n=1, line="年６回"),
+                                                                    dict(ran="②【取り組み状況】", n=2, line="５つ")]),
+                          f, ensure_ascii=False)
+            with open(os.path.join(d, "c", "c6.tsv"), "w", encoding="utf-8") as f:
+                f.write("doc\tpage\tbasho\ta\tb\tkettei\tji\triyu\n"
+                        f"{doc}\t2\tjokyo 1\t年６回\t年6回\tf\t年６回\t\n"
+                        f"{doc}\t2\tjokyo 2\t５つ\t5つ\tb\t5つ\t\n")
+            T = {"bun": [dict(doc=doc, page="2", ran="jokyo", n="1", line="", note="…。書いていない"),
+                         dict(doc=doc, page="2", ran="jokyo", n="2", line="", note="…。書いていない")]}
+            Yd = y1.Yomi(d)
+            Yd.d = d
+            L = []
+            cnt = y1.apply_c6(T, Yd, lambda *a: L.append(a))
+            self.assertEqual(L, [])
+            self.assertEqual(cnt, {"f": 1, "b": 1})
+            self.assertEqual([r["line"] for r in T["bun"]], ["年６回", "5つ"])
+            self.assertEqual(k1.yomi_status(T["bun"][0]["note"]), "ok")
+            self.assertEqual(k1.yomi_status(T["bun"][1]["note"]), "c6")
 
     def test_c4_ws(self):
         K = FakeK([])

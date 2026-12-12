@@ -224,8 +224,25 @@ def canon_bun(d):
         r = ran_of(b.get("ran"), b.get("maru", ""))
         if r == "minaoshi":
             continue
+        if r == "?" and is_matome(b.get("ran")):
+            out.append((MATOME_RAN, matome_head(b.get("ran")), line_of(b.get("line"))))
+            continue
         out.append((r, head_of(b.get("ran")), line_of(b.get("line"))))
     return out
+
+
+# まとめた見出し（13.18。13.17 と同じ）：「できていないこと」と「困難なこと」を両方含む④の見出しの項目は、両方の欄に入れる
+MATOME_RAN = "matome"
+MATOME_NOTE = "原典では、見出し「{}」の下に、ひとまとめに書かれている"
+
+
+def is_matome(lab):
+    L = str(lab or "").replace("≪", "《").replace("≫", "》")
+    return "できていない" in L and "困難" in L
+
+
+def matome_head(lab):
+    return re.sub(r"^[④]", "", str(lab or "").replace("≪", "《").replace("≫", "》")).strip()
 
 
 def canon_tantou(d):
@@ -505,7 +522,7 @@ def merge_bun(doc, page, A, Bb, K):
         heads[r] = ("（見出しだけ）", "（見出しだけ）")
     for r in sorted((ea | eb) - (ea & eb) - sa - sb, key=str):
         katahou.append((r, "a" if r in ea else "b", 0))
-    for r in RAN:
+    for r in RAN + [MATOME_RAN]:
         if r not in sa or r not in sb:
             continue
         ia = [i for i, x in enumerate(A) if x[0] == r]
@@ -549,6 +566,20 @@ def merge_bun(doc, page, A, Bb, K):
                 for n, i in enumerate(more, 1):
                     rows.append(dict(ran=r, head=src[i][1], n=n, line="",
                                      note=f"項目の区切りは2人の読みで違う（a の {len(ia)}、b の {len(ib)}）。{note}"))
+    if any(x["ran"] == MATOME_RAN for x in rows):
+        ha, hb = heads[MATOME_RAN]
+        out = []
+        for x in rows:
+            if x["ran"] != MATOME_RAN:
+                out.append(x)
+                continue
+            for r in ("dekiteinai", "konnan"):
+                y = dict(x, ran=r, _g=dict(x.get("_g", {})))
+                y["note"] = "。".join(v for v in (MATOME_NOTE.format(ha if ha == hb else f"{ha}」「{hb}"), x["note"]) if v)
+                out.append(y)
+        if len({(x["ran"], x["n"]) for x in out}) != len(out):
+            raise ValueError("まとめた見出しの項目と、同じ欄の項目が重なる")
+        rows = sorted(out, key=lambda x: RAN.index(x["ran"]))
     return rows, katahou, heads
 
 
@@ -1158,13 +1189,63 @@ def c5_note(c, kettei=None):
     return f"{head}は、画像で見分けられない（miwakerarenai。{where}）。表の字のまま"
 
 
+def haba_dake(a, b):
+    """違いが字の幅だけ（NFKC で同じ字。「〜」と「～」を含む）"""
+    w = lambda x: nk(x.replace("〜", "～"))
+    return a != b and w(a) == w(b)
+
+
+def f_nendo(doc):
+    return doc.split("-")[1]
+
+
+def haba_kimeru(T, rows):
+    """全角か半角かを画像で見分けられない所（kettei miwakerarenai で、幅だけの違い）の字を、決まりで選ぶ（13.18）。
+    rows は c5 の行（_ran を付けたもの）。返り値 {行の番号: (字, 表の字の数, f の字の数)}"""
+    out = {}
+    places = [c for c in rows if c["kettei"] == "miwakerarenai" and haba_dake(c["a"], c["b"])]
+    tani_ex = {(c["doc"], c["page"], c["_ran"].split()[1]) for c in places if c["_ran"].startswith("tani ")}
+    tani = {}
+    for r in T["kpi"]:
+        if r["doc"] in F_DOCS and r["shu"] != "kijun":
+            tani.setdefault((r["doc"], r["page"], r["shihyo_n"]), []).append(r["tani"])
+    for c in places:
+        y = f_nendo(c["doc"])
+        if c["_ran"].startswith("tani "):
+            texts = [max(v, key=v.count) for k, v in tani.items() if f_nendo(k[0]) == y and k not in tani_ex]
+            sub = {}
+        else:
+            texts = [r["line"] for r in T["bun"] if r["doc"] in F_DOCS and f_nendo(r["doc"]) == y]
+            sub = {}
+            for d in places:
+                if not d["_ran"].startswith(("tani ", "name", "shihyo ", "tantou ")) and f_nendo(d["doc"]) == y:
+                    sub[d["a"]] = sub.get(d["a"], 0) + 1
+        na = sum(t.count(c["a"]) for t in texts) - sub.get(c["a"], 0)
+        nb = sum(t.count(c["b"]) for t in texts) - sub.get(c["b"], 0)
+        out[c["_gyo"]] = (c["a"] if na >= nb else c["b"], na, nb)
+    return out
+
+
+def c5_note_haba(c, ji, na, nb):
+    where = f"{c['_file']} の {c['_gyo']} 行"
+    head = f"表の字「{c['a']}」と読み手 f の字「{c['b']}」の違いは字の幅だけで、全角か半角かは画像で見分けられない（miwakerarenai。{where}）"
+    if na == nb:
+        return f"{head}。その報告書のほかの所は「{c['a']}」{na}・「{c['b']}」{nb}で同じ数のため、2人の読み a・b の字「{ji}」にした"
+    return f"{head}。その報告書のほかの所で多いほうの字「{ji}」にした（「{c['a']}」{na}・「{c['b']}」{nb}）"
+
+
 def apply_c5(T, yomi, lst):
     """返り値は kettei ごとの数"""
     cnt = {}
     P, _ = f_pairs(T, yomi)
     pairs = {(doc, page, ran): (ts, rows, pos) for doc, page, ran, ts, fs, rows, pos in P}
     todo = {}
-    for c in c5_rows(yomi):
+    C5 = c5_rows(yomi)
+    for c in C5:
+        m = RE_C5_BASHO.match(c["basho"])
+        c["_ran"] = m.group(1) if m else ""
+    HB = haba_kimeru(T, C5)
+    for c in C5:
         m = RE_C5_BASHO.match(c["basho"])
         k = c["kettei"]
         if not m or k not in ("a", "b", "dochira-demo-nai", "yomenai", "miwakerarenai") or \
@@ -1189,7 +1270,15 @@ def apply_c5(T, yomi, lst):
                     f"{c['_file']} の {c['_gyo']} 行：単位の字を変える決め方は、まだ道具に無い")
                 continue
             for r in hit:
-                r["note"] = "。".join(y for y in (r["note"], c5_note(c)) if y)
+                if c["_gyo"] in HB:
+                    ji, na, nb = HB[c["_gyo"]]
+                    if ji != c["a"]:
+                        v = f_sq(r["tani"])
+                        r["tani"] = v.replace(pat, mae + ji + ato, 1)
+                    msg = c5_note_haba(c, ji, na, nb)
+                else:
+                    msg = c5_note(c)
+                r["note"] = "。".join(y for y in (r["note"], msg) if y)
             cnt[k] = cnt.get(k, 0) + 1
             continue
         if ts.count(pat) != 1:
@@ -1203,6 +1292,12 @@ def apply_c5(T, yomi, lst):
             k = c["kettei"]
             cnt[k] = cnt.get(k, 0) + 1
             new = c["b"] if k == "b" else c["ji"]
+            msg = c5_note(c)
+            if c["_gyo"] in HB:
+                new, na, nb = HB[c["_gyo"]]
+                msg = c5_note_haba(c, new, na, nb)
+                if new != c["a"]:
+                    k = "b"   # 字を置き換える
             if pos is None:
                 r = rows[0]
                 col = "name" if key[2] == "name" else ("shihyo" if key[2].startswith("shihyo") else "ji")
@@ -1212,7 +1307,7 @@ def apply_c5(T, yomi, lst):
                         v = f_sq(rr[col])
                         rr[col] = v[:i1] + new + v[i2:]
                 for rr in (rows if col == "shihyo" else [r]):
-                    rr["note"] = "。".join(y for y in (rr["note"], c5_note(c)) if y)
+                    rr["note"] = "。".join(y for y in (rr["note"], msg) if y)
                 continue
             # 欄の項目：つないだ字の位置を、項目と行の中の位置に戻す
             if i2 > i1:
@@ -1232,7 +1327,54 @@ def apply_c5(T, yomi, lst):
             r = rows[k0]
             if k in ("b", "dochira-demo-nai"):
                 r["line"] = r["line"][:c0] + new + r["line"][c1:]
-            r["note"] = "。".join(y for y in (r["note"], c5_note(c)) if y)
+            r["note"] = "。".join(y for y in (r["note"], msg) if y)
+    cnt["haba"] = len(HB)
+    return cnt
+
+
+# 表に字の無い項目を、読み手 f の読みと画像で決めたもの（c/c6.tsv。13.18）
+C6_FILE = "c6.tsv"
+RE_C6_BASHO = re.compile(r"^(\S+) (\d+)$")
+C6_ONAJI = "ji は f の字と同じで、2人の読みの片方とも同じ"
+
+
+def apply_c6(T, yomi, lst):
+    """返り値は kettei ごとの数"""
+    cnt = {}
+    f = os.path.join(yomi.d, "c", C6_FILE)
+    if not os.path.exists(f):
+        return cnt
+    with open(f, encoding="utf-8", newline="") as fp:
+        C6 = [{k: (v or "") for k, v in r.items()} for r in csv.DictReader(fp, delimiter="\t", quoting=csv.QUOTE_NONE)]
+    rows = {(r["doc"], r["page"], r["ran"], r["n"]): r for r in T["bun"]}
+    for i, c in enumerate(C6):
+        where = f"c/{C6_FILE} の {i + 2} 行"
+        m = RE_C6_BASHO.match(c["basho"])
+        k = c["kettei"]
+        r = rows.get((c["doc"], c["page"], m.group(1), m.group(2))) if m else None
+        if r is None or r["line"] or k not in ("f", "a", "b", "dochira-demo-nai", "miwakerarenai", "yomenai"):
+            lst("c6 を当てられない", c["doc"], c["page"], c["basho"], f"{where}：表に字の無い項目でないか、形が違う")
+            continue
+        cnt[k] = cnt.get(k, 0) + 1
+        if k == "yomenai":
+            r["note"] = "。".join(y for y in (r["note"], f"表に字の無い項目を、読み手 f の読みと画像で確かめたが、決められない所がある"
+                                                             f"（yomenai。{where}）") if y)
+            continue
+        ji = c["ji"]
+        if nz(ji) not in (nz(c["a"]), nz(c["b"])):
+            lst("c6 を当てられない", c["doc"], c["page"], c["basho"], f"{where}：ji の字が a・b の字と違う")
+            continue
+        fd = yomi.load("f", c["doc"], int(c["page"]))
+        fj = f_sq("".join(f_canon(fd)["bun"].get(r["ran"], []))) if fd else ""
+        if k == "f" and f_sq(ji) not in fj:
+            lst("c6 を当てられない", c["doc"], c["page"], c["basho"], f"{where}：kettei は f だが、ji の字が f の欄の字に無い")
+            continue
+        r["line"] = ji
+        note = re.sub(r"。?書いていない", "", r["note"])
+        msg = f"表に字の無かった項目を、読み手 f の読みと画像で決めた（{k}。{where}）"
+        if f_sq(ji) in fj and ji in (c["a"], c["b"]):
+            msg += "。" + C6_ONAJI
+        r["note"] = "。".join(y for y in (note, msg) if y)
     return cnt
 
 
@@ -1325,6 +1467,10 @@ def build(root):
                     notes.append(f"欄 {r_} の見出しの字は2人の読みが違う（a「{ha}」、b「{hb}」）")
                 elif ha and ha != HEAD_KIMARI[r_]:
                     notes.append(f"欄の見出しが決まりと違う：{ha}")
+            if MATOME_RAN in heads:
+                ha, hb = heads[MATOME_RAN]
+                notes.append(f"欄の見出しが決まりと違う：{ha}" if ha == hb else
+                             f"欄の見出しが決まりと違う：{ha}（b の読みは「{hb}」）")
             for r_ in ("n4", "n5"):
                 if r_ in heads:
                     notes.append(f"欄 {r_} は見出しの無い字（④か⑤の後で、見出しの前）")
@@ -1443,6 +1589,7 @@ def build(root):
     T["_c3"] = apply_c3(T, Y, lst)
     T["_f"] = f_hikaku(T, Y)
     T["_c5"] = apply_c5(T, Y, lst)
+    T["_c6"] = apply_c6(T, Y, lst)
     T["_genten"] = apply_genten(T, root, lst)
     return T, L, unused
 
