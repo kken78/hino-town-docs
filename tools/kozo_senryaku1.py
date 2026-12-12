@@ -723,7 +723,38 @@ def build_yomi(root):
     out = {"senryaku1-sheet": T["sheet"], "senryaku1-kpi": T["kpi"], "senryaku1-bun": T["bun"],
            "senryaku1-tantou": T["tantou"], "senryaku1-ichiran": T["ichiran"],
            "senryaku1-ichiran-comment": T["comment"], "senryaku1-minaoshi": T["minaoshi"]}
+    apply_hito(root, out)
     return out, L, unused
+
+
+# ---- 人が決めた字の表（13.18 の「人の確認」） ----
+
+HITO_FILE = "hito.tsv"
+HITO_COLS = ["table", "row", "col", "ji", "reviewer", "date", "memo"]
+
+
+def hito_path(root):
+    return os.path.join(Y.yomi_dir(root), HITO_FILE)
+
+
+def load_hito(root):
+    p = hito_path(root)
+    return htd.read_tsv(p, HITO_COLS) if os.path.exists(p) else []
+
+
+def apply_hito(root, T):
+    """人が決めた字を、表のその行のその列に入れる。表に行か列が無ければ止める"""
+    for i, h in enumerate(load_hito(root), 2):
+        if h["table"] not in T:
+            raise Stop(f"{HITO_FILE} の {i} 行：表 {h['table']} が無い")
+        f = IDS[h["table"]]
+        hit = [r for r in T[h["table"]] if f(r) == h["row"]]
+        if len(hit) != 1 or h["col"] not in TABLES[h["table"]][1] or h["col"] in ("doc", "page", "note"):
+            raise Stop(f"{HITO_FILE} の {i} 行：{h['table']} {h['row']} の列 {h['col']} に当てられない")
+        r = hit[0]
+        r[h["col"]] = h["ji"]
+        mark = f"人が画像で決めた字（yomi/senryaku1/{HITO_FILE} の {i} 行）"
+        r["note"] = (r["note"] + "。" if r.get("note") else "") + mark
 
 
 def kian(root=ROOT, out=print):
@@ -1175,7 +1206,14 @@ def pick_h4(S, B, TT):
 
 # ---- 検収の台帳 ----
 
-def audit(T, fails, sg, old_ledger, today=TODAY):
+# H4 の印を付ける表（担当部署の欄の行は 2026-12-13 に足した。13.18）
+H4_TABLES = ("senryaku1-sheet", "senryaku1-kpi", "senryaku1-bun", "senryaku1-tantou")
+
+
+def audit(T, fails, sg, old_ledger, today=TODAY, root=ROOT):
+    hito = {}
+    for h in load_hito(root):
+        hito[(h["table"], h["row"])] = h
     h4 = pick_h4(T["senryaku1-sheet"], T["senryaku1-bun"], T["senryaku1-tantou"])
     sheet_page = {(r["doc"], r["page"]): r["sheet_page"] for r in T["senryaku1-sheet"]}
     # 人の確認のある報告書の H4 は選び直さない（13.17 と同じ）
@@ -1183,7 +1221,7 @@ def audit(T, fails, sg, old_ledger, today=TODAY):
     for o in old_ledger:
         if o["reviewer"] and not o["reviewer"].startswith("auto:"):
             m = re.search(r"H4 ([^（。]+)", o["note"])
-            if m and o["table"] in ("senryaku1-sheet", "senryaku1-kpi", "senryaku1-bun"):
+            if m and o["table"] in H4_TABLES:
                 doc, page = o["row"].split("/")[:2]
                 done[(doc, sheet_page.get((doc, page), page))] = m.group(1)
     for rep in {REPORT_OF.get(k[0]) for k in done}:
@@ -1246,17 +1284,23 @@ def audit(T, fails, sg, old_ledger, today=TODAY):
                     notes.append("全角か半角かは画像で見分けられない（c/c5.tsv。決まりの字にした）")
                 if Y.C6_ONAJI in r.get("note", ""):
                     notes.append("表に字の無かった項目を、読み手 f の読みと画像で決めた（c/c6.tsv。2人の読みが同じ）")
+            if (table, row) in hito:
+                h = hito[(table, row)]
+                good, reviewer = True, h["reviewer"]
+                notes = [f"人が確認：違う。画像の字にした（{h['date']}）"]
             if (table, row) in rgm:
                 notes.append("。".join(rgm[(table, row)]))
             if (table, row) in sgm:
                 notes.append("要人確認:" + "。".join(sgm[(table, row)]))
-            if table in ("senryaku1-sheet", "senryaku1-kpi", "senryaku1-bun"):
+            if table in H4_TABLES:
                 pk = (r["doc"], sheet_page.get((r["doc"], r["page"]), r["page"]))
                 if pk in h4:
                     notes.append(f"要人確認:H4 {h4[pk]}")
             new = dict(key=key, table=table, row=row, cols=",".join(cols), value=value,
                        unit=r.get(unit_col, "") if unit_col else "", source=source,
                        checked="✓" if good else "", reviewer=reviewer, date=today, note=join_note(*notes))
+            if (table, row) in hito:
+                new["date"] = hito[(table, row)]["date"]
             o = old.get(key)
             if o:
                 if o["reviewer"] and not o["reviewer"].startswith("auto:"):
@@ -1283,7 +1327,7 @@ def senryaku1_check(root=ROOT, out=print, today=TODAY, list_path=None):
     if not T["senryaku1-sheet"]:
         raise Stop("data/struct/senryaku1-sheet.tsv が無い（先に senryaku1-kian）")
     fails, sg = check(T, root)
-    rows, stats, h4 = audit(T, fails, sg, load_ledger(root), today)
+    rows, stats, h4 = audit(T, fails, sg, load_ledger(root), today, root)
     write_table(ledger_path(root), AUDIT_COLS, rows)
     out(f"検収の台帳 data/struct/audit/{AUDIT_FILE}：{len(rows)} 行")
     for t, st in stats.items():
