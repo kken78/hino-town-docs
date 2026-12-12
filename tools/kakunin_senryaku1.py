@@ -308,7 +308,7 @@ def build_page(pdf_dir, out_dir=OUT, root=ROOT, out=print):
                              cols=[[c, COL_J.get(c, c), r.get(c, "")] for c in cols],
                              why=why_list(a["note"], it["h4"]), ron=ronten(r.get("note", "")),
                              need=it["need"], h4=("|".join(it["sheet"]) if it["h4"] else ""),
-                             h4name=(f"{doc} {it['sheet'][1]}ページのシート" if it["h4"] else "")))
+                             h4name=(f"施策 {sr['kihon_no']}-{sr['no']} のシート（PDF の {it['sheet'][1]} ページから）" if it["h4"] and sr else "")))
         data.append(dict(rep=NENDO_J[rep], doc=doc, page=page, img=fn, w=size[0], h=size[1], rot=rot,
                          title=src[doc]["title"], url=src[doc]["url"], rows=rows))
     for doc, h in sha.items():
