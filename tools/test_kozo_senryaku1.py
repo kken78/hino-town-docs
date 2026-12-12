@@ -2,7 +2,8 @@
 
 実行: python3 -B -m unittest discover -s tools
 見本のページの字は、第1期の施策検証シートの text_raw の字の形をまねて作ったもので、原典の値ではない。
-data/struct/ に第1期の表があれば、表が原典の文字から読み直した表と同じこと、段1 の道具の selftest も確かめる。
+data/struct/ に第1期の表があれば、表がページの画像の読み（data/struct/yomi/senryaku1/）から作り直した表と同じこと、
+段1 の道具の selftest も確かめる。
 """
 import os
 import sys
@@ -13,6 +14,7 @@ sys.path.insert(0, HERE)
 
 import kozo  # noqa: E402
 import kozo_senryaku1 as k1  # noqa: E402
+import kozo_senryaku1_yomi as y1  # noqa: E402
 
 R2_PAGE = """日野町くらし安心ひとづくり総合戦略
 施
@@ -283,15 +285,93 @@ class TestSheet(unittest.TestCase):
         self.assertEqual(k1.read_sheet(["別のページ"], "r2")["err"], ["シートの題の行"])
 
 
+class FakeK:
+    """3人めの読みの見本（Kettei と同じ形）"""
+    def __init__(self, rows):
+        self.rows = rows
+        self.used = set()
+
+    def find(self, doc, page, mae, a, b, ato):
+        for r in self.rows:
+            if (r["a"], r["b"]) == (a, b):
+                return r
+        return None
+
+
+class TestYomi(unittest.TestCase):
+    def test_ran(self):
+        self.assertEqual(y1.ran_of("②【取り組み状況】"), "jokyo")
+        self.assertEqual(y1.ran_of("【取り組み状況】", "②"), "jokyo")
+        self.assertEqual(y1.ran_of("③"), "kongo")
+        self.assertEqual(y1.ran_of("④≪実施できていないこと≫"), "dekiteinai")
+        self.assertEqual(y1.ran_of("《実施ができていないこと》"), "dekiteinai")
+        self.assertEqual(y1.ran_of("実施していること》"), "seika")
+        self.assertEqual(y1.ran_of("外部検証 コメント"), "comment")
+        self.assertEqual(y1.ran_of("【担当課からのコメント】"), "tantouka")
+        self.assertEqual(y1.ran_of("【評価が下がったことに対しての懇話会からの再コメント】"), "sai_sagatta")
+        self.assertEqual(y1.ran_of("⑤（見出し無し）"), "n5")
+        self.assertEqual(y1.ran_of("（KPIの見直し内容）見直した理由"), "minaoshi")
+        self.assertEqual(y1.head_of("④≪実施していること≫"), "《実施していること》")
+
+    def test_row_label(self):
+        self.assertEqual(y1.row_label("kijun", ""), ("kijun", "基準値（H26）"))
+        self.assertEqual(y1.row_label("基準値(H26)", ""), ("kijun", "基準値（H26）"))
+        self.assertEqual(y1.row_label("年度", "H28"), ("nendo", "H28"))
+        self.assertEqual(y1.row_label("nendo", "R2"), ("nendo", "R2"))
+        self.assertEqual(y1.row_label("目標値（H31）", "H31"), ("mokuhyochi", "目標値（H31）"))
+        self.assertEqual(y1.row_label("目標値（R2）", ""), ("mokuhyochi", "目標値（R2）"))
+        self.assertIsNone(y1.row_label("目標・実績・達成率", ""))
+
+    def test_cell(self):
+        self.assertEqual(y1.cell_of("20 人（累計）"), ("20", "人（累計）"))
+        self.assertEqual(y1.cell_of("98.0 %"), ("98.0", "%"))
+        self.assertEqual(y1.cell_of("100.0%"), ("100.0%", ""))
+        self.assertEqual(y1.cell_of("327〓000"), ("327〓000", ""))
+        self.assertEqual(y1.cell_of("小学6年生"), ("小学6年生", ""))
+        self.assertEqual(y1.cell_of("20", "人"), ("20", "人"))
+
+    def test_merge_item(self):
+        P = "x" * 30
+        # 同じ字
+        self.assertEqual(y1.merge_item("d", 1, "あいう", "あいう", P, 0, P, 0, FakeK([])), ("あいう", ""))
+        # 違う字を c が決めた
+        k = FakeK([dict(a="善", b="革", kettei="b", ji="革", _file="c/c1.tsv", _gyo="9")])
+        line, note = y1.merge_item("d", 1, "改善です。", "改革です。", P, 0, P, 0, k)
+        self.assertEqual(line, "改革です。")
+        self.assertIn("3人めの読みで決めた", note)
+        # c が読めないとした
+        k = FakeK([dict(a="善", b="革", kettei="yomenai", ji="", _file="c/c1.tsv", _gyo="9")])
+        self.assertEqual(y1.merge_item("d", 1, "改善です。", "改革です。", P, 0, P, 0, k)[0], "改〓です。")
+        # c に無い
+        self.assertEqual(y1.merge_item("d", 1, "改善です。", "改革です。", P, 0, P, 0, FakeK([]))[0], "")
+        # 全角と半角だけが違う（c に渡した一覧では違いにならない）
+        line, note = y1.merge_item("d", 1, "１地区", "1地区", P, 0, P, 0, FakeK([]))
+        self.assertEqual(line, "")
+        self.assertIn("全角と半角", note)
+
+    def test_minaoshi(self):
+        a = {"bun": [{"ran": "（KPIの見直し内容）指標名 件数 見直した理由", "line": "理由。"},
+                     {"ran": "（KPIの見直し内容）指標名 件数 年度・前・後", "line": "H28｜1,183 件｜550 件"}]}
+        b = {"bun": [{"ran": "（KPIの見直し内容）見直した理由", "line": "件数：理由。"},
+                     {"ran": "（KPIの見直し内容）前・後", "line": "件数：H28 前「1,183 件」後「550 件」"}]}
+        self.assertEqual(y1.canon_minaoshi(a, []), y1.canon_minaoshi(b, []))
+
+    def test_sheet_pages(self):
+        sp = y1.sheet_pages()
+        self.assertEqual(len(sp), 300)
+        self.assertEqual(sum(1 for x in sp if x[0] == "H28"), 50)
+        self.assertEqual(sum(len(x[3]) for x in sp), 350)
+
+
 @unittest.skipUnless(os.path.exists(os.path.join(k1.ROOT, "data", "struct", "senryaku1-sheet.tsv")),
                      "data/struct/ に第1期の表が無い")
 class TestRepo(unittest.TestCase):
-    def test_tables_match_text(self):
+    def test_tables_match_yomi(self):
         T = k1.load_all(k1.ROOT)
-        fails, _ = k1.check(T, k1.Src(k1.ROOT))
-        bad = {k: v for k, v in fails.items() if any("原典の文字から読み直" in m for m in v)}
+        fails, _ = k1.check(T, k1.ROOT)
+        bad = {k: v for k, v in fails.items() if any("読みから作り直" in m for m in v)}
         self.assertEqual(bad, {})
-        self.assertEqual(len(T["senryaku1-sheet"]), 100)
+        self.assertEqual(len(T["senryaku1-sheet"]), 350)
 
     def test_selftest(self):
         self.assertEqual(k1.selftest(out=lambda *a: None), 0)

@@ -2,16 +2,17 @@
 tools/kozo.py から呼ぶ。
 
   python3 -B tools/kozo.py senryaku1-kian
-        原典の文字（data/text_raw/）から、第1期の表（senryaku1-sheet・kpi・bun・tantou・ichiran）を起票する
+        ページの画像の読み（data/struct/yomi/senryaku1/。読み手 a・b と、3人めの読み c）から、第1期の表
+        （senryaku1-sheet・kpi・bun・tantou・ichiran・ichiran-comment・minaoshi）を起票する（tools/kozo_senryaku1_yomi.py）
   python3 -B tools/kozo.py senryaku1-check [<一覧の TSV>]
-        表を原典の文字で照合・検算し（段1）、照合（報告書どうし、シートの検証結果、①と達成率）をし、
-        検収の台帳 data/struct/audit/senryaku1.tsv を書く。一覧の TSV を指定すると、
-        起こさなかった所・人が画像で確かめる所・照合の違いを、そのファイルに書く
+        表が読みから作り直した表と同じかを確かめ、形と検算、原典の文字の層を使える2冊（平成27年度・令和2年度）では
+        原典の文字（data/text_raw/）からの値との照らし合わせをし（段1）、照合（報告書どうし、シートの検証結果、
+        ①と達成率、達成率の検算、目標値の行）をし、検収の台帳 data/struct/audit/senryaku1.tsv を書く。
+        一覧の TSV を指定すると、表に入れなかった所・2人の読みが違う所・段1 で合わない行・照合の違いを、そのファイルに書く
   python3 -B tools/kozo.py senryaku1-selftest
         段1 の道具に、誤りを入れた表を読ませて、誤りを見つけることを確かめる
 
-起票は、原典の文字の並びで欄が決まる所だけを書く。決まらない所（指標が2つ以上ある KPI の表、
-数でない値の KPI の表、令和2年度の報告書の一覧表の質的検証の字）は書かず、シートの note か行の note に書く。
+原典の文字（text_raw）から表を起こす関数（build_sheet・build_ichiran・build_text）は、段1 の照らし合わせに使う。
 第2期の表（senryaku-*.tsv）と検収の台帳 audit/senryaku.tsv は読まず、変えない。
 """
 import copy
@@ -26,23 +27,29 @@ sys.path.insert(0, HERE)
 
 import htd  # noqa: E402
 import kozo  # noqa: E402
+import kozo_senryaku1_yomi as Y  # noqa: E402
 from kozo import Stop, join_note, row_key, write_table, struct_dir, AUDIT_COLS  # noqa: E402
 
 ROOT = htd.ROOT
 TODAY = kozo.TODAY
 
 # ---- 表と列（13.18） ----
-SHEET_COLS = ["doc", "page", "insatsu_page", "kihon_no", "kihon", "no", "name", "shihyo_su", "kekka", "note"]
-KPI_COLS = ["doc", "page", "no", "shihyo_n", "shihyo", "shu", "nendo", "mokuhyo", "jisseki", "tasseiritsu", "tani",
-            "kazoe", "note"]
+SHEET_COLS = ["doc", "page", "sheet_page", "insatsu_page", "kihon_no", "kihon", "no", "name", "nendo", "shihyo_su",
+              "kekka", "note"]
+KPI_COLS = ["doc", "page", "no", "shihyo_n", "shihyo", "shu", "nendo", "mokuhyo", "jisseki", "tasseiritsu",
+            "mokuhyo_ji", "jisseki_ji", "tasseiritsu_ji", "tani", "kazoe", "note"]
 BUN_COLS = ["doc", "page", "no", "ran", "n", "line", "note"]
 TANTOU_COLS = ["doc", "page", "n", "ji", "note"]
 TEN = ["ten1", "ten2", "ten3", "ten4", "ten5"]
 ICHIRAN_VAL = TEN + ["gokei", "ryo", "shitsu", "kekka"]
 ICHIRAN_COLS = ["doc", "page", "kihon_no", "no", "nendo"] + ICHIRAN_VAL + ["note"]
+COMMENT_COLS = ["doc", "page", "kihon_no", "no", "n", "line", "note"]
+MINAOSHI_COLS = ["doc", "page", "no", "shihyo_n", "shihyo", "shu", "nendo", "riyu", "mae", "ato", "note"]
 TABLES = {"senryaku1-sheet": ("senryaku1-sheet.tsv", SHEET_COLS), "senryaku1-kpi": ("senryaku1-kpi.tsv", KPI_COLS),
           "senryaku1-bun": ("senryaku1-bun.tsv", BUN_COLS), "senryaku1-tantou": ("senryaku1-tantou.tsv", TANTOU_COLS),
-          "senryaku1-ichiran": ("senryaku1-ichiran.tsv", ICHIRAN_COLS)}
+          "senryaku1-ichiran": ("senryaku1-ichiran.tsv", ICHIRAN_COLS),
+          "senryaku1-ichiran-comment": ("senryaku1-ichiran-comment.tsv", COMMENT_COLS),
+          "senryaku1-minaoshi": ("senryaku1-minaoshi.tsv", MINAOSHI_COLS)}
 for _k, _v in TABLES.items():
     kozo.TABLES.setdefault(_k, _v)
 AUDIT_FILE = "senryaku1.tsv"
@@ -630,7 +637,8 @@ def build_ichiran(src, doc, sheets):
     return rows, mikaku
 
 
-def build_all(root):
+def build_text(root):
+    """原典の文字（text_raw）から読み直した表（平成27年度と令和2年度の報告書だけ）。段1 の照らし合わせに使う"""
     src = Src(root)
     S, K, B, T, M = [], [], [], [], []
     for doc in SHEET_DOCS:
@@ -649,18 +657,31 @@ def build_all(root):
     return S, K, B, T, I, M
 
 
+# ---- 画像の読みからの起票（13.18 の「起票」） ----
+
+def build_yomi(root):
+    """読み（data/struct/yomi/senryaku1/）から7つの表を作る。返り値 ({表の名前: 行}, 一覧, 使わなかった c の行)"""
+    T, L, unused = Y.build(root)
+    out = {"senryaku1-sheet": T["sheet"], "senryaku1-kpi": T["kpi"], "senryaku1-bun": T["bun"],
+           "senryaku1-tantou": T["tantou"], "senryaku1-ichiran": T["ichiran"],
+           "senryaku1-ichiran-comment": T["comment"], "senryaku1-minaoshi": T["minaoshi"]}
+    return out, L, unused
+
+
 def kian(root=ROOT, out=print):
-    S, K, B, T, I, M = build_all(root)
+    T, L, unused = build_yomi(root)
     d = struct_dir(root)
-    for name, rows in (("senryaku1-sheet", S), ("senryaku1-kpi", K), ("senryaku1-bun", B),
-                       ("senryaku1-tantou", T), ("senryaku1-ichiran", I)):
+    for name, rows in T.items():
         fn, cols = TABLES[name]
         write_table(os.path.join(d, fn), cols, rows)
         out(f"{fn}：{len(rows)} 行")
-    out(f"起こさなかった所：{len(M)}")
-    for m in M:
-        out(f"  {m['doc']} p.{m['page']} {m['where']}：{m['note']}")
-    return 0, dict(sheet=S, kpi=K, bun=B, tantou=T, ichiran=I, mikaku=M)
+    kinds = {}
+    for x in L:
+        kinds[x["kind"]] = kinds.get(x["kind"], 0) + 1
+    out("表に入れなかった所：" + ("、".join(f"{k} {n}" for k, n in kinds.items()) or "0"))
+    out(f"3人めの読みのうち、表の値に当てなかった行：{len(unused)}（片方だけが読んだ欄、KPI の見直しの欄の形の違い、"
+        "2人が同じ字を読んだ所の確かめなど）")
+    return 0, dict(tables=T, ichiran=L, unused=unused)
 
 
 # ---- 段1 の照合と検算 ----
@@ -685,190 +706,215 @@ def iid(r):
     return f"{r['doc']}/{r['kihon_no']}-{r['no']}/{r['nendo']}"
 
 
-AUDIT_SPEC = [("senryaku1-sheet", sid, ["insatsu_page", "kihon_no", "kihon", "no", "name", "shihyo_su", "kekka"], None),
-              ("senryaku1-kpi", kid, ["shihyo", "shu", "nendo", "mokuhyo", "jisseki", "tasseiritsu", "tani", "kazoe"],
-               "tani"),
-              ("senryaku1-bun", bid, ["line"], None),
-              ("senryaku1-tantou", tid, ["ji"], None),
-              ("senryaku1-ichiran", iid, ["nendo"] + ICHIRAN_VAL, None)]
+def cid(r):
+    return f"{r['doc']}/{r['kihon_no']}-{r['no']}/{r['n']}"
+
+
+def mid(r):
+    return f"{r['doc']}/{r['page']}/{r['shihyo_n']}/{r['shu']}/{r['nendo']}"
+
+
+IDS = {"senryaku1-sheet": sid, "senryaku1-kpi": kid, "senryaku1-bun": bid, "senryaku1-tantou": tid,
+       "senryaku1-ichiran": iid, "senryaku1-ichiran-comment": cid, "senryaku1-minaoshi": mid}
+AUDIT_SPEC = [("senryaku1-sheet", ["insatsu_page", "kihon_no", "kihon", "no", "name", "nendo", "shihyo_su", "kekka"], None),
+              ("senryaku1-kpi", ["shihyo", "shu", "nendo", "mokuhyo", "jisseki", "tasseiritsu", "mokuhyo_ji", "jisseki_ji",
+                                 "tasseiritsu_ji", "tani", "kazoe"], "tani"),
+              ("senryaku1-bun", ["line"], None),
+              ("senryaku1-tantou", ["ji"], None),
+              ("senryaku1-ichiran", ["nendo"] + ICHIRAN_VAL, None),
+              ("senryaku1-ichiran-comment", ["line"], None),
+              ("senryaku1-minaoshi", ["shihyo", "riyu", "mae", "ato"], None)]
+TEXT_DOCS = set(SHEET_DOCS) | set(ICHIRAN_DOCS)   # 原典の文字の層を段1 に使える資料
+REPORT_OF = {}
+for _n, _info in Y.SHEET_SPANS.items():
+    for _d, _a, _b in _info["spans"]:
+        REPORT_OF[_d] = _n
+for _n, (_d, _p, _y) in Y.ICHIRAN_SPANS.items():
+    REPORT_OF[_d] = _n
+REPORTS = list(Y.SHEET_SPANS)
 
 
 def load_all(root):
     return {name: kozo.load_table(root, name) for name in TABLES}
 
 
-def check(T, src):
+def yomi_status(note):
+    """行の note から、読みの状態。'empty'（2人の読みが違って書いていない値がある。起票の道具が「書いていない」と書く）、
+    'c'（3人めの読みで決めた値がある）、'ok'"""
+    if "書いていない" in note:
+        return "empty"
+    if "3人めの読みで" in note or "2人とも読めなかった所" in note:
+        return "c"
+    return "ok"
+
+
+def check(T, root):
     """段1。{(table, row): [理由]}（合わない所）と、照合の違い [(kind, table, row, where, note)]。"""
     fails = {}
 
     def fail(table, row, msg):
         fails.setdefault((table, row), []).append(msg)
 
+    # (0) 起票との照合：表が、読みから作り直した表と同じ（手で書き換えた所を見つける）
+    try:
+        built, _, _ = build_yomi(root)
+    except Exception as e:   # 読みが読めない
+        raise Stop(f"読み（data/struct/yomi/senryaku1/）から表を作り直せない（{e}）")
+    for name, f in IDS.items():
+        cols = TABLES[name][1]
+        bm = {f(r): r for r in built[name]}
+        have = set()
+        for r in T[name]:
+            have.add(f(r))
+            b = bm.get(f(r))
+            if b is None:
+                fail(name, f(r), "読みから作り直した表に、この行が無い")
+                continue
+            diff = [c for c in cols if r.get(c, "") != b.get(c, "")]
+            if diff:
+                fail(name, f(r), "読みから作り直した値と違う：" + "・".join(diff))
+        for k in bm:
+            if k not in have:
+                fail(name, k, "読みから作り直した表にある行が、表に無い")
     S, K, B, TT, I = (T[n] for n in ("senryaku1-sheet", "senryaku1-kpi", "senryaku1-bun", "senryaku1-tantou",
                                        "senryaku1-ichiran"))
-    built = None
-    try:
-        built = build_all(src.root)
-    except Stop as e:
-        for r in S:
-            fail("senryaku1-sheet", sid(r), f"原典の文字から読み直せない（{e}）")
-    # (5) 起票との照合：表が、原典の文字から読み直した表と同じ（手で書き換えた所を見つける）
-    if built:
-        bS, bK, bB, bT, bI, _ = built
-        for name, rows, brows, f, cols in (("senryaku1-sheet", S, bS, sid, SHEET_COLS),
-                                           ("senryaku1-kpi", K, bK, kid, KPI_COLS), ("senryaku1-bun", B, bB, bid, BUN_COLS),
-                                           ("senryaku1-tantou", TT, bT, tid, TANTOU_COLS),
-                                           ("senryaku1-ichiran", I, bI, iid, ICHIRAN_COLS)):
-            bm = {f(r): r for r in brows}
-            have = set()
-            for r in rows:
-                have.add(f(r))
-                b = bm.get(f(r))
-                if b is None:
-                    fail(name, f(r), "原典の文字から読み直した表に、この行が無い")
-                    continue
-                diff = [c for c in cols if c != "note" and r.get(c, "") != b.get(c, "")]
-                if diff:
-                    fail(name, f(r), "原典の文字から読み直した値と違う：" + "・".join(diff))
-            for k in bm:
-                if k not in have:
-                    fail(name, k, "原典の文字から読み直した表にある行が、表に無い")
-    # シートの行
-    sheets = {}
-    for r in S:
-        sheets[(r["doc"], r["page"])] = r
-        fp = src.flat(r["doc"], int(r["page"]))
-        L = src.lines(r["doc"], int(r["page"]))
-        if TITLE not in fp:
-            fail("senryaku1-sheet", sid(r), "ページにシートの題の字が無い")
-        if r["kihon_no"] not in KIHON or r["kihon"] != KIHON[r["kihon_no"]]:
-            fail("senryaku1-sheet", sid(r), "基本目標の番号と名前が合わない")
-        if r["kihon"] not in L:
-            fail("senryaku1-sheet", sid(r), "基本目標の名前の行が無い")
-        if not r["name"] or flat(r["name"]) not in fp:
-            fail("senryaku1-sheet", sid(r), "施策の名前の字が無い")
-        if r["kekka"] and L.count(r["kekka"]) != 1:
-            fail("senryaku1-sheet", sid(r), "検証結果の字の行が1つでない")
-        if not r["kekka"]:
-            fail("senryaku1-sheet", sid(r), "検証結果が空")
-        last = [x for x in L if x][-1] if L else ""
-        if r["insatsu_page"] != (last if RE_PAGENO.match(last) else ""):
-            fail("senryaku1-sheet", sid(r), "印刷のページ番号が最後の行と違う")
-    # 形：報告書ごとに施策50、基本目標ごとに1から順
-    for doc in SHEET_DOCS:
-        rs = [r for r in S if r["doc"] == doc]
+    src = Src(root)
+    # (1) 形
+    sheets = {(r["doc"], r["page"]): r for r in S}
+    for rep in REPORTS:
+        rs = [r for r in S if REPORT_OF.get(r["doc"]) == rep and r["page"] == r["sheet_page"]]
         for kn, n in N_SHISAKU.items():
             nos = [r["no"] for r in rs if r["kihon_no"] == kn]
             if nos != [str(i) for i in range(1, n + 1)]:
                 for r in rs:
                     if r["kihon_no"] == kn:
                         fail("senryaku1-sheet", sid(r), f"基本目標{kn} の施策の番号が1〜{n} の順でない")
-    # 報告書どうしの施策の名前（第1期の6冊は同じ50施策。chosa 2.3）
     names = {}
     for r in S:
+        if r["kihon_no"] in KIHON and r["kihon"] and r["kihon"] != KIHON[r["kihon_no"]]:
+            fail("senryaku1-sheet", sid(r), "基本目標の番号と名前が合わない")
+        if r["kekka"] and not RE_KEKKA.match(r["kekka"]):
+            fail("senryaku1-sheet", sid(r), "検証結果の字の形が決まりと違う")
         if r["name"]:
-            names.setdefault((r["kihon_no"], r["no"]), {})[r["doc"]] = r["name"]
-    for r in S:
-        if r["name"] and len(set(names[(r["kihon_no"], r["no"])].values())) > 1:
-            fail("senryaku1-sheet", sid(r), "施策の名前が報告書どうしで違う")
-    # KPI の行
-    per = {}
-    for r in K:
-        per.setdefault((r["doc"], r["page"], r["shihyo_n"]), []).append(r)
-        fp = src.flat(r["doc"], int(r["page"]))
-        if (r["doc"], r["page"]) not in sheets:
-            fail("senryaku1-kpi", kid(r), "シートの表に、そのシートが無い")
-            continue
-        if r["shihyo"] and flat(r["shihyo"]) not in fp:
-            fail("senryaku1-kpi", kid(r), "指標名の字が無い")
-        if r["shu"] == "kijun":
-            seq = "（H26)" + r["jisseki"] + r["tani"]
-        else:
-            head = "（H31）" if r["shu"] == "mokuhyochi" else r["nendo"]
-            seq = head + r["mokuhyo"] + r["tani"] + (r["jisseki"] + r["tani"] + r["tasseiritsu"] if r["jisseki"] else "")
-        if flat(seq) not in fp:
-            fail("senryaku1-kpi", kid(r), "年度と値の字の並びが text_raw に無い")
-        if r["jisseki"] and r["shu"] != "kijun":
-            if not rate_ok(r["mokuhyo"], r["jisseki"], r["tasseiritsu"]):
-                fail("senryaku1-kpi", kid(r), "達成率の検算が合わない（実績÷目標と違う）")
-        if r["kazoe"] not in ("ruikei", "nenkan", "wariai", "kimaranai"):
-            fail("senryaku1-kpi", kid(r), "kazoe の値が決まりに無い")
-    for (doc, page, n), rs in per.items():
-        layout = SHEET_DOCS.get(doc, {}).get("layout")
-        want = {"h27": {"基準値（H26)", "目標値（H31）", "H27", "H28", "H29", "H30", "H31"},
-                "r2": {"基準値（H26)", "H27", "H28", "H29", "H30", "R1", "R2"}}.get(layout, set())
-        got = [r["nendo"] for r in rs]
-        if set(got) != want or len(got) != len(want):
-            for r in rs:
-                fail("senryaku1-kpi", kid(r), "指標の行の年度がそろっていない")
-        if len({r["kazoe"] for r in rs}) != 1 or len({r["shihyo"] for r in rs}) != 1:
-            for r in rs:
-                fail("senryaku1-kpi", kid(r), "同じ指標の行で指標名か kazoe が違う")
-    # 項目の行（13.17 の (3) と同じ）
-    by_sheet = {}
-    for r in B:
-        by_sheet.setdefault((r["doc"], r["page"]), []).append(r)
-    for key, rs in by_sheet.items():
-        fp = src.flat(*key[:1], int(key[1]))
-        for r in rs:
-            f = flat(r["line"])
-            if not f:
-                fail("senryaku1-bun", bid(r), "項目の字が空")
-                continue
-            need = sum(1 for x in rs if f in flat(x["line"]))
-            if fp.count(f) != need:
-                fail("senryaku1-bun", bid(r), f"項目の字の text_raw に現れる回数 {fp.count(f)} が {need} でない")
-            if r["ran"] not in RAN:
-                fail("senryaku1-bun", bid(r), "ran が決まりに無い")
+            names.setdefault((r["kihon_no"], r["no"]), set()).add(r["name"])
     # 担当部署の欄
     tcount = {}
     for r in TT:
         tcount[(r["doc"], r["page"])] = tcount.get((r["doc"], r["page"]), 0) + 1
-    for r in TT:
-        fp = src.flat(r["doc"], int(r["page"]))
-        if not r["ji"] or flat(r["ji"]) not in fp:
-            fail("senryaku1-tantou", tid(r), "欄の字が text_raw に無い")
-        s = sheets.get((r["doc"], r["page"]))
-        if s and s["shihyo_su"] and str(tcount[(r["doc"], r["page"])]) != s["shihyo_su"]:
-            fail("senryaku1-tantou", tid(r), f"欄の数 {tcount[(r['doc'], r['page'])]} が指標の数 {s['shihyo_su']} と違う")
     for s in S:
-        if (s["doc"], s["page"]) not in tcount:
+        if (s["doc"], s["page"]) not in tcount and "担当部署の欄の行は書いていない" not in s["note"]:
             fail("senryaku1-sheet", sid(s), "担当部署の欄の行が無い")
-    # 一覧表の行
+    # KPI：行の年度の並び、検算は照合へ
+    per = {}
+    for r in K:
+        per.setdefault((r["doc"], r["page"], r["shihyo_n"]), []).append(r)
+        if (r["doc"], r["page"]) not in sheets:
+            fail("senryaku1-kpi", kid(r), "シートの表に、そのシートが無い")
+        for c in ("mokuhyo", "jisseki"):
+            if r[c] and not RE_NUM.match(r[c]):
+                fail("senryaku1-kpi", kid(r), f"{c} が数の字でない")
+        if r["tasseiritsu"] and not re.fullmatch(r"[0-9]+(\.[0-9]+)?%", r["tasseiritsu"]):
+            fail("senryaku1-kpi", kid(r), "tasseiritsu が率の字でない")
+        if r["kazoe"] not in ("ruikei", "nenkan", "wariai", "kimaranai"):
+            fail("senryaku1-kpi", kid(r), "kazoe の値が決まりに無い")
+    for (doc, page, n), rs in per.items():
+        if [x["shu"] for x in rs] != sorted((x["shu"] for x in rs), key=["kijun", "nendo", "mokuhyochi"].index) or \
+                sum(1 for x in rs if x["shu"] == "kijun") != 1:
+            for r in rs:
+                fail("senryaku1-kpi", kid(r), "指標の行の種類の並びが決まりと違う")
+    # 一覧表
     for r in I:
-        L = src.lines(r["doc"], int(r["page"]))
-        nums = " ".join(r[c] for c in TEN + ["gokei"])
-        if nums not in L:
-            fail("senryaku1-ichiran", iid(r), "①〜⑤と合計の並びが text_raw の行に無い")
-        if f"{r['ryo']} {r['kekka']}" not in L:
-            fail("senryaku1-ichiran", iid(r), "量的検証と検証結果の並びが text_raw の行に無い")
-        if ICHIRAN_TITLE not in flat("\n".join(L)):
-            fail("senryaku1-ichiran", iid(r), "ページに一覧表の題の字が無い")
         try:
             tot = sum(Decimal(r[c]) for c in TEN)
             if tot != Decimal(r["gokei"]):
                 fail("senryaku1-ichiran", iid(r), f"gokei：①〜⑤の和 {tot} が合計 {r['gokei']} と違う")
         except Exception:
-            fail("senryaku1-ichiran", iid(r), "点が数でない")
-        if not re.fullmatch(r"量[SABCD]", r["ryo"]) or not RE_KEKKA.match(r["kekka"]) or \
+            if all(r[c] for c in TEN + ["gokei"]):
+                fail("senryaku1-ichiran", iid(r), "点が数でない")
+        if (r["ryo"] and not re.fullmatch(r"量[SABCD]", r["ryo"])) or (r["kekka"] and not RE_KEKKA.match(r["kekka"])) or \
                 (r["shitsu"] and not re.fullmatch(r"質[SABCD]", r["shitsu"])):
             fail("senryaku1-ichiran", iid(r), "区分の字の形が決まりと違う")
-        if r["shitsu"]:
-            got = RE_SHITSU.findall(src.flat(r["doc"], int(r["page"])))
-            if r["shitsu"] not in got:
-                fail("senryaku1-ichiran", iid(r), "質的検証の字がページに無い")
-    for doc, info in ICHIRAN_DOCS.items():
+    for rep, (doc, _pp, years) in Y.ICHIRAN_SPANS.items():
         rs = [r for r in I if r["doc"] == doc]
         pols = {}
         for r in rs:
             pols.setdefault((r["kihon_no"], r["no"]), []).append(r["nendo"])
-        if len(info["years"]) > 1:
-            bad = bool(rs)   # 年度の行が2つ以上の報告書は書かない（13.18）
-        else:
-            bad = len(pols) != 50 or any(v != info["years"] for v in pols.values())
-        if bad:
+        bad = [k for k, v in pols.items() if v != years]
+        if len(pols) != 50 or bad:
             for r in rs:
-                fail("senryaku1-ichiran", iid(r), "施策が50でないか、施策の年度の行がそろっていない")
+                if len(pols) != 50 or (r["kihon_no"], r["no"]) in bad:
+                    fail("senryaku1-ichiran", iid(r), "施策が50でないか、施策の年度の行がそろっていない")
+    # (2) 原典の文字の層を使える資料（平成27年度と令和2年度の報告書）：原典の文字から読み直した値と照らす
+    try:
+        tS, tK, tB, tT, tI, _ = build_text(root)
+    except Stop as e:
+        tS, tK, tB, tT, tI = [], [], [], [], []
+        for r in S:
+            if r["doc"] in TEXT_DOCS:
+                fail("senryaku1-sheet", sid(r), f"原典の文字から読み直せない（{e}）")
+    ts = {sid(r): r for r in tS}
+    for r in S:
+        if r["doc"] not in TEXT_DOCS:
+            continue
+        t = ts.get(sid(r))
+        if t is None:
+            fail("senryaku1-sheet", sid(r), "原典の文字から読み直した表に、このシートが無い")
+            continue
+        diff = [c for c in ("insatsu_page", "kihon_no", "kihon", "no", "name", "kekka") if r[c] and t[c] and r[c] != t[c]]
+        if diff:
+            fail("senryaku1-sheet", sid(r), "原典の文字から読み直した値と違う：" + "・".join(diff))
+        if r["shihyo_su"] and t["shihyo_su"] and r["shihyo_su"] != t["shihyo_su"]:
+            fail("senryaku1-sheet", sid(r), f"指標の数 {r['shihyo_su']} が、原典の文字の基準値の欄の値の数 {t['shihyo_su']} と違う")
+    tk = {}
+    for r in tK:
+        tk[(r["doc"], r["page"], r["shihyo_n"], r["shu"], "基準値（H26）" if r["shu"] == "kijun" else r["nendo"])] = r
+    for r in K:
+        if r["doc"] not in TEXT_DOCS:
+            continue
+        fp = src.flat(r["doc"], int(r["page"]))
+        t = tk.get((r["doc"], r["page"], r["shihyo_n"], r["shu"], r["nendo"]))
+        if t is not None:
+            diff = [c for c in ("shihyo", "mokuhyo", "jisseki", "tasseiritsu") if r[c] != t[c]]
+            if diff:
+                fail("senryaku1-kpi", kid(r), "原典の文字から読み直した値と違う：" + "・".join(diff))
+        else:
+            for c in ("shihyo", "mokuhyo", "jisseki", "tasseiritsu", "mokuhyo_ji", "jisseki_ji", "tasseiritsu_ji"):
+                if r[c] and flat(r[c]) not in fp:
+                    fail("senryaku1-kpi", kid(r), f"{c} の字がページの原典の文字に無い")
+    by_sheet = {}
+    for r in B:
+        by_sheet.setdefault((r["doc"], r["page"]), []).append(r)
+    for key, rs in by_sheet.items():
+        if key[0] not in TEXT_DOCS:
+            continue
+        fp = src.flat(key[0], int(key[1]))
+        for r in rs:
+            f = flat(r["line"])
+            if not f:
+                continue
+            need = sum(1 for x in rs if f in flat(x["line"]))
+            if fp.count(f) != need:
+                fail("senryaku1-bun", bid(r), f"項目の字の原典の文字に現れる回数 {fp.count(f)} が {need} でない")
+    for r in TT:
+        if r["doc"] in TEXT_DOCS and r["ji"] and flat(r["ji"]) not in src.flat(r["doc"], int(r["page"])):
+            fail("senryaku1-tantou", tid(r), "欄の字がページの原典の文字に無い")
+    for r in I:
+        if r["doc"] not in TEXT_DOCS or not r["page"]:
+            continue
+        L = src.lines(r["doc"], int(r["page"]))
+        if all(r[c] for c in TEN + ["gokei"]) and " ".join(r[c] for c in TEN + ["gokei"]) not in L:
+            fail("senryaku1-ichiran", iid(r), "①〜⑤と合計の並びがページの原典の文字の行に無い")
+        if r["ryo"] and r["kekka"] and f"{r['ryo']} {r['kekka']}" not in L:
+            fail("senryaku1-ichiran", iid(r), "量的検証と検証結果の並びがページの原典の文字の行に無い")
+        if r["shitsu"] and r["shitsu"] not in RE_SHITSU.findall(src.flat(r["doc"], int(r["page"]))):
+            fail("senryaku1-ichiran", iid(r), "質的検証の字がページの原典の文字に無い")
+    ti = {iid(r): r for r in tI}
+    for r in I:
+        t = ti.get(iid(r))
+        if t is not None:
+            diff = [c for c in ICHIRAN_VAL if r[c] and t[c] and r[c] != t[c]]
+            if diff:
+                fail("senryaku1-ichiran", iid(r), "原典の文字から読み直した値と違う：" + "・".join(diff))
     return fails, shogo(T)
 
 
@@ -881,114 +927,147 @@ def numeq(a, b):
         return nfkc(a) == nfkc(b)
 
 
+def report_sheet(S, rep, kihon_no, no):
+    """報告書の、その施策のシートの行（2ページのシートは右のページ。報告書の年度の欄があるページ）"""
+    rs = [r for r in S if REPORT_OF.get(r["doc"]) == rep and r["kihon_no"] == kihon_no and r["no"] == no]
+    if not rs:
+        return None
+    return max(rs, key=lambda r: int(r["page"]))
+
+
 def shogo(T):
-    """[(kind, table, row, where, note)]。kind は a・b・c・k・kr・kt（13.18 の「照合」）。"""
+    """[(kind, table, row, where, note)]。kind は a・b・c・r・m・k・kr・kt（13.18 の「照合」）。"""
     S, K, I = T["senryaku1-sheet"], T["senryaku1-kpi"], T["senryaku1-ichiran"]
     out = []
-    sheet_of = {(r["doc"], r["kihon_no"], r["no"]): r for r in S}
+    sheet_at = {(r["doc"], r["page"]): r for r in S}
     # (a) 一覧表の報告書の年度の行の検証結果と、シートの検証結果
     for r in I:
-        info = ICHIRAN_DOCS[r["doc"]]
-        if r["nendo"] != info["nendo"]:
+        rep = REPORT_OF.get(r["doc"])
+        if r["nendo"] != rep or not r["kekka"]:
             continue
-        s = sheet_of.get((info["sheet"], r["kihon_no"], r["no"]))
+        s = report_sheet(S, rep, r["kihon_no"], r["no"])
         if s and s["kekka"] and s["kekka"] != r["kekka"]:
             out.append(("a", "senryaku1-ichiran", iid(r), f"{r['kihon_no']}-{r['no']} {r['nendo']}",
                         f"一覧表の検証結果「{r['kekka']}」、シート（{s['doc']} p.{s['page']}）の検証結果「{s['kekka']}」"))
-    # (b) 報告書どうし：一覧表の平成27年度の行
-    ia = {(r["kihon_no"], r["no"], r["nendo"]): r for r in I if r["doc"] == "hyoka-h27-senryaku-kensho"}
+            out.append(("a", "senryaku1-sheet", sid(s), f"{r['kihon_no']}-{r['no']} {r['nendo']}",
+                        f"シートの検証結果「{s['kekka']}」、一覧表（{r['doc']} p.{r['page']}）の検証結果「{r['kekka']}」"))
+    # (b) 報告書どうし：一覧表の同じ施策・同じ年度の行
+    by = {}
     for r in I:
-        if r["doc"] != "hyoka-r2-senryaku-kensho" or r["nendo"] != "H27":
+        by.setdefault((r["kihon_no"], r["no"], r["nendo"]), []).append(r)
+    for k, rs in by.items():
+        if len(rs) < 2:
             continue
-        o = ia.get((r["kihon_no"], r["no"], "H27"))
-        if not o:
-            continue
-        diff = [c for c in ICHIRAN_VAL if r[c] and o[c] and nfkc(r[c]) != nfkc(o[c])]
-        if diff:
-            d = "、".join(f"{c}（平成27年度の報告書「{o[c]}」、令和2年度の報告書「{r[c]}」）" for c in diff)
-            for x in (o, r):
-                out.append(("b", "senryaku1-ichiran", iid(x), f"{r['kihon_no']}-{r['no']} H27", d))
-    # (c) ①と、シートの KPI の達成率に「２．検証方法」の点を当てたもの（指標が1つのシートだけ）
-    rate = {}
-    for k in K:
-        if k["shu"] == "nendo" and k["tasseiritsu"]:
-            s = next((x for x in S if x["doc"] == k["doc"] and x["page"] == k["page"]), None)
-            if s:
-                rate[(k["doc"], s["kihon_no"], s["no"], k["nendo"])] = k["tasseiritsu"]
-    for r in I:
-        info = ICHIRAN_DOCS[r["doc"]]
-        t = rate.get((info["sheet"], r["kihon_no"], r["no"], r["nendo"]))
-        if t is None:
-            continue
-        try:
-            want = ten1_of(t)
-            if Decimal(r["ten1"]) != want:
-                out.append(("c", "senryaku1-ichiran", iid(r), f"{r['kihon_no']}-{r['no']} {r['nendo']}",
-                            f"①「{r['ten1']}」、シートの達成率「{t}」に検証方法の点を当てると {want}"))
-        except Exception:
-            pass
-    # (k) 報告書どうし：KPI の同じ年度の値（載せ直し）。平成31年度＝令和元年度
+        for c in ICHIRAN_VAL:
+            vals = {nfkc(r[c]) for r in rs if r[c]}
+            if len(vals) > 1:
+                d = "、".join(f"{REPORT_OF[r['doc']]}の報告書「{r[c]}」" for r in rs if r[c])
+                for r in rs:
+                    out.append(("b", "senryaku1-ichiran", iid(r), f"{k[0]}-{k[1]} {k[2]}", f"{c}（{d}）"))
+    # KPI を施策ごとに引く
     kp = {}
     for k in K:
-        s = next((x for x in S if x["doc"] == k["doc"] and x["page"] == k["page"]), None)
+        s = sheet_at.get((k["doc"], k["page"]))
         if s:
-            kp[(k["doc"], s["kihon_no"], s["no"], k["nendo"])] = k
-    pairs = [("基準値（H26)", "基準値（H26)"), ("H27", "H27"), ("H28", "H28"), ("H29", "H29"), ("H30", "H30"),
-             ("H31", "R1"), ("目標値（H31）", "R1")]
-    for s in S:
-        if s["doc"] != "hyoka-h27-senryaku-kensho-2":
+            kp.setdefault((REPORT_OF[k["doc"]], s["kihon_no"], s["no"]), []).append(k)
+    # (c) ①と、シートの KPI の達成率に「２．検証方法」の点を当てたもの（指標が1つのシートだけ）
+    for r in I:
+        rep = REPORT_OF[r["doc"]]
+        ks = [k for k in kp.get((rep, r["kihon_no"], r["no"]), []) if k["shu"] == "nendo" and k["nendo"] == r["nendo"]
+              and k["tasseiritsu"]]
+        if len({k["shihyo_n"] for k in kp.get((rep, r["kihon_no"], r["no"]), [])}) != 1 or len(ks) != 1 or not r["ten1"]:
             continue
-        for ya, yb in pairs:
-            a = kp.get(("hyoka-h27-senryaku-kensho-2", s["kihon_no"], s["no"], ya))
-            b = kp.get(("hyoka-r2-senryaku-kensho", s["kihon_no"], s["no"], yb))
-            if not a or not b:
-                continue
-            cols = ["jisseki"] if ya.startswith("基準値") else (["mokuhyo"] if not a["jisseki"] or ya.startswith("目標値")
-                                                               else ["mokuhyo", "jisseki", "tasseiritsu"])
-            diff = [c for c in cols if a[c] and b[c] and not numeq(a[c], b[c])]
-            tdiff = nfkc(a["tani"]) != nfkc(b["tani"])
-            name_diff = a["shihyo"] != b["shihyo"]
-            if diff or tdiff or name_diff:
-                parts = [f"{c}（平成27年度の報告書「{a[c]}」、令和2年度の報告書「{b[c]}」）" for c in diff]
-                if tdiff:
-                    parts.append(f"単位の字（「{a['tani']}」、「{b['tani']}」）")
-                if name_diff and ya == "基準値（H26)":
-                    parts.append(f"指標名（「{a['shihyo']}」、「{b['shihyo']}」）")
-                if not parts:
-                    continue
-                where = f"{s['kihon_no']}-{s['no']} {ya}" + (f"／{yb}" if ya != yb else "")
-                capped = diff == ["tasseiritsu"] and Decimal(b["tasseiritsu"].rstrip("%")) == 100 and \
-                    Decimal(a["tasseiritsu"].rstrip("%")) > 100
-                kind = "kr" if capped else ("k" if diff else "kt")
+        try:
+            want = ten1_of(ks[0]["tasseiritsu"])
+            if Decimal(r["ten1"]) != want:
+                out.append(("c", "senryaku1-ichiran", iid(r), f"{r['kihon_no']}-{r['no']} {r['nendo']}",
+                            f"①「{r['ten1']}」、シート（{ks[0]['doc']} p.{ks[0]['page']}）の達成率「{ks[0]['tasseiritsu']}」"
+                            f"に検証方法の点を当てると {want}"))
+        except Exception:
+            pass
+    # (r) 達成率の検算：実績÷目標×100 を小数1桁に四捨五入した値（100.0% で頭を打つ書き方を含む）と違う
+    for k in K:
+        if k["shu"] != "kijun" and k["mokuhyo"] and k["jisseki"] and k["tasseiritsu"]:
+            if not rate_ok(k["mokuhyo"], k["jisseki"], k["tasseiritsu"]):
+                out.append(("r", "senryaku1-kpi", kid(k), f"p.{k['page']} 指標{k['shihyo_n']} {k['nendo']}",
+                            f"達成率「{k['tasseiritsu']}」が、実績「{k['jisseki']}」÷目標「{k['mokuhyo']}」と合わない"))
+    # (m) シートの中：最後の年度の行の目標と、目標値の行の目標
+    pairs_m = {"目標値（H31）": "H31", "目標値（R2）": "R2"}
+    per = {}
+    for k in K:
+        per.setdefault((k["doc"], k["page"], k["shihyo_n"]), {})[k["nendo"]] = k
+    for key, d in per.items():
+        for mh, y in pairs_m.items():
+            a, b = d.get(mh), d.get(y)
+            if a and b and a["mokuhyo"] and b["mokuhyo"] and not numeq(a["mokuhyo"], b["mokuhyo"]):
                 for x in (a, b):
-                    out.append((kind, "senryaku1-kpi", kid(x), where, "、".join(parts)))
+                    out.append(("m", "senryaku1-kpi", kid(x), f"p.{key[1]} 指標{key[2]}",
+                                f"「{y}」の行の目標「{b['mokuhyo']}」と「{mh}」の行の目標「{a['mokuhyo']}」が違う"))
+    # (k)・(kr)・(kt) 報告書どうし：KPI の同じ施策・同じ指標・同じ年度の値（平成31年度＝令和元年度）
+    groups = {}
+    for (rep, kn, no), ks in kp.items():
+        for k in ks:
+            y = "R1" if k["nendo"] == "H31" else k["nendo"]
+            if k["shu"] == "mokuhyochi" or not k["shihyo"]:
+                continue
+            groups.setdefault((kn, no, k["shihyo"], y), []).append(k)
+    for (kn, no, shihyo, y), ks in groups.items():
+        if len({x["doc"] for x in ks}) < 2:
+            continue
+        cols = ["jisseki"] if y.startswith("基準値") else ["mokuhyo", "jisseki", "tasseiritsu"]
+        parts = []
+        kind = None
+        for c in cols:
+            vals = [x for x in ks if x[c]]
+            if len({nfkc(x[c]).replace(",", "") for x in vals}) > 1 and \
+                    any(not numeq(vals[0][c], x[c]) for x in vals[1:]):
+                parts.append(f"{c}（" + "、".join(f"{REPORT_OF[x['doc']]}「{x[c]}」" for x in vals) + "）")
+                if c == "tasseiritsu" and kind is None:
+                    rs_ = [Decimal(x[c].rstrip("%")) for x in vals]
+                    kind = "kr" if all(v == 100 or v > 100 for v in rs_) and any(v == 100 for v in rs_) else "k"
+                else:
+                    kind = "k"
+        units = {nfkc(x["tani"]) for x in ks if x["tani"]}
+        if not parts and len(units) > 1:
+            kind = "kt"
+            parts.append("単位の字（" + "、".join(f"{REPORT_OF[x['doc']]}「{x['tani']}」" for x in ks if x["tani"]) + "）")
+        if parts:
+            if kind == "kr" and len(parts) > 1:
+                kind = "k"
+            for x in ks:
+                out.append((kind, "senryaku1-kpi", kid(x), f"{kn}-{no} {shihyo} {y}", "、".join(parts)))
     return out
 
 
 # ---- 段4 の抜き取り（H4） ----
 
 def pick_h4(S, B, TT):
-    """報告書ごとにシートを3枚（13.18）。{(doc, page): 枠の種類}"""
+    """報告書ごとにシートを3枚（13.18）。{(doc, sheet_page): 枠の種類}"""
     out = {}
     tc = {}
     for r in TT:
         tc[(r["doc"], r["page"])] = tc.get((r["doc"], r["page"]), 0) + 1
-    for doc in SHEET_DOCS:
-        rs = sorted((r for r in S if r["doc"] == doc), key=lambda r: int(r["page"]))
+    for rep in REPORTS:
+        rs = sorted((r for r in S if REPORT_OF.get(r["doc"]) == rep and r["page"] == r["sheet_page"]),
+                    key=lambda r: (r["doc"], int(r["page"])))
         if not rs:
             continue
         first = next((r for r in rs if (r["kihon_no"], r["no"]) == ("1", "1")), rs[0])
-        out[(doc, first["page"])] = "基本目標1 の最初の施策"
-        two = [r for r in rs if tc.get((r["doc"], r["page"]), 0) >= 2 and (doc, r["page"]) not in out]
+        out[(first["doc"], first["page"])] = "基本目標1 の最初の施策"
+        two = [r for r in rs if tc.get((r["doc"], r["page"]), 0) >= 2 and (r["doc"], r["page"]) not in out]
         if two:
-            out[(doc, two[0]["page"])] = "担当部署の欄が2つ以上"
-        head = [r for r in rs if "欄の見出しが決まりと違う" in r["note"] and (doc, r["page"]) not in out]
+            out[(two[0]["doc"], two[0]["page"])] = "担当部署の欄が2つ以上"
+        allnote = {}
+        for x in S:
+            allnote.setdefault((x["doc"], x["sheet_page"]), []).append(x["note"])
+        head = [r for r in rs if any("欄の見出しが決まりと違う" in n for n in allnote[(r["doc"], r["page"])])
+                and (r["doc"], r["page"]) not in out]
         if head:
-            out[(doc, head[0]["page"])] = "欄の見出しが決まりと違う"
+            out[(head[0]["doc"], head[0]["page"])] = "欄の見出しが決まりと違う"
         else:
-            k4 = next((r for r in rs if (r["kihon_no"], r["no"]) == ("4", "1") and (doc, r["page"]) not in out), None)
+            k4 = next((r for r in rs if (r["kihon_no"], r["no"]) == ("4", "1") and (r["doc"], r["page"]) not in out), None)
             if k4:
-                out[(doc, k4["page"])] = "基本目標4 の最初の施策"
+                out[(k4["doc"], k4["page"])] = "基本目標4 の最初の施策"
     return out
 
 
@@ -996,6 +1075,7 @@ def pick_h4(S, B, TT):
 
 def audit(T, fails, sg, old_ledger, today=TODAY):
     h4 = pick_h4(T["senryaku1-sheet"], T["senryaku1-bun"], T["senryaku1-tantou"])
+    sheet_page = {(r["doc"], r["page"]): r["sheet_page"] for r in T["senryaku1-sheet"]}
     # 人の確認のある報告書の H4 は選び直さない（13.17 と同じ）
     done = {}
     for o in old_ledger:
@@ -1003,44 +1083,53 @@ def audit(T, fails, sg, old_ledger, today=TODAY):
             m = re.search(r"H4 ([^（。]+)", o["note"])
             if m and o["table"] in ("senryaku1-sheet", "senryaku1-kpi", "senryaku1-bun"):
                 doc, page = o["row"].split("/")[:2]
-                done[(doc, page)] = m.group(1)
-    for doc in {k[0] for k in done}:
-        h4 = {k: v for k, v in h4.items() if k[0] != doc}
-        h4.update({k: v for k, v in done.items() if k[0] == doc})
+                done[(doc, sheet_page.get((doc, page), page))] = m.group(1)
+    for rep in {REPORT_OF.get(k[0]) for k in done}:
+        h4 = {k: v for k, v in h4.items() if REPORT_OF.get(k[0]) != rep}
+        h4.update({k: v for k, v in done.items() if REPORT_OF.get(k[0]) == rep})
     sgm = {}
     for kind, table, row, where, note in sg:
         sgm.setdefault((table, row), []).append(f"照合 ({kind}) {note}")
     old = {r["key"]: r for r in old_ledger}
     out = []
     stats = {}
-    for table, f, cols, unit_col in AUDIT_SPEC:
+    for table, cols, unit_col in AUDIT_SPEC:
         st = stats.setdefault(table, dict(ok=0, ng=0))
-        rows = T[table]
-        for r in rows:
+        f = IDS[table]
+        for r in T[table]:
             row = f(r)
             value = "|".join(r.get(c, "") for c in cols)
-            if table == "senryaku1-sheet" or table == "senryaku1-ichiran":
-                source = f"{r['doc']} p.{r['page']}"
-            else:
-                source = f"{r['doc']} p.{r['page']}"
+            source = f"{r['doc']} p.{r['page']}"
             key = row_key(table, row, ",".join(cols), value, r.get(unit_col, "") if unit_col else "", source)
             notes = []
             good = True
+            reviewer = "auto:ai"
+            ys = yomi_status(r.get("note", ""))
             if (table, row) in fails:
                 good = False
+                reviewer = "auto:pdftext"
                 notes.append("要人確認:段1 " + "・".join(fails[(table, row)]))
-            if table == "senryaku1-ichiran":
+            if ys == "empty":
                 good = False
-                notes.append("要人確認:段2 行と施策・年度の対応は text_raw の行の順によるもの。画像で確かめていない")
+                notes.append("要人確認:段2 2人の読みが違って書いていない値がある")
+            elif ys == "c":
+                good = False
+                notes.append("要人確認:段2 3人めの読みで決めた値がある")
+            if "〓" in value:
+                good = False
+                notes.append("要人確認:段2 読めない字「〓」がある")
+            if good:
+                notes.append("段1 原典の文字と照らした" if r["doc"] in TEXT_DOCS else
+                             "段1 は形と検算だけ（原典の文字の層を使えない）")
             if (table, row) in sgm:
                 notes.append("要人確認:" + "。".join(sgm[(table, row)]))
             if table in ("senryaku1-sheet", "senryaku1-kpi", "senryaku1-bun"):
-                pk = (r["doc"], r["page"])
+                pk = (r["doc"], sheet_page.get((r["doc"], r["page"]), r["page"]))
                 if pk in h4:
                     notes.append(f"要人確認:H4 {h4[pk]}")
             new = dict(key=key, table=table, row=row, cols=",".join(cols), value=value,
                        unit=r.get(unit_col, "") if unit_col else "", source=source,
-                       checked="✓" if good else "", reviewer="auto:pdftext", date=today, note=join_note(*notes))
+                       checked="✓" if good else "", reviewer=reviewer, date=today, note=join_note(*notes))
             o = old.get(key)
             if o:
                 if o["reviewer"] and not o["reviewer"].startswith("auto:"):
@@ -1066,8 +1155,7 @@ def senryaku1_check(root=ROOT, out=print, today=TODAY, list_path=None):
     T = load_all(root)
     if not T["senryaku1-sheet"]:
         raise Stop("data/struct/senryaku1-sheet.tsv が無い（先に senryaku1-kian）")
-    src = Src(root)
-    fails, sg = check(T, src)
+    fails, sg = check(T, root)
     rows, stats, h4 = audit(T, fails, sg, load_ledger(root), today)
     write_table(ledger_path(root), AUDIT_COLS, rows)
     out(f"検収の台帳 data/struct/audit/{AUDIT_FILE}：{len(rows)} 行")
@@ -1077,7 +1165,7 @@ def senryaku1_check(root=ROOT, out=print, today=TODAY, list_path=None):
     for (t, _), v in fails.items():
         nf[t] = nf.get(t, 0) + 1
     out("段1 で合わない行：" + ("、".join(f"{t} {n}" for t, n in nf.items()) or "0"))
-    for (t, row), v in sorted(fails.items()):
+    for (t, row), v in sorted(fails.items())[:200]:
         out(f"  {t} {row}：{'・'.join(v)}")
     kinds = {}
     for x in sg:
@@ -1085,27 +1173,34 @@ def senryaku1_check(root=ROOT, out=print, today=TODAY, list_path=None):
     out("照合の違い（行）：" + ("、".join(f"({k}) {n}" for k, n in sorted(kinds.items())) or "0"))
     out("H4：" + "、".join(f"{d} p.{p}（{w}）" for (d, p), w in sorted(h4.items())))
     if list_path:
+        _, L, unused = build_yomi(root)
         lst = []
-        for s in T["senryaku1-sheet"]:
-            for part in s["note"].split("。"):
-                if "書いていない" in part:
-                    lst.append(dict(kind="起こさなかった所", doc=s["doc"], page=s["page"], table="senryaku1-sheet",
-                                    row=sid(s), where=f"{s['kihon_no']}-{s['no']}", note=part))
+        for x in L:
+            lst.append(dict(kind=x["kind"], doc=x["doc"], page=x["page"], table="", row="", where=x["where"],
+                            note=x["note"]))
+        for name, f in IDS.items():
+            for r in T[name]:
+                if yomi_status(r.get("note", "")) == "empty":
+                    lst.append(dict(kind="2人の読みが違って書いていない", doc=r["doc"], page=r["page"], table=name,
+                                    row=f(r), where="", note=r["note"]))
+                elif yomi_status(r.get("note", "")) == "c":
+                    lst.append(dict(kind="3人めの読みで決めた", doc=r["doc"], page=r["page"], table=name, row=f(r),
+                                    where="", note=r["note"]))
         for (t, row), v in sorted(fails.items()):
             doc, page = row.split("/")[:2]
+            if t in ("senryaku1-ichiran", "senryaku1-ichiran-comment"):
+                page = ""
             lst.append(dict(kind="段1 で合わない", doc=doc, page=page, table=t, row=row, where="", note="・".join(v)))
         for kind, table, row, where, note in sg:
             doc, page = row.split("/")[:2]
             if table == "senryaku1-ichiran":
                 r = next(x for x in T[table] if iid(x) == row)
                 page = r["page"]
-            else:
-                page = row.split("/")[1]
             lst.append(dict(kind=f"照合 ({kind})", doc=doc, page=page, table=table, row=row, where=where, note=note))
         write_table(list_path, SHOGO_COLS, lst)
         out(f"一覧：{list_path}（{len(lst)} 行）")
-    # 表が原典の文字から読み直した表と違う（手で書き換えた、道具と表が合わない）ときは終了コード 1
-    code = 1 if any("原典の文字から読み直" in m for v in fails.values() for m in v) else 0
+    # 表が読みから作り直した表と違う（手で書き換えた、道具と表が合わない）ときは終了コード 1
+    code = 1 if any("読みから作り直" in m for v in fails.values() for m in v) else 0
     out(f"終了コード {code}")
     return code, dict(fails=fails, shogo=sg, stats=stats, h4=h4, rows=rows)
 
@@ -1114,7 +1209,7 @@ def senryaku1_check(root=ROOT, out=print, today=TODAY, list_path=None):
 
 MUTATIONS = ["施策の名前", "基本目標の番号", "検証結果", "印刷のページ番号", "KPI の目標", "KPI の実績", "KPI の目標と実績の入れ替え",
              "KPI の単位", "KPI の年度の行を抜く", "項目の字", "項目を抜く", "担当部署の欄の字", "一覧表の点", "一覧表の合計",
-             "一覧表の量的検証", "一覧表の施策を抜く", "kazoe"]
+             "一覧表の量的検証", "一覧表の施策を抜く", "kazoe", "一覧表のコメント", "KPI の見直しの値"]
 
 
 def spread(rows, n=6):
@@ -1125,38 +1220,46 @@ def spread(rows, n=6):
 
 
 def selftest(root=ROOT, out=print):
+    """表に誤りを1つずつ入れ、段1 が見つけることを確かめる。誤りは、原典の文字の層を使える資料と使えない資料の両方に入れる"""
     T = load_all(root)
     if not T["senryaku1-sheet"]:
         raise Stop("data/struct/senryaku1-sheet.tsv が無い（先に senryaku1-kian）")
-    src = Src(root)
-    base, _ = check(T, src)
+    base, _ = check(T, root)
     total = [0] * len(MUTATIONS)
     found = [0] * len(MUTATIONS)
     missed = []
 
     def run(n, T2, targets, label):
         total[n] += 1
-        res, _ = check(T2, src)
+        res, _ = check(T2, root)
         if any(k in res and k not in base for k in targets) or any(res.get(k) != base.get(k) for k in targets):
             found[n] += 1
         else:
             missed.append(f"{MUTATIONS[n]}：{label}")
 
-    def mut(n, table, cands, f, fn, extra=()):
-        for r in spread(cands):
+    def mut(n, table, cands, f, fn):
+        for r in spread(cands, 3):
             T2 = copy.deepcopy(T)
             i = T[table].index(r)
             fn(T2[table][i])
-            run(n, T2, [(table, f(r))] + [(t, x) for t, x in extra], f(r))
+            run(n, T2, [(table, f(r))], f(r))
 
-    S, K, B, TT, I = (T[n] for n in ("senryaku1-sheet", "senryaku1-kpi", "senryaku1-bun", "senryaku1-tantou",
-                                       "senryaku1-ichiran"))
-    okS = [r for r in S if ("senryaku1-sheet", sid(r)) not in base]
-    okK = [r for r in K if ("senryaku1-kpi", kid(r)) not in base]
-    okK2 = [r for r in okK if r["jisseki"] and r["shu"] != "kijun" and r["mokuhyo"] != r["jisseki"]]
-    okB = [r for r in B if ("senryaku1-bun", bid(r)) not in base]
-    okT = [r for r in TT if ("senryaku1-tantou", tid(r)) not in base]
-    okI = [r for r in I if ("senryaku1-ichiran", iid(r)) not in base]
+    S, K, B, TT, I, C, M = (T[n] for n in ("senryaku1-sheet", "senryaku1-kpi", "senryaku1-bun", "senryaku1-tantou",
+                                             "senryaku1-ichiran", "senryaku1-ichiran-comment", "senryaku1-minaoshi"))
+
+    def ok(table, rows, f):
+        good = [r for r in rows if (table, f(r)) not in base]
+        a = [r for r in good if r["doc"] in TEXT_DOCS]
+        b = [r for r in good if r["doc"] not in TEXT_DOCS]
+        return spread(a, 3) + spread(b, 3)
+    okS = ok("senryaku1-sheet", S, sid)
+    okK = ok("senryaku1-kpi", [r for r in K if r["mokuhyo"] and r["jisseki"] and r["shu"] == "nendo"
+                               and r["mokuhyo"] != r["jisseki"]], kid)
+    okB = ok("senryaku1-bun", [r for r in B if r["line"]], bid)
+    okT = ok("senryaku1-tantou", [r for r in TT if r["ji"]], tid)
+    okI = ok("senryaku1-ichiran", [r for r in I if r["ten2"]], iid)
+    okC = ok("senryaku1-ichiran-comment", [r for r in C if r["line"]], cid)
+    okM = ok("senryaku1-minaoshi", [r for r in M if r["mae"]], mid)
 
     def setc(c, fn):
         def f(r):
@@ -1165,22 +1268,20 @@ def selftest(root=ROOT, out=print):
 
     def bumpnum(v):
         return str(Decimal(v.replace(",", "")) + 1)
-    mut(0, "senryaku1-sheet", okS, sid, setc("name", lambda v: v + "の推進"))
-    mut(1, "senryaku1-sheet", okS, sid, setc("kihon_no", lambda v: str(int(v) % 4 + 1)))
+    mut(0, "senryaku1-sheet", [r for r in okS if r["name"]], sid, setc("name", lambda v: v + "の推進"))
+    mut(1, "senryaku1-sheet", [r for r in okS if r["kihon_no"]], sid, setc("kihon_no", lambda v: str(int(v) % 4 + 1)))
     mut(2, "senryaku1-sheet", okS, sid, setc("kekka", lambda v: "D" if v != "D" else "S"))
     mut(3, "senryaku1-sheet", okS, sid, setc("insatsu_page", lambda v: str(int(v or 0) + 1)))
-    mut(4, "senryaku1-kpi", [r for r in okK if r["mokuhyo"]], kid, setc("mokuhyo", bumpnum))
-    mut(5, "senryaku1-kpi", [r for r in okK if r["jisseki"]], kid, setc("jisseki", bumpnum))
-    mut(6, "senryaku1-kpi", okK2, kid, lambda r: r.update(mokuhyo=r["jisseki"], jisseki=r["mokuhyo"]))
+    mut(4, "senryaku1-kpi", okK, kid, setc("mokuhyo", bumpnum))
+    mut(5, "senryaku1-kpi", okK, kid, setc("jisseki", bumpnum))
+    mut(6, "senryaku1-kpi", okK, kid, lambda r: r.update(mokuhyo=r["jisseki"], jisseki=r["mokuhyo"]))
     mut(7, "senryaku1-kpi", okK, kid, setc("tani", lambda v: v + "人"))
-    for r in spread([x for x in okK if x["shu"] == "nendo"]):
+    for r in spread(okK, 3):
         T2 = copy.deepcopy(T)
         T2["senryaku1-kpi"] = [x for x in T2["senryaku1-kpi"] if kid(x) != kid(r)]
-        same = [("senryaku1-kpi", kid(x)) for x in T2["senryaku1-kpi"]
-                if (x["doc"], x["page"], x["shihyo_n"]) == (r["doc"], r["page"], r["shihyo_n"])]
-        run(8, T2, same + [("senryaku1-sheet", f"{r['doc']}/{r['page']}")], kid(r))
+        run(8, T2, [("senryaku1-kpi", kid(r))], kid(r))
     mut(9, "senryaku1-bun", okB, bid, setc("line", lambda v: v[:-1] + "。" if not v.endswith("。") else v[:-1]))
-    for r in spread(okB):
+    for r in spread(okB, 3):
         T2 = copy.deepcopy(T)
         T2["senryaku1-bun"] = [x for x in T2["senryaku1-bun"] if bid(x) != bid(r)]
         run(10, T2, [("senryaku1-bun", bid(r))], bid(r))
@@ -1188,13 +1289,14 @@ def selftest(root=ROOT, out=print):
     mut(12, "senryaku1-ichiran", okI, iid, setc("ten2", bumpnum))
     mut(13, "senryaku1-ichiran", okI, iid, setc("gokei", bumpnum))
     mut(14, "senryaku1-ichiran", okI, iid, setc("ryo", lambda v: "量D" if v != "量D" else "量S"))
-    for r in spread(okI):
+    for r in spread(okI, 3):
         T2 = copy.deepcopy(T)
         T2["senryaku1-ichiran"] = [x for x in T2["senryaku1-ichiran"]
                                    if (x["doc"], x["kihon_no"], x["no"]) != (r["doc"], r["kihon_no"], r["no"])]
-        run(15, T2, [("senryaku1-ichiran", iid(x)) for x in T2["senryaku1-ichiran"] if x["doc"] == r["doc"]] +
-            [("senryaku1-ichiran", iid(r))], iid(r))
+        run(15, T2, [("senryaku1-ichiran", iid(r))], iid(r))
     mut(16, "senryaku1-kpi", okK, kid, setc("kazoe", lambda v: "ruikei" if v != "ruikei" else "nenkan"))
+    mut(17, "senryaku1-ichiran-comment", okC, cid, setc("line", lambda v: v + "。"))
+    mut(18, "senryaku1-minaoshi", okM, mid, setc("mae", lambda v: "1" + v))
     code = 0
     out("誤りの種類\t入れた数\t見つけた数")
     for i, name in enumerate(MUTATIONS):
