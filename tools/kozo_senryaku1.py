@@ -445,6 +445,46 @@ def rate_ok(mokuhyo, jisseki, rate):
     return v == r or (r == Decimal("100.0") and v >= 100)
 
 
+def rate_gyaku(mokuhyo, jisseki, rate):
+    """減らすことを目標にする指標の達成率の検算（13.18）。合う求め方の名前の並び（合わなければ空）。
+    gyaku：目標÷実績×100、sa：(目標×2−実績)÷目標×100。どちらも小数1桁に四捨五入し、100.0% で頭を打つ書き方は合うとする。
+    実績が0で目標が0より大きいときの 目標÷実績 は、100 を超える値とみなす"""
+    try:
+        t = Decimal(mokuhyo.replace(",", ""))
+        a = Decimal(jisseki.replace(",", ""))
+        r = Decimal(rate.rstrip("%"))
+    except Exception:
+        return []
+
+    def ok(v):
+        return v is not None and (v.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP) == r or
+                                  (r == Decimal("100.0") and v >= 100))
+    out = []
+    g = (t / a * 100) if a else (Decimal(0) if t == 0 else Decimal(10) ** 9)
+    if ok(g):
+        out.append("gyaku")
+    if t and ok((t * 2 - a) / t * 100):
+        out.append("sa")
+    return out
+
+
+RATE_SHIKI = {"gyaku": "目標÷実績×100", "sa": "(目標×2−実績)÷目標×100"}
+
+
+def herasu_of(rows):
+    """指標の行（1つのシートの1つの指標）から、減らすことを目標にする指標か。目標値の行（無ければ目標のある最後の年度の行）の
+    目標が、基準値より小さいとき (True, 基準値, 目標)。決まらなければ (False, …)"""
+    kj = next((x for x in rows if x["shu"] == "kijun"), None)
+    last = next((x for x in rows if x["shu"] == "mokuhyochi" and x["mokuhyo"]), None) or \
+        next((x for x in reversed(rows) if x["shu"] == "nendo" and x["mokuhyo"]), None)
+    try:
+        b = Decimal(kj["jisseki"].replace(",", ""))
+        t = Decimal(last["mokuhyo"].replace(",", ""))
+    except Exception:
+        return False, "", ""
+    return t < b, kj["jisseki"], last["mokuhyo"]
+
+
 def ten1_of(rate):
     """第1期の報告書の「２．検証方法」の①の点（100% で10点、10%ごとに1点。h27 p.6、r2 p.5）。照合にだけ使う。"""
     r = Decimal(rate.rstrip("%"))
@@ -659,9 +699,17 @@ def build_text(root):
 
 # ---- 画像の読みからの起票（13.18 の「起票」） ----
 
+C3_CNT = {}       # 最後の build_yomi で、c/c3.tsv の行を当てた数（kettei ごと）
+GENTEN_CNT = {}   # 最後の build_yomi で、原典の文字の層を使える2冊の字の欄を原典の文字で引いた数（種類ごと）
+
+
 def build_yomi(root):
     """読み（data/struct/yomi/senryaku1/）から7つの表を作る。返り値 ({表の名前: 行}, 一覧, 使わなかった c の行)"""
     T, L, unused = Y.build(root)
+    GENTEN_CNT.clear()
+    GENTEN_CNT.update(T.get("_genten", {}))
+    C3_CNT.clear()
+    C3_CNT.update(T.get("_c3", {}))
     out = {"senryaku1-sheet": T["sheet"], "senryaku1-kpi": T["kpi"], "senryaku1-bun": T["bun"],
            "senryaku1-tantou": T["tantou"], "senryaku1-ichiran": T["ichiran"],
            "senryaku1-ichiran-comment": T["comment"], "senryaku1-minaoshi": T["minaoshi"]}
@@ -679,6 +727,12 @@ def kian(root=ROOT, out=print):
     for x in L:
         kinds[x["kind"]] = kinds.get(x["kind"], 0) + 1
     out("表に入れなかった所：" + ("、".join(f"{k} {n}" for k, n in kinds.items()) or "0"))
+    g = GENTEN_CNT
+    out(f"原典の文字の層を使える2冊の字の欄：原典の文字と同じ {g.get('onaji', 0)}、原典の文字の字にした（全角と半角・空白・「・」だけの違い）"
+        f" {g.get('haba', 0)}、2人の読みの違いを原典の文字で決めた {g.get('wakare-haba', 0) + g.get('wakare-chigau', 0)}、"
+        f"2人の読みと原典の文字が違い原典の文字の字を採った {g.get('chigau', 0)}、原典の文字で引けない {g.get('kimaranai', 0)}")
+    out("文字の層の無い4冊で、2人の読みが同じ所を画像で確かめた行（c/c3.tsv）：" +
+        ("、".join(f"{k} {n}" for k, n in sorted(C3_CNT.items())) or "0"))
     out(f"3人めの読みのうち、表の値に当てなかった行：{len(unused)}（片方だけが読んだ欄、KPI の見直しの欄の形の違い、"
         "2人が同じ字を読んだ所の確かめなど）")
     return 0, dict(tables=T, ichiran=L, unused=unused)
@@ -740,11 +794,14 @@ def load_all(root):
 
 def yomi_status(note):
     """行の note から、読みの状態。'empty'（2人の読みが違って書いていない値がある。起票の道具が「書いていない」と書く）、
-    'c'（3人めの読みで決めた値がある）、'ok'"""
+    'c'（3人めの読みで決めた値がある）、'genten'（原典の文字の層を使える2冊で、2人の読みがそろって原典の文字と違い、
+    原典の文字の字を採った）、'ok'"""
     if "書いていない" in note:
         return "empty"
-    if "3人めの読みで" in note or "2人とも読めなかった所" in note:
+    if "3人めの読みで" in note or "2人とも読めなかった所" in note or "画像で確かめたが読めなかった" in note:
         return "c"
+    if "2人の読みと原典の文字が違う" in note:
+        return "genten"
     return "ok"
 
 
@@ -936,7 +993,8 @@ def report_sheet(S, rep, kihon_no, no):
 
 
 def shogo(T):
-    """[(kind, table, row, where, note)]。kind は a・b・c・r・m・k・kr・kt（13.18 の「照合」）。"""
+    """[(kind, table, row, where, note)]。kind は a・b・c・r・m・k・kr・kt（13.18 の「照合」）と、
+    違いではない rg（減らす指標の達成率の求め方と合う行）。"""
     S, K, I = T["senryaku1-sheet"], T["senryaku1-kpi"], T["senryaku1-ichiran"]
     out = []
     sheet_at = {(r["doc"], r["page"]): r for r in S}
@@ -985,10 +1043,22 @@ def shogo(T):
                             f"に検証方法の点を当てると {want}"))
         except Exception:
             pass
-    # (r) 達成率の検算：実績÷目標×100 を小数1桁に四捨五入した値（100.0% で頭を打つ書き方を含む）と違う
+    # (r) 達成率の検算：実績÷目標×100 を小数1桁に四捨五入した値（100.0% で頭を打つ書き方を含む）と違う。
+    # 減らすことを目標にする指標（herasu_of）で、減らす指標の求め方（rate_gyaku）と合う行は、違いではなく (rg) として注に書く
+    shihyo_rows = {}
+    for k in K:
+        shihyo_rows.setdefault((k["doc"], k["page"], k["shihyo_n"]), []).append(k)
     for k in K:
         if k["shu"] != "kijun" and k["mokuhyo"] and k["jisseki"] and k["tasseiritsu"]:
             if not rate_ok(k["mokuhyo"], k["jisseki"], k["tasseiritsu"]):
+                hr, kv, tv = herasu_of(shihyo_rows[(k["doc"], k["page"], k["shihyo_n"])])
+                gy = rate_gyaku(k["mokuhyo"], k["jisseki"], k["tasseiritsu"]) if hr else []
+                if gy:
+                    out.append(("rg", "senryaku1-kpi", kid(k), f"p.{k['page']} 指標{k['shihyo_n']} {k['nendo']}",
+                                f"減らすことを目標にする指標（目標値の目標「{tv}」が基準値「{kv}」より小さい）で、達成率「"
+                                f"{k['tasseiritsu']}」は、{' か '.join(RATE_SHIKI[x] for x in gy)}（小数1桁に四捨五入。"
+                                "100% を超えるときは 100.0%）と合う。求め方は報告書に書かれていない"))
+                    continue
                 out.append(("r", "senryaku1-kpi", kid(k), f"p.{k['page']} 指標{k['shihyo_n']} {k['nendo']}",
                             f"達成率「{k['tasseiritsu']}」が、実績「{k['jisseki']}」÷目標「{k['mokuhyo']}」と合わない"))
     # (m) シートの中：最後の年度の行の目標と、目標値の行の目標
@@ -1087,8 +1157,11 @@ def audit(T, fails, sg, old_ledger, today=TODAY):
     for rep in {REPORT_OF.get(k[0]) for k in done}:
         h4 = {k: v for k, v in h4.items() if REPORT_OF.get(k[0]) != rep}
         h4.update({k: v for k, v in done.items() if REPORT_OF.get(k[0]) == rep})
-    sgm = {}
+    sgm, rgm = {}, {}
     for kind, table, row, where, note in sg:
+        if kind == "rg":    # 違いではない（減らす指標の達成率の求め方）。要人確認にしない
+            rgm.setdefault((table, row), []).append(f"達成率の求め方 (rg) {note}")
+            continue
         sgm.setdefault((table, row), []).append(f"照合 ({kind}) {note}")
     old = {r["key"]: r for r in old_ledger}
     out = []
@@ -1115,12 +1188,17 @@ def audit(T, fails, sg, old_ledger, today=TODAY):
             elif ys == "c":
                 good = False
                 notes.append("要人確認:段2 3人めの読みで決めた値がある")
+            elif ys == "genten":
+                good = False
+                notes.append("要人確認:段2 2人の読みと原典の文字が違う（原典の文字の字を採った）")
             if "〓" in value:
                 good = False
                 notes.append("要人確認:段2 読めない字「〓」がある")
             if good:
                 notes.append("段1 原典の文字と照らした" if r["doc"] in TEXT_DOCS else
                              "段1 は形と検算だけ（原典の文字の層を使えない）")
+            if (table, row) in rgm:
+                notes.append("。".join(rgm[(table, row)]))
             if (table, row) in sgm:
                 notes.append("要人確認:" + "。".join(sgm[(table, row)]))
             if table in ("senryaku1-sheet", "senryaku1-kpi", "senryaku1-bun"):
@@ -1169,8 +1247,10 @@ def senryaku1_check(root=ROOT, out=print, today=TODAY, list_path=None):
         out(f"  {t} {row}：{'・'.join(v)}")
     kinds = {}
     for x in sg:
-        kinds[x[0]] = kinds.get(x[0], 0) + 1
+        if x[0] != "rg":
+            kinds[x[0]] = kinds.get(x[0], 0) + 1
     out("照合の違い（行）：" + ("、".join(f"({k}) {n}" for k, n in sorted(kinds.items())) or "0"))
+    out(f"減らす指標の求め方と合う達成率 (rg)：{sum(1 for x in sg if x[0] == 'rg')} 行（違いではない。台帳の note に書く）")
     out("H4：" + "、".join(f"{d} p.{p}（{w}）" for (d, p), w in sorted(h4.items())))
     if list_path:
         _, L, unused = build_yomi(root)

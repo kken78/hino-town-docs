@@ -416,7 +416,8 @@ def merge_bun(doc, page, A, Bb, K):
             pairs = list(zip(ia, ib))
             for n, (i, j) in enumerate(pairs, 1):
                 line, note = merge_item(doc, page, A[i][2], Bb[j][2], PA, offa[i], PB, offb[j], K)
-                rows.append(dict(ran=r, head=A[i][1] if A[i][1] == Bb[j][1] else "", n=n, line=line, note=note))
+                rows.append(dict(ran=r, head=A[i][1] if A[i][1] == Bb[j][1] else "", n=n, line=line, note=note,
+                                 _g={"line": (A[i][2], Bb[j][2], line)}))
         else:
             more, who = (ia, "a") if len(ia) > len(ib) else (ib, "b")
             src = A if who == "a" else Bb
@@ -432,7 +433,9 @@ def merge_bun(doc, page, A, Bb, K):
                 pos = [map_pos(joined, line, c) for c in cuts] + [len(line)]
                 for n, i in enumerate(more, 1):
                     rows.append(dict(ran=r, head=src[i][1], n=n, line=line[pos[n - 1]:pos[n]],
-                                     note="。".join(x for x in (base, note) if x)))
+                                     note="。".join(x for x in (base, note) if x),
+                                     _g={"line": (line[pos[n - 1]:pos[n]], line[pos[n - 1]:pos[n]],
+                                                  line[pos[n - 1]:pos[n]])}))
             else:
                 for n, i in enumerate(more, 1):
                     rows.append(dict(ran=r, head=src[i][1], n=n, line="",
@@ -566,6 +569,247 @@ def kpi_kettei(K, doc, page, shihyo_n, nendo, col):
     return None
 
 
+# ---- 原典の文字の層を使える2冊の字の欄（13.18 の「原典の文字の層を使える2冊の字の欄」） ----
+# 字の欄は、原典の文字（data/text_raw/）の字を採る。2人の読みは、ページの原典の文字の中の所を決めるのに使う。
+# 空白は、原典の文字では決まらない（pdftotext は全角の空白の並びを半角の空白1つにする）ので、2人の読みの空白を使う。
+GENTEN_DOCS = ("hyoka-h27-senryaku-kensho-2", "hyoka-r2-senryaku-kensho")
+GENTEN_COLS = {"sheet": ("kihon", "name"), "kpi": ("shihyo", "mokuhyo_ji", "jisseki_ji", "tasseiritsu_ji", "tani"),
+               "bun": ("line",), "tantou": ("ji",)}
+GENTEN_FUZZY_MIN = 8      # これより短い字は、字の並びが同じ所だけで引く
+GENTEN_MATCH = 0.9        # 近い並びで引くとき、読みの字のうち原典の文字と同じ字の割合の下限
+
+
+def nmap(s):
+    """NFKC にし空白を除いた字と、字ごとのもとの位置"""
+    out, idx = [], []
+    for i, ch in enumerate(s or ""):
+        if ch.isspace():
+            continue
+        for x in nk(ch):
+            if not x.isspace():
+                out.append(x)
+                idx.append(i)
+    return "".join(out), idx
+
+
+def with_ws(t, r):
+    """原典の文字の字 t（空白なし）に、読み r の空白を、同じ所に入れる"""
+    tn, tidx = nmap(t)
+    rn, _ = nmap(r)
+    runs, k, cur = [], 0, ""
+    for ch in r:
+        if ch.isspace():
+            cur += ch
+            continue
+        if cur:
+            runs.append((k, cur))
+            cur = ""
+        k += len(nmap(ch)[0])
+    out = t
+    for k, run in sorted(runs, key=lambda x: -x[0]):
+        pt = map_pos(rn, tn, k)
+        pos = tidx[pt] if pt < len(tidx) else len(t)
+        out = out[:pos] + run + out[pos:]
+    return out
+
+
+class Genten:
+    def __init__(self, root):
+        self.root = root
+        self.c = {}
+
+    def page(self, doc, page):
+        k = (doc, int(page))
+        if k not in self.c:
+            if doc not in self.c:
+                path = os.path.join(self.root, "data", "text_raw", doc + ".txt")
+                with open(path, encoding="utf-8") as fp:
+                    self.c[doc] = fp.read().split("\f")
+            P = self.c[doc]
+            L = [x.strip() for x in P[int(page) - 1].split("\n")] if 1 <= int(page) <= len(P) else []
+            raw = "\n".join(L)
+            pn, idx = nmap(raw)
+            self.c[k] = (raw, pn, idx)
+        return self.c[k]
+
+    def chars(self, doc, page, span):
+        raw, pn, idx = self.page(doc, page)
+        i, j = span
+        return re.sub(r"\s+", "", raw[idx[i]:idx[j - 1] + 1])
+
+    def place(self, doc, page, cand, mae=""):
+        """読み cand の、ページの原典の文字の中の所（NFKC にし空白を除いた字の位置 (i, j)）と、決まらないときの理由"""
+        raw, pn, idx = self.page(doc, page)
+        cn, _ = nmap(cand)
+        mn, _ = nmap(mae)
+        if not cn:
+            return None, "読みの字が無い"
+        hits, s = [], 0
+        while True:
+            i = pn.find(mn + cn, s)
+            if i < 0:
+                break
+            hits.append((i + len(mn), i + len(mn) + len(cn)))
+            s = i + 1
+        if hits:
+            if len({self.chars(doc, page, h) for h in hits}) == 1:
+                return hits[0], ""
+            return None, "原典の文字に同じ字の並びが2か所以上あり、字の形が違う"
+        if len(cn) < GENTEN_FUZZY_MIN or mn:
+            return None, "原典の文字に同じ字の並びが無い"
+        m = difflib.SequenceMatcher(None, pn, cn, autojunk=False).find_longest_match(0, len(pn), 0, len(cn))
+        lo, hi = max(0, m.a - m.b - 20), min(len(pn), m.a + (len(cn) - m.b) + 20)
+        blocks = [b for b in difflib.SequenceMatcher(None, pn[lo:hi], cn, autojunk=False).get_matching_blocks() if b.size]
+        if not blocks or sum(b.size for b in blocks) < GENTEN_MATCH * len(cn):
+            return None, "原典の文字に近い字の並びが無い"
+        b0, b1 = blocks[0], blocks[-1]
+        i = max(0, lo + b0.a - b0.b)
+        j = min(len(pn), lo + b1.a + b1.size + (len(cn) - b1.b - b1.size))
+        return (i, j), ""
+
+    def ji(self, doc, page, a, b, maes=None):
+        """(原典の文字の字, 決まらないときの理由)"""
+        res, why = {}, ""
+        for who, v in (("a", a), ("b", b)):
+            if not v:
+                continue
+            pl = None
+            for mae in (maes or []) + [""]:
+                pl, why = self.place(doc, page, v, mae)
+                if pl:
+                    break
+            if pl:
+                res[who] = (pl, with_ws(self.chars(doc, page, pl), v))
+        if not res:
+            return None, why or "読みの字が無い"
+        if len({x[0] for x in res.values()}) > 1:
+            return None, "2人の読みが、原典の文字の別の所に当たる"
+        if len({x[1] for x in res.values()}) > 1:
+            return None, "2人の読みが空白だけで違う（空白は原典の文字では決まらない）"
+        return next(iter(res.values()))[1], ""
+
+
+def drop_notes(note, col):
+    """原典の文字の字を採った欄の、2人の読みの違いの注を除く"""
+    base = col[:-3] if col.endswith("_ji") else col
+    pats = [r"2人の読みが違う（.*?）。3人めの読みに無い。書いていない",
+            r"2人の読みが、全角と半角か、空白か、「・」で違う（a「.*?」、b「.*?」）。書いていない",
+            re.escape(base) + r" は2人の読みが違う（a「.*?」、b「.*?」）。書いていない"]
+    if col == "tani":
+        pats += [r"(mokuhyo|jisseki|tasseiritsu) の単位 は2人の読みが違う（a「.*?」、b「.*?」）。書いていない"]
+    for p in pats:
+        note = re.sub(p, "", note)
+    return "。".join(x for x in note.split("。") if x)
+
+
+def apply_genten(T, root, lst):
+    """原典の文字の層を使える2冊の字の欄を、原典の文字の字にする。返り値は欄ごとの数"""
+    G = Genten(root)
+    cnt = {}
+    for t, cols in GENTEN_COLS.items():
+        table = "senryaku1-" + t
+        for r in T[t]:
+            g = r.get("_g") or {}
+            if r["doc"] not in GENTEN_DOCS:
+                continue
+            for col in cols:
+                if col not in g:
+                    continue
+                a, b, merged = g[col][:3]
+                maes = g[col][3] if len(g[col]) > 3 else None
+                if not a and not b:
+                    continue
+                name = col[:-3] if col.endswith("_ji") else col
+                val, why = G.ji(r["doc"], r["page"], a, b, maes)
+                if val is None:
+                    cnt["kimaranai"] = cnt.get("kimaranai", 0) + 1
+                    r["note"] = "。".join(x for x in (r["note"], f"{name} は原典の文字で引けない（{why}）") if x)
+                    lst("原典の文字で引けない", r["doc"], r["page"], f"{table} {col}",
+                        f"{why}。a「{a}」、b「{b}」")
+                    continue
+                if val == merged:
+                    cnt["onaji"] = cnt.get("onaji", 0) + 1
+                    continue
+                r[col] = val
+                note = drop_notes(r["note"], col)
+                if "〓" not in val:
+                    note = "。".join(x for x in note.split("。") if x != "読めない字「〓」がある")
+                ya = a if a == b else ""
+                if ya and nz(ya) != nz(val):
+                    d = first_diff(ya, val)
+                    kind = "chigau"
+                    msg = f"{name} は原典の文字の字を採った（2人の読み「{d[0]}」、原典の文字「{d[1]}」。2人の読みと原典の文字が違う）"
+                elif ya:
+                    d = first_diff(ya, val)
+                    kind = "haba"
+                    msg = f"{name} は原典の文字の字にした（2人の読み「{d[0]}」、原典の文字「{d[1]}」。全角と半角・空白・「・」だけの違い）"
+                else:
+                    da, db = first_diff(a, val), first_diff(b, val)
+                    if nz(a) == nz(val) or nz(b) == nz(val):
+                        kind = "wakare-haba"
+                        msg = f"{name} は2人の読みが違う所（a「{da[0]}」、b「{db[0]}」）を原典の文字の字「{da[1] if a != val else db[1]}」で決めた"
+                    else:
+                        kind = "wakare-chigau"
+                        msg = f"{name} は原典の文字の字を採った（a「{da[0]}」、b「{db[0]}」、原典の文字「{da[1]}」。" \
+                              "2人の読みと原典の文字が違う）"
+                cnt[kind] = cnt.get(kind, 0) + 1
+                r["note"] = "。".join(x for x in (note, msg) if x)
+                if t == "kpi" and col.endswith("_ji") and RE_NUMONLY.match(val):
+                    lst("原典の文字で引けない", r["doc"], r["page"], f"{table} {col}", f"原典の文字の字「{val}」が数の字")
+    return cnt
+
+
+# ---- 文字の層の無い4冊の、直して読んだ字の確かめ（13.18 の「c3」） ----
+# 2人の読みが同じ字のうち、OCR の下書きと違う所の候補を、3人めが画像で1字ずつ確かめたもの（c/c3.tsv）。
+# 列は c1・c2 と同じ。a は2人の読みの字、b は OCR の下書きの字。basho は「<ran> <n>：mae「<前の字>」ato「<後ろの字>」」
+# （前の字と後ろの字は、表の項目の字のまま）。kettei が b・dochira-demo-nai で ji があれば、その字にする。
+C3_FILE = "c3.tsv"
+RE_C3_BASHO = re.compile(r"^(\S+) (\d+)：mae「(.*)」ato「(.*)」$", re.S)
+
+
+def c3_rows(yomi):
+    f = os.path.join(yomi.d, "c", C3_FILE)
+    if not os.path.exists(f):
+        return []
+    with open(f, encoding="utf-8", newline="") as fp:
+        out = []
+        for i, r in enumerate(csv.DictReader(fp, delimiter="\t", quoting=csv.QUOTE_NONE)):
+            r = {k: (v or "") for k, v in r.items()}
+            r["_file"], r["_gyo"] = f"c/{C3_FILE}", str(i + 2)
+            out.append(r)
+        return out
+
+
+def apply_c3(T, yomi, lst):
+    """返り値は kettei ごとの数"""
+    cnt = {}
+    rows = {(r["doc"], r["page"], r["ran"], r["n"]): r for r in T["bun"]}
+    for c in c3_rows(yomi):
+        m = RE_C3_BASHO.match(c["basho"])
+        r = rows.get((c["doc"], c["page"], m.group(1), m.group(2))) if m else None
+        if r is None:
+            lst("c を当てられない", c["doc"], c["page"], "", f"{c['_file']} の {c['_gyo']} 行：項目が無い")
+            continue
+        pat = m.group(3) + c["a"] + m.group(4)
+        if r["line"].count(pat) != 1:
+            lst("c を当てられない", c["doc"], c["page"], f"{r['ran']} {r['n']}",
+                f"{c['_file']} の {c['_gyo']} 行：「{pat}」が項目に1回だけでない")
+            continue
+        k = c["kettei"]
+        cnt[k] = cnt.get(k, 0) + 1
+        where = f"{c['_file']} の {c['_gyo']} 行"
+        if k in ("b", "dochira-demo-nai") and c["ji"]:
+            r["line"] = r["line"].replace(pat, m.group(3) + c["ji"] + m.group(4))
+            msg = f"2人の読みが同じ所（「{c['a']}」。OCR の下書きは「{c['b']}」）を、3人めの読みで画像の字「{c['ji']}」にした（{k}。{where}）"
+        elif k == "a":
+            msg = f"2人の読みが同じ所（「{c['a']}」）は、OCR の下書き（「{c['b']}」）と違うので画像で確かめ、2人の読みのとおりだった（{where}）"
+        else:
+            msg = f"2人の読みが同じ所（「{c['a']}」。OCR の下書きは「{c['b']}」）は、画像で確かめたが読めなかった（{k}。{where}）。" \
+                  "2人の読みのまま"
+        r["note"] = "。".join(x for x in (r["note"], msg) if x)
+    return cnt
+
+
 # ---- 起票 ----
 
 def note_diff(col, a, b):
@@ -600,6 +844,8 @@ def build(root):
                 else:
                     notes.append(note_diff(c, va, vb))
             if p == left:
+                row["_g"] = {c: (str(sa.get(c) or "").strip(), str(sb.get(c) or "").strip(), None)
+                             for c in ("kihon", "name")}
                 for c in ("kihon_no", "kihon", "no", "name"):
                     va, vb = nk(sa.get(c)).strip() if c in ("kihon_no", "no") else str(sa.get(c) or "").strip(), \
                         nk(sb.get(c)).strip() if c in ("kihon_no", "no") else str(sb.get(c) or "").strip()
@@ -655,7 +901,7 @@ def build(root):
                     notes.append(f"欄 {r_} は見出しの無い字（④か⑤の後で、見出しの前）")
             for x in brows:
                 T["bun"].append(dict(doc=doc, page=str(p), no=row["no"], ran=x["ran"], n=str(x["n"]), line=x["line"],
-                                     note=x["note"]))
+                                     note=x["note"], _g=x.get("_g", {})))
             # 担当部署
             ta, tb = canon_tantou(a), canon_tantou(b)
             if len(ta) != len(tb):
@@ -663,7 +909,8 @@ def build(root):
             else:
                 for n, (x, y) in enumerate(zip(ta, tb), 1):
                     T["tantou"].append(dict(doc=doc, page=str(p), n=str(n), ji=x if x == y else "",
-                                            note="" if x == y else note_diff("ji", x, y)))
+                                            note="" if x == y else note_diff("ji", x, y),
+                                            _g={"ji": (x, y, x if x == y else "")}))
             # KPI の見直し（平成28年度の報告書の右のページ）
             ma = canon_minaoshi(a, [x["shihyo"] for x in ka])
             mb = canon_minaoshi(b, [x["shihyo"] for x in kb])
@@ -672,6 +919,9 @@ def build(root):
                 T["minaoshi"] += mrows
                 for x in mnotes:
                     lst("KPI の見直しの欄", doc, p, "", x)
+            for c in ("kihon", "name"):
+                if row.get("_g", {}).get(c):
+                    row["_g"][c] = row["_g"][c][:2] + (row[c],)
             row["note"] = "。".join(notes)
             T["sheet"].append(row)
             T["kpi"] += krows
@@ -745,6 +995,8 @@ def build(root):
                 lst("片方だけが読んだ欄", doc, page, f"{kn}-{no} コメント",
                     f"一覧表の検証委員（懇話会）からのコメント。{'a' if xs else 'b'} だけが読んだ。表に入れていない")
     unused = [r for r in K.rows if (r["_file"], r["_gyo"]) not in K.used]
+    T["_c3"] = apply_c3(T, Y, lst)
+    T["_genten"] = apply_genten(T, root, lst)
     return T, L, unused
 
 
@@ -767,7 +1019,9 @@ def merge_kpi(doc, page, sheet, n, x, y, K):
         rn = []
         if not shihyo:
             rn.append(note_diff("shihyo", x["shihyo"], y["shihyo"]))
+        r["_g"] = {"shihyo": (x["shihyo"], y["shihyo"], shihyo)}
         units = []
+        uab = []
         for c in CELLS:
             va, vb = ra[c], rb[c]
             if va == vb:
@@ -787,8 +1041,11 @@ def merge_kpi(doc, page, sheet, n, x, y, K):
                     r[c] = v
                 else:
                     r[c + "_ji"] = v
+            if r[c + "_ji"] or (va and vb and not RE_NUMONLY.match(va) and not RE_NUMONLY.match(vb)):
+                r["_g"][c + "_ji"] = (va, vb, r[c + "_ji"])
             ua, ub = ra[c + "_u"], rb[c + "_u"]
             if ua or ub:
+                uab.append((c, ua, ub))
                 if ua == ub:
                     units.append((c, ua))
                 else:
@@ -805,6 +1062,13 @@ def merge_kpi(doc, page, sheet, n, x, y, K):
             r["tani"] = tani
         elif x["tani"] != y["tani"]:
             rn.append(note_diff("tani", x["tani"], y["tani"]))
+        # 原典の文字で単位の字を引くとき（13.18）：値の右に読んだ単位の字は、その値の数のすぐ後ろで引く
+        if uab:
+            c0 = next((u for u in uab if u[0] == "mokuhyo"), uab[0])
+            r["_g"]["tani"] = (c0[1], c0[2], r["tani"], [v for v in (ra[c0[0]], rb[c0[0]]) if v])
+        elif x["tani"] or y["tani"]:
+            r["_g"]["tani"] = (x["tani"], y["tani"], r["tani"],
+                               [v for c in CELLS for v in (ra[c], rb[c]) if v and RE_NUMONLY.match(v)])
         r["note"] = "。".join(rn)
         rows.append(r)
     # kazoe（13.18。指標名と単位の字だけで決める）

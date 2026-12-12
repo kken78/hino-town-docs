@@ -227,6 +227,19 @@ class TestParts(unittest.TestCase):
         self.assertFalse(k1.rate_ok("0", "3", "0.0%"))
         self.assertTrue(k1.rate_ok("1,300", "865", "66.5%"))
 
+    def test_rate_gyaku(self):
+        # 減らす指標の求め方（13.18 の (rg)）
+        self.assertEqual(k1.rate_gyaku("13", "15", "84.6%"), ["sa"])             # (目標×2−実績)÷目標
+        self.assertEqual(k1.rate_gyaku("0", "15", "0.0%"), ["gyaku"])             # 目標÷実績
+        self.assertIn("gyaku", k1.rate_gyaku("133", "128", "100.0%"))             # 100.0% で頭を打つ
+        self.assertIn("gyaku", k1.rate_gyaku("16", "0", "100.0%"))                # 実績が0
+        self.assertEqual(k1.rate_gyaku("12.9", "12.6", "98.0%"), [])
+        rows = [dict(shu="kijun", jisseki="32", mokuhyo=""), dict(shu="nendo", mokuhyo="30", jisseki="29"),
+                dict(shu="mokuhyochi", mokuhyo="25", jisseki="29")]
+        self.assertTrue(k1.herasu_of(rows)[0])
+        rows[0]["jisseki"] = "20"
+        self.assertFalse(k1.herasu_of(rows)[0])
+
     def test_ten1(self):
         self.assertEqual([k1.ten1_of(x) for x in ("100.0%", "99.9%", "58.3%", "9.9%", "0.0%", "122.2%")],
                          [10, 9, 5, 0, 0, 10])
@@ -348,6 +361,38 @@ class TestYomi(unittest.TestCase):
         line, note = y1.merge_item("d", 1, "１地区", "1地区", P, 0, P, 0, FakeK([]))
         self.assertEqual(line, "")
         self.assertIn("全角と半角", note)
+
+    def test_genten_ws(self):
+        # 原典の文字の字に、読みの空白を同じ所に入れる（13.18 の「原典の文字の層を使える2冊の字の欄」）
+        self.assertEqual(y1.with_ws("１会場４回開催参加者２６人", "1会場4回開催\u3000参加者26人"), "１会場４回開催\u3000参加者２６人")
+        self.assertEqual(y1.with_ws("目指ます。", "目指します。"), "目指ます。")
+        self.assertEqual(y1.nmap("７ ％")[0], "7%")
+
+    def test_drop_notes(self):
+        n = "mokuhyo は2人の読みが違う（a「-」、b「－」）。書いていない。jisseki は2人の読みが違う（a「1」、b「2」）。書いていない"
+        self.assertEqual(y1.drop_notes(n, "mokuhyo_ji"), "jisseki は2人の読みが違う（a「1」、b「2」）。書いていない")
+        n = "2人の読みが、全角と半角か、空白か、「・」で違う（a「１地」、b「1地」）。書いていない"
+        self.assertEqual(y1.drop_notes(n, "line"), "")
+
+    def test_apply_c3(self):
+        # 2人の読みが同じ所を、OCR の下書きとの違いの候補として画像で確かめたもの（13.18 の c3）
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "c"))
+            with open(os.path.join(d, "c", "c3.tsv"), "w", encoding="utf-8") as f:
+                f.write("doc\tpage\tbasho\ta\tb\tkettei\tji\triyu\n"
+                        "x\t1\tkadai 1：mae「づくりに」ato「めます」\t努\t務\tb\t務\t\n"
+                        "x\t1\tkadai 2：mae「地域内経済」ato「環の」\t循\t\ta\t循\t\n")
+            T = {"bun": [dict(doc="x", page="1", ran="kadai", n="1", line="基盤づくりに努めます。", note=""),
+                         dict(doc="x", page="1", ran="kadai", n="2", line="地域内経済循環の推進", note="")]}
+            L = []
+            cnt = y1.apply_c3(T, type("Y", (), {"d": d})(), lambda *a: L.append(a))
+            self.assertEqual(cnt, {"b": 1, "a": 1})
+            self.assertEqual(T["bun"][0]["line"], "基盤づくりに務めます。")
+            self.assertEqual(k1.yomi_status(T["bun"][0]["note"]), "c")
+            self.assertEqual(T["bun"][1]["line"], "地域内経済循環の推進")
+            self.assertEqual(k1.yomi_status(T["bun"][1]["note"]), "ok")
+            self.assertEqual(L, [])
 
     def test_minaoshi(self):
         a = {"bun": [{"ran": "（KPIの見直し内容）指標名 件数 見直した理由", "line": "理由。"},
