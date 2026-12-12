@@ -1,0 +1,258 @@
+{
+ "doc": "hyoka-h27-senryaku-kensho-2",
+ "page": 29,
+ "insatsu_page": "57",
+ "shurui": "シート",
+ "sheet": {
+  "kihon_no": "3",
+  "kihon": "結婚・出産・子育ての希望をみんなで支えてかなえる",
+  "no": "7",
+  "name": "ファミリーサポートセンターの整備",
+  "kekka": "C"
+ },
+ "kpi": [
+  {
+   "shihyo_n": 1,
+   "shihyo": "ファミリーサポートセンターの整備数",
+   "tani": "ヶ所",
+   "gyo": [
+    {
+     "shu": "基準値（H26）",
+     "nendo": "H26",
+     "mokuhyo": "",
+     "jisseki": "0",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H27",
+     "nendo": "H27",
+     "mokuhyo": "0",
+     "jisseki": "0",
+     "tasseiritsu": "0.0%"
+    },
+    {
+     "shu": "H28",
+     "nendo": "H28",
+     "mokuhyo": "1",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H29",
+     "nendo": "H29",
+     "mokuhyo": "1",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H30",
+     "nendo": "H30",
+     "mokuhyo": "1",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H31",
+     "nendo": "H31",
+     "mokuhyo": "1",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標値（H31）",
+     "nendo": "H31",
+     "mokuhyo": "1",
+     "jisseki": "0",
+     "tasseiritsu": "0.0%"
+    }
+   ]
+  },
+  {
+   "shihyo_n": 2,
+   "shihyo": "提供登録会員数",
+   "tani": "人",
+   "gyo": [
+    {
+     "shu": "基準値（H26）",
+     "nendo": "H26",
+     "mokuhyo": "",
+     "jisseki": "0",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H27",
+     "nendo": "H27",
+     "mokuhyo": "0",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H28",
+     "nendo": "H28",
+     "mokuhyo": "10",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H29",
+     "nendo": "H29",
+     "mokuhyo": "15",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H30",
+     "nendo": "H30",
+     "mokuhyo": "20",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H31",
+     "nendo": "H31",
+     "mokuhyo": "30",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標値（H31）",
+     "nendo": "H31",
+     "mokuhyo": "30",
+     "jisseki": "",
+     "tasseiritsu": ""
+    }
+   ]
+  },
+  {
+   "shihyo_n": 3,
+   "shihyo": "依頼登録会員数",
+   "tani": "人",
+   "gyo": [
+    {
+     "shu": "基準値（H26）",
+     "nendo": "H26",
+     "mokuhyo": "",
+     "jisseki": "0",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H27",
+     "nendo": "H27",
+     "mokuhyo": "0",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H28",
+     "nendo": "H28",
+     "mokuhyo": "20",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H29",
+     "nendo": "H29",
+     "mokuhyo": "30",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H30",
+     "nendo": "H30",
+     "mokuhyo": "50",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H31",
+     "nendo": "H31",
+     "mokuhyo": "100",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標値（H31）",
+     "nendo": "H31",
+     "mokuhyo": "100",
+     "jisseki": "",
+     "tasseiritsu": ""
+    }
+   ]
+  }
+ ],
+ "bun": [
+  {
+   "ran": "施策内容",
+   "n": 1,
+   "line": "保護者の都合により、一時的に家庭で保育できない場合の支援としてファミリーサポートセンターを整備します。"
+  },
+  {
+   "ran": "②",
+   "n": 1,
+   "line": "児童の預かりを受けたい者と当該支援を行いたい者との相互援助活動の支援を行うセンター、ファミリーサポートセンターの設立に向けた準備を実施しました。"
+  },
+  {
+   "ran": "③",
+   "n": 1,
+   "line": "ファミリーサポートセンターを設立し支援のための運営方法・体制を確立します。"
+  },
+  {
+   "ran": "《実施していること》",
+   "n": 1,
+   "line": "ファミリーサポート事業の説明と児童の預かりを受けたい会員と支援を行う協力会員の登録を進め協力会員の資格研修を行いました。"
+  },
+  {
+   "ran": "《実施していること》",
+   "n": 2,
+   "line": "ファミリーサポートセンター設立のため事務所の開設準備を行いました。"
+  },
+  {
+   "ran": "《実施できていないこと》",
+   "n": 1,
+   "line": "具体的な支援活動は平成２８年度から実施となります。"
+  },
+  {
+   "ran": "《実施が困難なこと》",
+   "n": 1,
+   "line": "特にありません。"
+  },
+  {
+   "ran": "《基本目標、基本的方向を踏まえて》",
+   "n": 1,
+   "line": "ファミリーサポートセンター支援活動の運営確立を図ります。"
+  },
+  {
+   "ran": "《今後の課題》",
+   "n": 1,
+   "line": "会員の登録を進めていく上で個人情報の取り扱い、実際に活動する内容の確立は平成２８年度からとなります。"
+  },
+  {
+   "ran": "コメント",
+   "n": 1,
+   "line": "ファミリーサポートセンターの運営については、ニーズを把握するとともに、地域とのつながり方を検討し、取り組みを進めてください。"
+  }
+ ],
+ "tantou": [
+  {
+   "n": 1,
+   "ji": "福祉課"
+  },
+  {
+   "n": 2,
+   "ji": "福祉課"
+  },
+  {
+   "n": 3,
+   "ji": "福祉課"
+  }
+ ],
+ "ichiran": [],
+ "midashi": [
+  "日野町くらし安心ひとづくり総合戦略　施策検証シート"
+ ],
+ "memo": [
+  "KPI の mokuhyo・jisseki は数の字だけを書き、単位の字は tani に書いた。基準値の行は jisseki に基準値の数を書いた（基準値の単位は memo）。項目の line は最初の「・」を付けない。基本目標の説明の欄と基本的方向の欄の字は書いていない",
+  "指標2・3 は実績と達成率の欄が網掛けで字が無い（H27 と目標値（H31）の行も空）",
+  "②は「・」の無い文"
+ ]
+}

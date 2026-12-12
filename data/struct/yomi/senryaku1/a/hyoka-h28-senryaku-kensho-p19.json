@@ -1,0 +1,74 @@
+{
+ "doc": "hyoka-h28-senryaku-kensho",
+ "page": 19,
+ "insatsu_page": "17",
+ "shurui": "そのほか",
+ "sheet": {},
+ "kpi": [
+  {
+   "shihyo_n": 1,
+   "shihyo": "人と人（複数の地域コミュニティ）をつなぐ場の創出",
+   "tani": "ヶ所",
+   "gyo": [
+    {
+     "shu": "基準値（H26）",
+     "nendo": "基準値（H26）",
+     "mokuhyo": "",
+     "jisseki": "0 ヶ所",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H27",
+     "nendo": "H27",
+     "mokuhyo": "0 ヶ所",
+     "jisseki": "2 ヶ所",
+     "tasseiritsu": "100.0%"
+    },
+    {
+     "shu": "H28",
+     "nendo": "H28",
+     "mokuhyo": "5 ヶ所",
+     "jisseki": "5 ヶ所",
+     "tasseiritsu": "100.0%"
+    },
+    {
+     "shu": "H29",
+     "nendo": "H29",
+     "mokuhyo": "10 ヶ所",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H30",
+     "nendo": "H30",
+     "mokuhyo": "15 ヶ所",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H31",
+     "nendo": "H31",
+     "mokuhyo": "20 ヶ所",
+     "jisseki": "",
+     "tasseiritsu": ""
+    }
+   ]
+  }
+ ],
+ "bun": [],
+ "tantou": [],
+ "ichiran": [],
+ "midashi": [
+  "日野町くらし安心ひとづくり総合戦略",
+  "基　本　目　標　別　検　証　結　果",
+  "基本目標（４）くらしやすい地域とつながり、安心して住み続けられるまちをつくる",
+  "重要業績評価指標（KPI）",
+  "講ずべき施策に関する基本的方向",
+  "施策の検証結果状況",
+  "基本目標に対するコメント"
+ ],
+ "memo": [
+  "基本目標別検証結果のページ（施策検証シートではない）。基本目標の KPI の表を kpi に全部書いた",
+  "単位の「ヶ」は小さい字（ヶ か ケ か画像では見分けにくい）"
+ ]
+}

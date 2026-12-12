@@ -1,0 +1,153 @@
+{
+ "doc": "hyoka-h28-senryaku-kensho",
+ "page": 18,
+ "insatsu_page": "16",
+ "shurui": "そのほか",
+ "sheet": {},
+ "kpi": [
+  {
+   "shihyo_n": 1,
+   "shihyo": "出生数（住民基本台帳）過去３年平均",
+   "tani": "人",
+   "gyo": [
+    {
+     "shu": "基準値（H26）",
+     "nendo": "",
+     "mokuhyo": "",
+     "mokuhyo_tani": "",
+     "jisseki": "180",
+     "jisseki_tani": "人（H24-H26）",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H27",
+     "mokuhyo": "179",
+     "mokuhyo_tani": "人（H25-H27）",
+     "jisseki": "174",
+     "jisseki_tani": "人（H25-H27）",
+     "tasseiritsu": "97.2%"
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H28",
+     "mokuhyo": "178",
+     "mokuhyo_tani": "人（H26-H28）",
+     "jisseki": "174",
+     "jisseki_tani": "人（H26-H28）",
+     "tasseiritsu": "97.8%"
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H29",
+     "mokuhyo": "177",
+     "mokuhyo_tani": "人（H27-H29）",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H30",
+     "mokuhyo": "176",
+     "mokuhyo_tani": "人（H28-H30）",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H31",
+     "mokuhyo": "175",
+     "mokuhyo_tani": "人（H29-H31）",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    }
+   ]
+  },
+  {
+   "shihyo_n": 2,
+   "shihyo": "合計特殊出生率",
+   "tani": "",
+   "gyo": [
+    {
+     "shu": "基準値（H26）",
+     "nendo": "",
+     "mokuhyo": "",
+     "mokuhyo_tani": "",
+     "jisseki": "1.59",
+     "jisseki_tani": "（H26独自推計）",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H27",
+     "mokuhyo": "1.59",
+     "mokuhyo_tani": "",
+     "jisseki": "1.44",
+     "jisseki_tani": "独自推計",
+     "tasseiritsu": "90.6%"
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H28",
+     "mokuhyo": "1.60",
+     "mokuhyo_tani": "",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H29",
+     "mokuhyo": "1.60",
+     "mokuhyo_tani": "",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H30",
+     "mokuhyo": "1.61",
+     "mokuhyo_tani": "",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "目標・実績・達成率",
+     "nendo": "H31",
+     "mokuhyo": "1.62",
+     "mokuhyo_tani": "",
+     "jisseki": "",
+     "jisseki_tani": "",
+     "tasseiritsu": ""
+    }
+   ]
+  }
+ ],
+ "bun": [],
+ "tantou": [],
+ "ichiran": [],
+ "midashi": [
+  "基本目標別の検証結果（指標と目標値の表を含む）",
+  "日野町くらし安心ひとづくり総合戦略",
+  "基 本 目 標 別 検 証 結 果",
+  "基本目標（３）結婚・出産・子育ての希望をみんなで支えてかなえる",
+  "重要業績評価指標（KPI）",
+  "指標名",
+  "基準値（H26）",
+  "講ずべき施策に関する基本的方向",
+  "施策の検証結果状況",
+  "基本目標に対するコメント"
+ ],
+ "memo": [
+  "指標と目標値の表（基本目標の重要業績評価指標）として行を書いた。目標・実績は数を mokuhyo・jisseki に、数の右の字を mokuhyo_tani・jisseki_tani に分けた。基準値の行は jisseki に基準値の数",
+  "小さい字の「.」と「,」は画像では見分けにくい。3桁ごとの区切りは「,」、小数は「.」として読んだ",
+  "括弧の全角・半角は画像で決めきれないので、全角で書いた",
+  "指標2の基準値の右の小さい字は「（H26独自推計）」と読んだ",
+  "指標2の H28 の実績と達成率の欄は空"
+ ]
+}

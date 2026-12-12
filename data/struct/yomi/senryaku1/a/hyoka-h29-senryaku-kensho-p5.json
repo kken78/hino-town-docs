@@ -1,0 +1,21 @@
+{
+ "doc": "hyoka-h29-senryaku-kensho",
+ "page": 5,
+ "insatsu_page": "3",
+ "shurui": "そのほか",
+ "sheet": {
+  "shurui_shosai": "本文（検証方法）"
+ },
+ "kpi": [],
+ "bun": [],
+ "tantou": [],
+ "ichiran": [],
+ "midashi": [
+  "1）施策の検証方法",
+  "2）施策の検証結果",
+  "【量的検証項目】・・・点数配分１０点"
+ ],
+ "memo": [
+  "点数配分の表（点数 10点〜0点 と KPIの達成度）と、量的検証結果の表（量S〜量D）がある。見出しの字だけを書いた"
+ ]
+}

@@ -1,0 +1,196 @@
+{
+ "doc": "hyoka-r2-senryaku-kensho",
+ "page": 15,
+ "insatsu_page": "12",
+ "shurui": "そのほか",
+ "sheet": {},
+ "kpi": [
+  {
+   "shihyo_n": "1",
+   "shihyo": "観光入込客数（年間）過去３年平均",
+   "tani": "人",
+   "gyo": [
+    {
+     "shu": "kijun",
+     "nendo": "基準値（H26）",
+     "mokuhyo": "",
+     "jisseki": "625,667",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H27",
+     "mokuhyo": "628,000",
+     "jisseki": "619,500",
+     "tasseiritsu": "98.6%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H28",
+     "mokuhyo": "629,500",
+     "jisseki": "595400",
+     "tasseiritsu": "94.6%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H29",
+     "mokuhyo": "631,000",
+     "jisseki": "569,166",
+     "tasseiritsu": "90.2%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H30",
+     "mokuhyo": "633,000",
+     "jisseki": "573,333",
+     "tasseiritsu": "90.6%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "R1",
+     "mokuhyo": "635,000",
+     "jisseki": "625,166",
+     "tasseiritsu": "98.5%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "R2",
+     "mokuhyo": "636,000",
+     "jisseki": "572,166",
+     "tasseiritsu": "90.0%"
+    }
+   ]
+  },
+  {
+   "shihyo_n": "2",
+   "shihyo": "転入者数（住民基本台帳）過去３年平均",
+   "tani": "人",
+   "gyo": [
+    {
+     "shu": "kijun",
+     "nendo": "基準値（H26）",
+     "mokuhyo": "",
+     "jisseki": "678",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H27",
+     "mokuhyo": "680",
+     "jisseki": "717",
+     "tasseiritsu": "100.0%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H28",
+     "mokuhyo": "690",
+     "jisseki": "713",
+     "tasseiritsu": "100.0%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H29",
+     "mokuhyo": "700",
+     "jisseki": "715",
+     "tasseiritsu": "100.0%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H30",
+     "mokuhyo": "715",
+     "jisseki": "696",
+     "tasseiritsu": "97.4%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "R1",
+     "mokuhyo": "730",
+     "jisseki": "765",
+     "tasseiritsu": "100.0%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "R2",
+     "mokuhyo": "740",
+     "jisseki": "778",
+     "tasseiritsu": "105.1%"
+    }
+   ]
+  },
+  {
+   "shihyo_n": "3",
+   "shihyo": "転出者数（住民基本台帳）過去３年平均",
+   "tani": "人",
+   "gyo": [
+    {
+     "shu": "kijun",
+     "nendo": "基準値（H26）",
+     "mokuhyo": "",
+     "jisseki": "806",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H27",
+     "mokuhyo": "800",
+     "jisseki": "843",
+     "tasseiritsu": "94.9%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H28",
+     "mokuhyo": "780",
+     "jisseki": "820",
+     "tasseiritsu": "95.1%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H29",
+     "mokuhyo": "760",
+     "jisseki": "801",
+     "tasseiritsu": "94.6%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H30",
+     "mokuhyo": "730",
+     "jisseki": "766",
+     "tasseiritsu": "95.3%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "R1",
+     "mokuhyo": "710",
+     "jisseki": "734",
+     "tasseiritsu": "96.7%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "R2",
+     "mokuhyo": "710",
+     "jisseki": "791",
+     "tasseiritsu": "89.8%"
+    }
+   ]
+  }
+ ],
+ "bun": [],
+ "tantou": [],
+ "ichiran": [],
+ "midashi": [
+  "基本目標別検証結果のページ",
+  "日野町くらし安心ひとづくり総合戦略",
+  "基本目標別検証結果",
+  "基本目標（２） 出会いと発見で人の流れを作る",
+  "重要業績評価指標（KPI）",
+  "講ずべき施策に関する基本的方向",
+  "施策の検証結果状況",
+  "基本目標に対するコメント"
+ ],
+ "memo": [
+  "基本目標の重要業績評価指標（KPI）の表は、指標と目標値の一覧として kpi に書いた（施策のKPIではない）。行の見出しは「目標」「実績」「達成率」、列が年度",
+  "単位の字は「人」のあとに期間の字がある：基準値は「人（H24-H26）」、年度の値は「人（H25-H27）」「人（H26-H28）」「人（H27-H29）」「人（H28-H30）」「人（H29-R1）」「人（H30-R2）」。tani は「人」とした",
+  "指標1の値の3桁ごとの区切りは「.」に見える（「628.000」「625.667」）。「,」として書いた。H28 の実績は区切りの無い「595400」",
+  "指標2の R2 の達成率は「105.1%」"
+ ]
+}

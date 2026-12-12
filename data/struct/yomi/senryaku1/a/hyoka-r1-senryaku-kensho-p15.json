@@ -1,0 +1,139 @@
+{
+ "doc": "hyoka-r1-senryaku-kensho",
+ "page": 15,
+ "insatsu_page": "13",
+ "shurui": "そのほか",
+ "sheet": {},
+ "kpi": [
+  {
+   "shihyo_n": 1,
+   "shihyo": "出生数（住民基本台帳）過去３年平均",
+   "tani": "人",
+   "gyo": [
+    {
+     "shu": "基準値(H26)",
+     "nendo": "",
+     "mokuhyo": "",
+     "jisseki": "180 人（H24-H26）",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H27",
+     "nendo": "H27",
+     "mokuhyo": "179 人（H25-H27）",
+     "jisseki": "174 人（H25-H27）",
+     "tasseiritsu": "97.2%"
+    },
+    {
+     "shu": "H28",
+     "nendo": "H28",
+     "mokuhyo": "178 人（H26-H28）",
+     "jisseki": "174 人（H26-H28）",
+     "tasseiritsu": "97.8%"
+    },
+    {
+     "shu": "H29",
+     "nendo": "H29",
+     "mokuhyo": "177 人（H27-H29）",
+     "jisseki": "159 人（H27-H29）",
+     "tasseiritsu": "89.8%"
+    },
+    {
+     "shu": "H30",
+     "nendo": "H30",
+     "mokuhyo": "176 人（H28-H30）",
+     "jisseki": "156 人（H28-H30）",
+     "tasseiritsu": "88.8%"
+    },
+    {
+     "shu": "R1",
+     "nendo": "R1",
+     "mokuhyo": "175 人（H29-R1）",
+     "jisseki": "160 人（H29-R1）",
+     "tasseiritsu": "91.4%"
+    },
+    {
+     "shu": "R2",
+     "nendo": "R2",
+     "mokuhyo": "176 人（H30-R2）",
+     "jisseki": "",
+     "tasseiritsu": ""
+    }
+   ]
+  },
+  {
+   "shihyo_n": 2,
+   "shihyo": "合計特殊出生率",
+   "tani": "",
+   "gyo": [
+    {
+     "shu": "基準値(H26)",
+     "nendo": "",
+     "mokuhyo": "",
+     "jisseki": "1.59 （H26〓〓〓〓",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H27",
+     "nendo": "H27",
+     "mokuhyo": "1.59",
+     "jisseki": "1.51",
+     "tasseiritsu": "95.0%"
+    },
+    {
+     "shu": "H28",
+     "nendo": "H28",
+     "mokuhyo": "1.60",
+     "jisseki": "1.48",
+     "tasseiritsu": "92.5%"
+    },
+    {
+     "shu": "H29",
+     "nendo": "H29",
+     "mokuhyo": "1.60",
+     "jisseki": "1.38",
+     "tasseiritsu": "86.3%"
+    },
+    {
+     "shu": "H30",
+     "nendo": "H30",
+     "mokuhyo": "1.61",
+     "jisseki": "1.58",
+     "tasseiritsu": "98.1%"
+    },
+    {
+     "shu": "R1",
+     "nendo": "R1",
+     "mokuhyo": "1.62",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "R2",
+     "nendo": "R2",
+     "mokuhyo": "1.64",
+     "jisseki": "",
+     "tasseiritsu": ""
+    }
+   ]
+  }
+ ],
+ "bun": [],
+ "tantou": [],
+ "ichiran": [],
+ "midashi": [
+  "基本目標別検証結果",
+  "基 本 目 標 別 検 証 結 果",
+  "基本目標 （３） 結婚・出産・子育ての希望をみんなで支えてかなえる",
+  "重要業績評価指標（KPI）",
+  "講ずべき施策に関する基本的方向",
+  "施策の検証結果状況",
+  "３．結婚・出産・子育ての希望をみんなで支えてかなえる",
+  "基本目標に対するコメント（まとめはP.88～P.89参照）"
+ ],
+ "memo": [
+  "基本目標の重要業績評価指標（KPI）の表。施策のシートではない。目標・実績は単位の字を含めて書いた",
+  "指標2 の基準値の右の小さな字は「(H26」のあとが読めない（〓）。終わりは「計)」に見えるが確かでない",
+  "施策の検証結果状況の表の数は書いていない"
+ ]
+}

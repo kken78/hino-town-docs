@@ -1,0 +1,124 @@
+{
+ "doc": "hyoka-h28-senryaku-kensho",
+ "page": 16,
+ "insatsu_page": "14",
+ "shurui": "そのほか",
+ "sheet": {},
+ "kpi": [
+  {
+   "shihyo_n": 1,
+   "shihyo": "創業件数",
+   "tani": "件（累計）",
+   "gyo": [
+    {
+     "shu": "基準値（H26）",
+     "nendo": "基準値（H26）",
+     "mokuhyo": "",
+     "jisseki": "0 件",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H27",
+     "nendo": "H27",
+     "mokuhyo": "3 件（累計）",
+     "jisseki": "1 件（累計）",
+     "tasseiritsu": "33.3%"
+    },
+    {
+     "shu": "H28",
+     "nendo": "H28",
+     "mokuhyo": "6 件（累計）",
+     "jisseki": "1 件（累計）",
+     "tasseiritsu": "16.7%"
+    },
+    {
+     "shu": "H29",
+     "nendo": "H29",
+     "mokuhyo": "9 件（累計）",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H30",
+     "nendo": "H30",
+     "mokuhyo": "12 件（累計）",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H31",
+     "nendo": "H31",
+     "mokuhyo": "15 件（累計）",
+     "jisseki": "",
+     "tasseiritsu": ""
+    }
+   ]
+  },
+  {
+   "shihyo_n": 2,
+   "shihyo": "町内企業への新規学卒就職者の町内在住者比率",
+   "tani": "%",
+   "gyo": [
+    {
+     "shu": "基準値（H26）",
+     "nendo": "基準値（H26）",
+     "mokuhyo": "",
+     "jisseki": "21.2 %",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H27",
+     "nendo": "H27",
+     "mokuhyo": "21.2 %",
+     "jisseki": "26.7 %",
+     "tasseiritsu": "125.9%"
+    },
+    {
+     "shu": "H28",
+     "nendo": "H28",
+     "mokuhyo": "23.0 %",
+     "jisseki": "18.7 %",
+     "tasseiritsu": "81.3%"
+    },
+    {
+     "shu": "H29",
+     "nendo": "H29",
+     "mokuhyo": "26.0 %",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H30",
+     "nendo": "H30",
+     "mokuhyo": "28.0 %",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H31",
+     "nendo": "H31",
+     "mokuhyo": "30.0 %",
+     "jisseki": "",
+     "tasseiritsu": ""
+    }
+   ]
+  }
+ ],
+ "bun": [],
+ "tantou": [],
+ "ichiran": [],
+ "midashi": [
+  "日野町くらし安心ひとづくり総合戦略",
+  "基　本　目　標　別　検　証　結　果",
+  "基本目標（１）まちのたからで雇用を創る",
+  "重要業績評価指標（KPI）",
+  "講ずべき施策に関する基本的方向",
+  "施策の検証結果状況",
+  "基本目標に対するコメント"
+ ],
+ "memo": [
+  "基本目標別検証結果のページ（施策検証シートではない）。基本目標の KPI の表（指標と目標値）があるので、kpi に行を全部書いた。施策の検証結果状況の表、グラフ、文の枠、基本目標に対するコメントの欄は見出しだけ",
+  "基準値の欄の見出しは画像では「基準値（H26）」",
+  "KPI の欄の値は、欄の字のまま（数と単位）を書いた"
+ ]
+}

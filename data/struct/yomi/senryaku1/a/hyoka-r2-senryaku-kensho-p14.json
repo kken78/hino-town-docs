@@ -1,0 +1,138 @@
+{
+ "doc": "hyoka-r2-senryaku-kensho",
+ "page": 14,
+ "insatsu_page": "11",
+ "shurui": "そのほか",
+ "sheet": {},
+ "kpi": [
+  {
+   "shihyo_n": "1",
+   "shihyo": "創業件数",
+   "tani": "件（累計）",
+   "gyo": [
+    {
+     "shu": "kijun",
+     "nendo": "基準値（H26）",
+     "mokuhyo": "",
+     "jisseki": "0",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H27",
+     "mokuhyo": "3",
+     "jisseki": "1",
+     "tasseiritsu": "33.3%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H28",
+     "mokuhyo": "6",
+     "jisseki": "1",
+     "tasseiritsu": "16.7%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H29",
+     "mokuhyo": "9",
+     "jisseki": "1",
+     "tasseiritsu": "11.1%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H30",
+     "mokuhyo": "12",
+     "jisseki": "2",
+     "tasseiritsu": "16.7%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "R1",
+     "mokuhyo": "15",
+     "jisseki": "4",
+     "tasseiritsu": "26.7%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "R2",
+     "mokuhyo": "15",
+     "jisseki": "5",
+     "tasseiritsu": "33.3%"
+    }
+   ]
+  },
+  {
+   "shihyo_n": "2",
+   "shihyo": "町内企業への新規学卒就職者の町内在住者比率",
+   "tani": "%",
+   "gyo": [
+    {
+     "shu": "kijun",
+     "nendo": "基準値（H26）",
+     "mokuhyo": "",
+     "jisseki": "21.2",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H27",
+     "mokuhyo": "21.2",
+     "jisseki": "26.7",
+     "tasseiritsu": "100.0%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H28",
+     "mokuhyo": "23.0",
+     "jisseki": "18.7",
+     "tasseiritsu": "81.3%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H29",
+     "mokuhyo": "26.0",
+     "jisseki": "10.0",
+     "tasseiritsu": "38.5%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "H30",
+     "mokuhyo": "28.0",
+     "jisseki": "23.9",
+     "tasseiritsu": "85.4%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "R1",
+     "mokuhyo": "30.0",
+     "jisseki": "25.6",
+     "tasseiritsu": "85.3%"
+    },
+    {
+     "shu": "nendo",
+     "nendo": "R2",
+     "mokuhyo": "30.0",
+     "jisseki": "18.8",
+     "tasseiritsu": "62.7%"
+    }
+   ]
+  }
+ ],
+ "bun": [],
+ "tantou": [],
+ "ichiran": [],
+ "midashi": [
+  "基本目標別検証結果のページ",
+  "日野町くらし安心ひとづくり総合戦略",
+  "基本目標別検証結果",
+  "基本目標（１） まちのたからで雇用を創る",
+  "重要業績評価指標（KPI）",
+  "講ずべき施策に関する基本的方向",
+  "施策の検証結果状況",
+  "基本目標に対するコメント"
+ ],
+ "memo": [
+  "基本目標の重要業績評価指標（KPI）の表は、指標と目標値の一覧として kpi に書いた（施策のKPIではない）。行の見出しは「目標」「実績」「達成率」、列が年度",
+  "指標1の基準値の単位は「件」、年度の値は「件（累計）」"
+ ]
+}

@@ -1,0 +1,123 @@
+{
+ "doc": "hyoka-h27-senryaku-kensho",
+ "page": 21,
+ "insatsu_page": "18",
+ "shurui": "そのほか",
+ "sheet": {},
+ "kpi": [
+  {
+   "shihyo_n": 1,
+   "shihyo": "出生数（住民基本台帳）過去３年平均",
+   "tani": "",
+   "gyo": [
+    {
+     "shu": "基準値（H26）",
+     "nendo": "H26",
+     "mokuhyo": "",
+     "jisseki": "180 人（H24-H26）",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H27",
+     "nendo": "H27",
+     "mokuhyo": "179 人（H25-H27）",
+     "jisseki": "174 人（H25-H27）",
+     "tasseiritsu": "97.2%"
+    },
+    {
+     "shu": "H28",
+     "nendo": "H28",
+     "mokuhyo": "178 人（H26-H28）",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H29",
+     "nendo": "H29",
+     "mokuhyo": "177 人（H27-H29）",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H30",
+     "nendo": "H30",
+     "mokuhyo": "176 人（H28-H30）",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H31",
+     "nendo": "H31",
+     "mokuhyo": "175 人（H29-H31）",
+     "jisseki": "",
+     "tasseiritsu": ""
+    }
+   ]
+  },
+  {
+   "shihyo_n": 2,
+   "shihyo": "合計特殊出生率",
+   "tani": "",
+   "gyo": [
+    {
+     "shu": "基準値（H26）",
+     "nendo": "H26",
+     "mokuhyo": "",
+     "jisseki": "1.59 （H26独自推計）",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H27",
+     "nendo": "H27",
+     "mokuhyo": "1.59",
+     "jisseki": "1.44 独自推計",
+     "tasseiritsu": "90.6%"
+    },
+    {
+     "shu": "H28",
+     "nendo": "H28",
+     "mokuhyo": "1.60",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H29",
+     "nendo": "H29",
+     "mokuhyo": "1.60",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H30",
+     "nendo": "H30",
+     "mokuhyo": "1.61",
+     "jisseki": "",
+     "tasseiritsu": ""
+    },
+    {
+     "shu": "H31",
+     "nendo": "H31",
+     "mokuhyo": "1.62",
+     "jisseki": "",
+     "tasseiritsu": ""
+    }
+   ]
+  }
+ ],
+ "bun": [],
+ "tantou": [],
+ "ichiran": [],
+ "midashi": [
+  "日野町くらし安心ひとづくり総合戦略　基本目標別検証結果",
+  "基本目標（３）結婚・出産・子育ての希望をみんなで支えてかなえる",
+  "重要業績評価指標（KPI）",
+  "講ずべき施策に関する基本的方向",
+  "施策の検証結果状況",
+  "（円グラフ）",
+  "基本目標に対するコメント"
+ ],
+ "memo": [
+  "基本目標別検証結果のページ。KPI の表は欄の字をそのまま mokuhyo・jisseki に書いた（数と単位を分けていない。tani は空）",
+  "合計特殊出生率の基準値の「（H26独自推計）」は小さい字で数の右上にある。括弧の全角・半角は確かめきれない"
+ ]
+}
