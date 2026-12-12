@@ -394,6 +394,52 @@ class TestYomi(unittest.TestCase):
             self.assertEqual(k1.yomi_status(T["bun"][1]["note"]), "ok")
             self.assertEqual(L, [])
 
+    def test_f_c5(self):
+        # 読み手 f の直さずに写す読みと表の字を比べ、c/c5.tsv で決めた所を当てる（13.18）
+        import json
+        import tempfile
+        doc = "hyoka-h29-senryaku-kensho-2"
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "c"))
+            os.makedirs(os.path.join(d, "f"))
+            with open(os.path.join(d, "f", f"{doc}-p4.json"), "w", encoding="utf-8") as f:
+                json.dump(dict(doc=doc, page=4, shurui="シート", name="施策A", shihyo=["指標｜人(累計)"],
+                               tantou=["商工観光課"],
+                               bun=[dict(ran="⑤《今後の課題》", n=1, line="誘致に務めます。"),
+                                    dict(ran="⑤《今後の課題》", n=2, line="同じ字の項目"),
+                                    dict(ran="コメント", n=1, line="まちの〓")]), f, ensure_ascii=False)
+            with open(os.path.join(d, "c", "c5.tsv"), "w", encoding="utf-8") as f:
+                f.write("doc\tpage\tbasho\ta\tb\tkettei\tji\triyu\n"
+                        f"{doc}\t4\tkadai：mae「誘致に」ato「めます」\t努\t務\tb\t務\t\n"
+                        f"{doc}\t4\tcomment：mae「まちの」ato「」\t人\t〓\tyomenai\t\t\n"
+                        f"{doc}\t4\ttani 1：mae「人」ato「累計）」\t（\t(\tmiwakerarenai\t\t\n")
+            T = {"sheet": [dict(doc=doc, page="4", sheet_page="4", name="施策A", note="")],
+                 "kpi": [dict(doc=doc, page="4", shihyo_n="1", shihyo="指標", shu="kijun", tani="人（累計）", note=""),
+                         dict(doc=doc, page="4", shihyo_n="1", shihyo="指標", shu="nendo", tani="人（累計）", note="")],
+                 "tantou": [dict(doc=doc, page="4", n="1", ji="商工観光課", note="")],
+                 "bun": [dict(doc=doc, page="4", ran="kadai", n="1", line="誘致に努めます。", note=""),
+                         dict(doc=doc, page="4", ran="kadai", n="2", line="同じ字の項目", note=""),
+                         dict(doc=doc, page="4", ran="comment", n="1", line="まちの人", note="")]}
+            Yd = y1.Yomi(d)
+            Yd.d = d
+            D, cnt, bad = y1.f_hikaku(T, Yd)
+            self.assertEqual([(x["ran"], x["a"], x["b"]) for x in D],
+                             [("tani 1", "（", "("), ("tani 1", "）", ")"), ("comment", "人", "〓"), ("kadai", "努", "務")])
+            self.assertEqual(bad, [])
+            self.assertEqual(T["bun"][1]["note"], "f の読みとも同じ")
+            self.assertEqual(T["bun"][0]["note"], "")
+            self.assertEqual(T["tantou"][0]["note"], "f の読みとも同じ")
+            self.assertEqual(T["sheet"][0]["note"], "name は f の読みとも同じ")
+            L = []
+            cnt = y1.apply_c5(T, Yd, lambda *a: L.append(a))
+            self.assertEqual(L, [])
+            self.assertEqual(cnt, {"b": 1, "yomenai": 1, "miwakerarenai": 1})
+            self.assertEqual(T["bun"][0]["line"], "誘致に務めます。")
+            self.assertEqual(k1.yomi_status(T["bun"][0]["note"]), "c5")
+            self.assertEqual(T["bun"][2]["line"], "まちの人")
+            self.assertEqual(k1.yomi_status(T["bun"][2]["note"]), "c5-kimaranai")
+            self.assertTrue(all(k1.yomi_status(r["note"]) == "c5-kimaranai" for r in T["kpi"]))
+
     def test_c4_ws(self):
         K = FakeK([])
         K.c4 = [dict(_kind="ws", doc="x", page="1", _ran="jokyo", _mae="組織地区", _ato="1地区", a="\u3000\u3000",

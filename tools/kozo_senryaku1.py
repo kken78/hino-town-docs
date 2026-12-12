@@ -700,6 +700,8 @@ def build_text(root):
 # ---- 画像の読みからの起票（13.18 の「起票」） ----
 
 C3_CNT = {}       # 最後の build_yomi で、c/c3.tsv の行を当てた数（kettei ごと）
+C5_CNT = {}       # 最後の build_yomi で、c/c5.tsv の行を当てた数（kettei ごと）
+F_HIKAKU = {}     # 最後の build_yomi で、表の字と読み手 f の字を比べた結果
 GENTEN_CNT = {}   # 最後の build_yomi で、原典の文字の層を使える2冊の字の欄を原典の文字で引いた数（種類ごと）
 
 
@@ -710,6 +712,11 @@ def build_yomi(root):
     GENTEN_CNT.update(T.get("_genten", {}))
     C3_CNT.clear()
     C3_CNT.update(T.get("_c3", {}))
+    C5_CNT.clear()
+    C5_CNT.update(T.get("_c5", {}))
+    F_HIKAKU.clear()
+    if "_f" in T:
+        F_HIKAKU.update(D=T["_f"][0], cnt=T["_f"][1], bad=T["_f"][2])
     out = {"senryaku1-sheet": T["sheet"], "senryaku1-kpi": T["kpi"], "senryaku1-bun": T["bun"],
            "senryaku1-tantou": T["tantou"], "senryaku1-ichiran": T["ichiran"],
            "senryaku1-ichiran-comment": T["comment"], "senryaku1-minaoshi": T["minaoshi"]}
@@ -734,6 +741,10 @@ def kian(root=ROOT, out=print):
     out("文字の層の無い4冊で、2人の読みが同じ所を画像で確かめた行（c/c3.tsv）：" +
         ("、".join(f"{k} {n}" for k, n in sorted(C3_CNT.items())) or "0"))
     out(f"2回めの読みの分かれた所と空白の決め方（c/c4.tsv）：当てた行 {len(Y.C4_USED)}")
+    fd, fc, fb = F_HIKAKU.get("D", []), F_HIKAKU.get("cnt", {}), F_HIKAKU.get("bad", [])
+    out(f"文字の層の無い4冊の、読み手 f の読みと表の字の違う所：{len(fd)}（全角と半角だけ {sum(1 for x in fd if x['haba'])}）、"
+        f"比べられない所 {len(fb)}。画像で決めた行（c/c5.tsv）：" +
+        ("、".join(f"{k} {n}" for k, n in sorted(C5_CNT.items())) or "0"))
     out(f"3人めの読みのうち、表の値に当てなかった行：{len(unused)}（片方だけが読んだ欄、KPI の見直しの欄の形の違い、"
         "2人が同じ字を読んだ所の確かめなど）")
     return 0, dict(tables=T, ichiran=L, unused=unused)
@@ -795,12 +806,17 @@ def load_all(root):
 
 def yomi_status(note):
     """行の note から、読みの状態。'empty'（2人の読みが違って書いていない値がある。起票の道具が「書いていない」と書く）、
-    'c'（3人めの読みで決めた値がある）、'genten'（原典の文字の層を使える2冊で、2人の読みがそろって原典の文字と違い、
+    'c'（3人めの読みで決めた値がある）、'c5'（読み手 f の字と違う所を c/c5.tsv で画像の字にした値がある）、
+    'c5-kimaranai'（読み手 f の字と違う所を画像で決められなかった）、'genten'（原典の文字の層を使える2冊で、2人の読みがそろって原典の文字と違い、
     原典の文字の字を採った）、'ok'"""
     if "書いていない" in note:
         return "empty"
     if "3人めの読みで" in note or "2人とも読めなかった所" in note or "画像で確かめたが読めなかった" in note:
         return "c"
+    if "c/c5.tsv" in note and ("（b。c/c5.tsv" in note or "（dochira-demo-nai。c/c5.tsv" in note):
+        return "c5"
+    if "（yomenai。c/c5.tsv" in note or "（miwakerarenai。c/c5.tsv" in note:
+        return "c5-kimaranai"
     if "2人の読みと原典の文字が違う" in note:
         return "genten"
     return "ok"
@@ -1195,12 +1211,22 @@ def audit(T, fails, sg, old_ledger, today=TODAY):
             elif ys == "genten":
                 good = False
                 notes.append("要人確認:段2 2人の読みと原典の文字が違う（原典の文字の字を採った）")
+            elif ys == "c5":
+                good = False
+                notes.append("要人確認:段2 読み手 f の字と違う所を画像で決めた値がある")
+            elif ys == "c5-kimaranai":
+                good = False
+                notes.append("要人確認:段2 読み手 f の字と違う所を画像で決められなかった（表の字のまま）")
             if "〓" in value:
                 good = False
                 notes.append("要人確認:段2 読めない字「〓」がある")
             if good:
                 notes.append("段1 原典の文字と照らした" if r["doc"] in TEXT_DOCS else
                              "段1 は形と検算だけ（原典の文字の層を使えない）")
+                fo = [x for x in ("name は f の読みとも同じ", "shihyo・tani は f の読みとも同じ", "f の読みとも同じ")
+                      if x in r.get("note", "")]
+                if fo:
+                    notes.append(fo[0])
             if (table, row) in rgm:
                 notes.append("。".join(rgm[(table, row)]))
             if (table, row) in sgm:
@@ -1270,6 +1296,10 @@ def senryaku1_check(root=ROOT, out=print, today=TODAY, list_path=None):
                 elif yomi_status(r.get("note", "")) == "c":
                     lst.append(dict(kind="3人めの読みで決めた", doc=r["doc"], page=r["page"], table=name, row=f(r),
                                     where="", note=r["note"]))
+                elif yomi_status(r.get("note", "")) in ("c5", "c5-kimaranai"):
+                    lst.append(dict(kind="読み手 f の字と違う所を画像で決めた" if yomi_status(r["note"]) == "c5"
+                                    else "読み手 f の字と違う所を画像で決められなかった", doc=r["doc"], page=r["page"],
+                                    table=name, row=f(r), where="", note=r["note"]))
         for (t, row), v in sorted(fails.items()):
             doc, page = row.split("/")[:2]
             if t in ("senryaku1-ichiran", "senryaku1-ichiran-comment"):
