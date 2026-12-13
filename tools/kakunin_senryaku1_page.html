@@ -28,7 +28,7 @@ main{max-width:1200px;margin:0 auto;padding:12px}
 .pt h3 b{color:#1a1a1a}
 .crop{display:block;max-width:100%;height:auto;border:1px solid #ccd;background:#fff;margin:4px 0}
 .c .crop{max-height:120px;width:auto;margin:0}
-.c .cw{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:4px 14px;align-items:start}
+.c .cw{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:flex-start}.c .cw>*{min-width:0;max-width:100%}.c .cw>*:first-child{flex:0 0 auto}.c .cw>*:last-child{flex:1 1 320px;min-width:min(320px,100%)}
 .c .pt{padding:6px 10px}
 .pt.c{padding:6px 10px;margin:0 0 6px}
 .c .line{font-size:17px;margin:2px 0}
@@ -64,7 +64,7 @@ main{max-width:1200px;margin:0 auto;padding:12px}
 .rowfix textarea{width:100%;min-height:44px}
 h4{font-size:15px;margin:10px 0 2px}
 .hide{display:none}
-@media (max-width:700px){.c .cw{grid-template-columns:1fr}}
+
 @media (max-width:900px){.sw{grid-template-columns:1fr}.sw .pimgs{position:static}header{position:static}}
 </style>
 </head>
