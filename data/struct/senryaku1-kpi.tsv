@@ -813,8 +813,8 @@ hyoka-h28-senryaku-kensho-2	50	14	1	学習支援教室を開催する会場数	n
 hyoka-h28-senryaku-kensho-2	50	14	1	学習支援教室を開催する会場数	nendo	H30	7						ヶ所	kimaranai	shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-2	50	14	1	学習支援教室を開催する会場数	nendo	H31	7						ヶ所	kimaranai	shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-2	50	14	1	学習支援教室を開催する会場数	mokuhyochi	目標値（H31）	7	4	57.1%				ヶ所	kimaranai	shihyo・tani は f の読みとも同じ
-hyoka-h28-senryaku-kensho-2	51	15	1		kijun	基準値（H26）		4					人	kimaranai	shihyo は2人の読みが違う（a「奨学金の貸与人数」、b「奨学会の貸与人数」）。書いていない。kazoe：字で決まらない
-hyoka-h28-senryaku-kensho-2	51	15	1		nendo	H27	6	6	100.0%				人	kimaranai	shihyo は2人の読みが違う（a「奨学金の貸与人数」、b「奨学会の貸与人数」）。書いていない
+hyoka-h28-senryaku-kensho-2	51	15	1	奨学金の貸与人数	kijun	基準値（H26）		4					人	kimaranai	shihyo は2人の読みが違う（a「奨学金の貸与人数」、b「奨学会の貸与人数」）。書いていない。kazoe：字で決まらない。人が画像で決めた字（yomi/senryaku1/hito.tsv の 25 行）
+hyoka-h28-senryaku-kensho-2	51	15	1	奨学金の貸与人数	nendo	H27	6	6	100.0%				人	kimaranai	shihyo は2人の読みが違う（a「奨学金の貸与人数」、b「奨学会の貸与人数」）。書いていない。人が画像で決めた字（yomi/senryaku1/hito.tsv の 26 行）
 hyoka-h28-senryaku-kensho-2	52	15	1	奨学金の貸与人数	kijun	基準値（H26）		4					人	kimaranai	kazoe：字で決まらない。shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-2	52	15	1	奨学金の貸与人数	nendo	H28	8	3	37.5%				人	kimaranai	shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-2	52	15	1	奨学金の貸与人数	nendo	H29	10						人	kimaranai	shihyo・tani は f の読みとも同じ
