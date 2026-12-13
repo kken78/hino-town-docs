@@ -67,6 +67,26 @@ def copy_root():
     return d
 
 
+def make_need(root):
+    """写しの台帳で、所が1つだけ（字の欄・決めた字あり・抜き取りのシートの外）の行を1つ、checked を空にする。
+    人の確認を取り込んだあとの台帳には checked が空の行が無いので、取り込みを試すために作る"""
+    T = K.load_all(root)
+    ledger = K.load_ledger(root)
+    pts, _ = B.build_points(root, T, ledger)
+    items, _, _ = KK.scope(root)
+    h4 = {it["a"]["key"] for it in items if it["h4"]}
+    lk = {(a["table"], a["row"]): a for a in ledger}
+    if any(a["checked"] != "✓" for a in ledger):
+        return
+    p = next(p for p in pts if len(p["targets"]) == 1 and not p.get("zenhan") and p["cur"] and p["targets"][0][2] == "line"
+             and lk[p["targets"][0][:2]]["key"] not in h4
+             and sum(1 for q in pts for t in q["targets"] if t[:2] == p["targets"][0][:2]) == 1)
+    a = lk[p["targets"][0][:2]]
+    a.update(checked="", reviewer="", note=a["note"] + "。要人確認:試し")
+    import kozo
+    kozo.write_table(K.ledger_path(root), kozo.AUDIT_COLS, ledger)
+
+
 class Basho(unittest.TestCase):
     """読みの分かれた所（kakunin_senryaku1_basho.py）"""
 
@@ -178,6 +198,7 @@ class TorikumiForm2(unittest.TestCase):
 
     def setUp(self):
         self.root = copy_root()
+        make_need(self.root)
 
     def tearDown(self):
         shutil.rmtree(self.root)
@@ -262,6 +283,7 @@ class Atsukai(unittest.TestCase):
 
     def setUp(self):
         self.root = copy_root()
+        make_need(self.root)
 
     def tearDown(self):
         shutil.rmtree(self.root)
