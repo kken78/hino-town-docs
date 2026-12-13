@@ -813,8 +813,8 @@ hyoka-h28-senryaku-kensho-2	50	14	1	学習支援教室を開催する会場数	n
 hyoka-h28-senryaku-kensho-2	50	14	1	学習支援教室を開催する会場数	nendo	H30	7						ヶ所	kimaranai	shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-2	50	14	1	学習支援教室を開催する会場数	nendo	H31	7						ヶ所	kimaranai	shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-2	50	14	1	学習支援教室を開催する会場数	mokuhyochi	目標値（H31）	7	4	57.1%				ヶ所	kimaranai	shihyo・tani は f の読みとも同じ
-hyoka-h28-senryaku-kensho-2	51	15	1		kijun	基準値（H26）		4					人	kimaranai	shihyo は2人の読みが違う（a「奨学金の貸与人数」、b「奨学会の貸与人数」）。書いていない。kazoe：字で決まらない
-hyoka-h28-senryaku-kensho-2	51	15	1		nendo	H27	6	6	100.0%				人	kimaranai	shihyo は2人の読みが違う（a「奨学金の貸与人数」、b「奨学会の貸与人数」）。書いていない
+hyoka-h28-senryaku-kensho-2	51	15	1	奨学金の貸与人数	kijun	基準値（H26）		4					人	kimaranai	shihyo は2人の読みが違う（a「奨学金の貸与人数」、b「奨学会の貸与人数」）。書いていない。kazoe：字で決まらない。人が画像で決めた字（yomi/senryaku1/hito.tsv の 25 行）
+hyoka-h28-senryaku-kensho-2	51	15	1	奨学金の貸与人数	nendo	H27	6	6	100.0%				人	kimaranai	shihyo は2人の読みが違う（a「奨学金の貸与人数」、b「奨学会の貸与人数」）。書いていない。人が画像で決めた字（yomi/senryaku1/hito.tsv の 26 行）
 hyoka-h28-senryaku-kensho-2	52	15	1	奨学金の貸与人数	kijun	基準値（H26）		4					人	kimaranai	kazoe：字で決まらない。shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-2	52	15	1	奨学金の貸与人数	nendo	H28	8	3	37.5%				人	kimaranai	shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-2	52	15	1	奨学金の貸与人数	nendo	H29	10						人	kimaranai	shihyo・tani は f の読みとも同じ
@@ -877,18 +877,18 @@ hyoka-h28-senryaku-kensho-3	10	5	1	公民館サポーター活用数	nendo	H29	3
 hyoka-h28-senryaku-kensho-3	10	5	1	公民館サポーター活用数	nendo	H30	4						事業	kimaranai	shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-3	10	5	1	公民館サポーター活用数	nendo	H31	5						事業	kimaranai	shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-3	10	5	1	公民館サポーター活用数	mokuhyochi	目標値（H31）	5	1	20.0%				事業	kimaranai	shihyo・tani は f の読みとも同じ
-hyoka-h28-senryaku-kensho-3	11	6	1	字別懇談会への参加者数	kijun	基準値（H26）		1,491						kimaranai	tani は2人の読みが違う（a「人（累計）」、b「人(累計)」）。書いていない。kazoe：字で決まらない
-hyoka-h28-senryaku-kensho-3	11	6	1	字別懇談会への参加者数	nendo	H27	1,500	2,228	148.5%					kimaranai	tani は2人の読みが違う（a「人（累計）」、b「人(累計)」）。書いていない
+hyoka-h28-senryaku-kensho-3	11	6	1	字別懇談会への参加者数	kijun	基準値（H26）		1,491					人（累計）	ruikei	決まり zenkaku-hankaku：tani は2人の読みが字の幅だけ違う（a「人（累計）」、b「人(累計)」）。同じ報告書のほかの所で多いほうの字「人（累計）」にした（「（」90・「(」0、「）」90・「)」0）。kazoe：字「累計」
+hyoka-h28-senryaku-kensho-3	11	6	1	字別懇談会への参加者数	nendo	H27	1,500	2,228	148.5%				人（累計）	ruikei	決まり zenkaku-hankaku：tani は2人の読みが字の幅だけ違う（a「人（累計）」、b「人(累計)」）。同じ報告書のほかの所で多いほうの字「人（累計）」にした（「（」90・「(」0、「）」90・「)」0）
 hyoka-h28-senryaku-kensho-3	11	6	2	1人あたりの公民館の利用回数	kijun	基準値（H26）		3.93					回	kimaranai	kazoe：字で決まらない。shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-3	11	6	2	1人あたりの公民館の利用回数	nendo	H27	4.14	3.91	94.4%				回	kimaranai	shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-3	11	6	3	レファレンスサービス受付件数	kijun	基準値（H26）		326					件	kimaranai	kazoe：字で決まらない。shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-3	11	6	3	レファレンスサービス受付件数	nendo	H27	418	865	206.9%				件	kimaranai	shihyo・tani は f の読みとも同じ
-hyoka-h28-senryaku-kensho-3	12	6	1	字別懇談会への参加者数	kijun	基準値（H26）		1,491						kimaranai	tani は2人の読みが違う（a「人（累計）」、b「人(累計)」）。書いていない。kazoe：字で決まらない
-hyoka-h28-senryaku-kensho-3	12	6	1	字別懇談会への参加者数	nendo	H28	2,400	4,097	170.7%					kimaranai	tani は2人の読みが違う（a「人（累計）」、b「人(累計)」）。書いていない
-hyoka-h28-senryaku-kensho-3	12	6	1	字別懇談会への参加者数	nendo	H29	4,800							kimaranai	tani は2人の読みが違う（a「人（累計）」、b「人(累計)」）。書いていない
-hyoka-h28-senryaku-kensho-3	12	6	1	字別懇談会への参加者数	nendo	H30	7,200							kimaranai	tani は2人の読みが違う（a「人（累計）」、b「人(累計)」）。書いていない
-hyoka-h28-senryaku-kensho-3	12	6	1	字別懇談会への参加者数	nendo	H31	10,000							kimaranai	tani は2人の読みが違う（a「人（累計）」、b「人(累計)」）。書いていない
-hyoka-h28-senryaku-kensho-3	12	6	1	字別懇談会への参加者数	mokuhyochi	目標値（H31）	10,000	4,097	41.0%					kimaranai	tani は2人の読みが違う（a「人（累計）」、b「人(累計)」）。書いていない
+hyoka-h28-senryaku-kensho-3	12	6	1	字別懇談会への参加者数	kijun	基準値（H26）		1,491					人（累計）	ruikei	決まり zenkaku-hankaku：tani は2人の読みが字の幅だけ違う（a「人（累計）」、b「人(累計)」）。同じ報告書のほかの所で多いほうの字「人（累計）」にした（「（」92・「(」0、「）」92・「)」0）。kazoe：字「累計」
+hyoka-h28-senryaku-kensho-3	12	6	1	字別懇談会への参加者数	nendo	H28	2,400	4,097	170.7%				人（累計）	ruikei	決まり zenkaku-hankaku：tani は2人の読みが字の幅だけ違う（a「人（累計）」、b「人(累計)」）。同じ報告書のほかの所で多いほうの字「人（累計）」にした（「（」92・「(」0、「）」92・「)」0）
+hyoka-h28-senryaku-kensho-3	12	6	1	字別懇談会への参加者数	nendo	H29	4,800						人（累計）	ruikei	決まり zenkaku-hankaku：tani は2人の読みが字の幅だけ違う（a「人（累計）」、b「人(累計)」）。同じ報告書のほかの所で多いほうの字「人（累計）」にした（「（」92・「(」0、「）」92・「)」0）
+hyoka-h28-senryaku-kensho-3	12	6	1	字別懇談会への参加者数	nendo	H30	7,200						人（累計）	ruikei	決まり zenkaku-hankaku：tani は2人の読みが字の幅だけ違う（a「人（累計）」、b「人(累計)」）。同じ報告書のほかの所で多いほうの字「人（累計）」にした（「（」92・「(」0、「）」92・「)」0）
+hyoka-h28-senryaku-kensho-3	12	6	1	字別懇談会への参加者数	nendo	H31	10,000						人（累計）	ruikei	決まり zenkaku-hankaku：tani は2人の読みが字の幅だけ違う（a「人（累計）」、b「人(累計)」）。同じ報告書のほかの所で多いほうの字「人（累計）」にした（「（」92・「(」0、「）」92・「)」0）
+hyoka-h28-senryaku-kensho-3	12	6	1	字別懇談会への参加者数	mokuhyochi	目標値（H31）	10,000	4,097	41.0%				人（累計）	ruikei	決まり zenkaku-hankaku：tani は2人の読みが字の幅だけ違う（a「人（累計）」、b「人(累計)」）。同じ報告書のほかの所で多いほうの字「人（累計）」にした（「（」92・「(」0、「）」92・「)」0）
 hyoka-h28-senryaku-kensho-3	12	6	2	1人あたりの公民館の利用回数	kijun	基準値（H26）		3.93					回	kimaranai	kazoe：字で決まらない。shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-3	12	6	2	1人あたりの公民館の利用回数	nendo	H28	4.35	3.96	91.0%				回	kimaranai	shihyo・tani は f の読みとも同じ
 hyoka-h28-senryaku-kensho-3	12	6	2	1人あたりの公民館の利用回数	nendo	H29	4.57						回	kimaranai	shihyo・tani は f の読みとも同じ
@@ -2077,7 +2077,7 @@ hyoka-r1-senryaku-kensho-2	30	8	1	交流できる場の整備数	nendo	H30	1	1	1
 hyoka-r1-senryaku-kensho-2	30	8	1	交流できる場の整備数	nendo	R1	1	1	100.0%				ヶ所	kimaranai	shihyo・tani は f の読みとも同じ
 hyoka-r1-senryaku-kensho-2	30	8	1	交流できる場の整備数	nendo	R2	1						ヶ所	kimaranai	shihyo・tani は f の読みとも同じ
 hyoka-r1-senryaku-kensho-2	30	8	1	交流できる場の整備数	mokuhyochi	目標値（R2）	1	1	100.0%				ヶ所	kimaranai	shihyo・tani は f の読みとも同じ
-hyoka-r1-senryaku-kensho-2	31	9	1	福祉医療費制度の対象範囲	kijun	基準値（H26）								kimaranai	jisseki は2人の読みが違う（a「小学3年生」、b「小学３年生」）。書いていない。kazoe：字で決まらない
+hyoka-r1-senryaku-kensho-2	31	9	1	福祉医療費制度の対象範囲	kijun	基準値（H26）					小学3年生			kimaranai	決まり zenkaku-hankaku：jisseki は2人の読みが字の幅だけ違う（a「小学3年生」、b「小学３年生」）。同じ報告書のほかの所で多いほうの字「小学3年生」にした（「3」63・「３」15）。kazoe：字で決まらない
 hyoka-r1-senryaku-kensho-2	31	9	1	福祉医療費制度の対象範囲	nendo	H27			100.0%	小学6年生	小学6年生			kimaranai	jisseki は2人の読みが違う（a「小学6年生」、b「小学〓年生」）。3人めの読みで決めた（a。c/c1.tsv の 87 行）
 hyoka-r1-senryaku-kensho-2	31	9	1	福祉医療費制度の対象範囲	nendo	H28			100.0%	中学3年生	中学3年生			kimaranai	
 hyoka-r1-senryaku-kensho-2	31	9	1	福祉医療費制度の対象範囲	nendo	H29			100.0%	中学3年生	中学3年生			kimaranai	

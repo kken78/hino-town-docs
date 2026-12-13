@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>第1期の施策検証結果報告書の表の確認</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK JP",sans-serif;font-size:16px;line-height:1.6;color:#1a1a1a;background:#f4f6f9}
+*{box-sizing:border-box}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #ccd;padding:6px 12px}
+h1{font-size:18px;margin:0 0 2px}
+.bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.prog{font-weight:700;font-size:15px}
+button,select,input,textarea{font:inherit}
+button{min-height:44px;padding:4px 12px;border:1px solid #1E4E9C;border-radius:4px;background:#fff;color:#1E4E9C;cursor:pointer}
+button.on{background:#1E4E9C;color:#fff;font-weight:700}
+button.big{font-weight:700;border-width:2px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}
+nav.tabs button{border-radius:4px 4px 0 0;min-height:40px;font-size:15px}
+main{max-width:1200px;margin:0 auto;padding:12px}
+.intro{background:#fff;border:1px solid #ccd;border-radius:6px;padding:10px 12px;margin:0 0 12px}
+.intro p{margin:4px 0}
+.st{font-size:14px;color:#555}
+.pt{background:#fff;border:1px solid #ccd;border-radius:6px;margin:0 0 10px;padding:10px 12px}
+.pt.done{border-style:dashed}
+.pt h3{font-size:15px;margin:0 0 4px;font-weight:400;color:#333}
+.pt h3 b{color:#1a1a1a}
+.crop{display:block;max-width:100%;height:auto;border:1px solid #ccd;background:#fff;margin:4px 0}
+.c .crop{max-height:120px;width:auto;margin:0}
+.c .cw{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:flex-start}.c .cw>*{min-width:0;max-width:100%}.c .cw>*:first-child{flex:0 0 auto}.c .cw>*:last-child{flex:1 1 320px;min-width:min(320px,100%)}
+.c .pt{padding:6px 10px}
+.pt.c{padding:6px 10px;margin:0 0 6px}
+.c .line{font-size:17px;margin:2px 0}
+.c .cands{display:inline;font-size:14px;color:#333}
+.c .cands li{display:inline;margin:0 10px 0 0}
+.c h3{font-size:14px}
+.c .ch{margin:2px 0 0}
+.c details{font-size:14px;color:#333}
+.c details p{margin:2px 0}
+.line{font-size:18px;margin:6px 0;overflow-wrap:anywhere}
+.line b{font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.cands{margin:4px 0;padding:0;list-style:none;font-size:15px}
+.cands li{margin:2px 0;overflow-wrap:anywhere}
+.cands b{font-weight:800}
+.why{font-size:14px;margin:4px 0;padding:4px 8px;background:#f4f6f9;border-left:3px solid #555}
+.ch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;align-items:center}
+.ch input{min-height:44px;padding:4px 8px;border:1px solid #888;border-radius:4px;min-width:10em;flex:1 1 12em}
+.res{font-size:15px;margin:6px 0 0}
+.res b{font-weight:700}
+.blk{margin:4px 0 22px;padding:10px;border:2px solid #1E4E9C;border-radius:6px;background:#fff}
+.pimg{border:1px solid #ccd;max-height:80vh;overflow:auto;background:#fff;margin:4px 0}
+.pimg img{display:block;width:100%;height:auto}
+.sheet{background:#fff;border:1px solid #ccd;border-radius:6px;margin:0 0 16px;padding:12px}
+.sheet h2{font-size:18px;margin:0 0 4px}
+.sw{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
+.sw .pimgs{position:sticky;top:120px}
+.tb{width:100%;border-collapse:collapse;font-size:15px;margin:4px 0 10px}
+.tb th,.tb td{border:1px solid #ccd;padding:3px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.tb th{background:#f4f6f9;font-weight:400;font-size:14px;color:#333}
+.it{margin:2px 0 6px;padding:4px 6px;border-left:3px solid #ccd;overflow-wrap:anywhere}
+.it .st{display:block}
+.rowfix{margin:4px 0;padding:6px;border:1px dashed #999}
+.rowfix textarea{width:100%;min-height:44px}
+h4{font-size:15px;margin:10px 0 2px}
+.hide{display:none}
+
+@media (max-width:900px){.sw{grid-template-columns:1fr}.sw .pimgs{position:static}header{position:static}}
+</style>
+</head>
+<body>
+<header>
+<h1>第1期の施策検証結果報告書の表の確認</h1>
+<div class="bar"><span class="prog" id="prog"></span>
+<label>確認した人 <input id="rev" size="8"></label>
+<label><input type="checkbox" id="todo"> まだ済んでいない所だけ</label>
+<button type="button" id="exp">結果を書き出す</button>
+<button type="button" id="impb">結果を読み込む</button><input type="file" id="imp" accept=".json,application/json" hidden>
+</div>
+<nav class="tabs" id="tabs"></nav>
+</header>
+<main>
+<div class="intro" id="intro"></div>
+<div id="list"></div>
+</main>
+<script>
+var D={{DATA}};
+var SK="senryaku1-kakunin-v2";
+var S={reviewer:"",p:{},r:{}};
+var canSave=true;
+try{var x=localStorage.getItem(SK);if(x){S=JSON.parse(x);S.p=S.p||{};S.r=S.r||{};}}catch(e){canSave=false;}
+function save(){if(!canSave)return;try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){canSave=false;}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+var TAB=[{g:1,name:"1 決めていない所",n:D.meta.g1},{g:2,name:"2 決めた字と OCR の下書きが違う所",n:D.meta.g2},{g:3,name:"3 決めた字と OCR の下書きが同じ所",n:D.meta.g3},{g:4,name:"4 抜き取りのシート",n:D.meta.sheets}];
+var INTRO={
+1:"<p>読みが分かれたまま決めていない所です（画像で読めなかった所、全角か半角かを見分けられなかった所、どちらの読みとも違う字にした所、字を決めていない所）。1か所ずつ、切り出した画像を見て、字を選ぶか入力してください。読めないときは「読めない」を選んでください。</p>",
+2:"<p>読みが分かれた所を画像で決めた所のうち、OCR の下書き（機械で読んだ字）に、決めた字が前後の字と並んで見つからなかった所です。初めから、決めた字を選んだ状態にしています。違う所だけ「違う」を押して直し、まとまりの終わりの「ここまでの○か所は、表示のとおり」を押してください。</p>",
+3:"<p>読みが分かれた所を画像で決めた所のうち、OCR の下書きにも、決めた字が前後の字と並んである所です。初めから、決めた字を選んだ状態にしています。画像を見て、違う所だけ「違う」を押して直し、まとまりの終わりの「ここまでの○か所は、表示のとおり」を押してください。</p>",
+4:"<p>抜き取りの {{SHEETS}} 枚のシートです。ページの画像と、表にした字を見比べ、全部が同じなら「このシートの行は、全部、画像と一致」を押してください。違う行は「この行を直す」で正しい字を入れてください。読みの分かれた所のある行は、1〜3 のタブで確認すると、ここでも済みになります。</p>"};
+var COMMON='<p class="st">括弧や数字が全角か半角かだけ違う所（{{ZENHAN}} か所）は、確認の対象にしていないので出していません。切り出した画像の中の黒い枠（字の無い所は縦の線）は、その字のおよその位置です（機械で求めたもので、ずれることがあります）。画像を押すと、大きく開きます。選んだ結果は、このブラウザに保存されます（閉じても続きから始められます）。ほかの端末で続けるときや、途中で渡すときは「結果を書き出す」と「結果を読み込む」を使ってください。作成：{{MADE}}</p>';
+var cur=1;
+var PT={};D.pts.forEach(function(p){PT[p.id]=p;});
+var BYROW={};D.pts.forEach(function(p){p.keys.forEach(function(k){(BYROW[k[0]]=BYROW[k[0]]||[]).push([p.id,k[1],k[2],k[3]]);});});
+function done(p){return !!S.p[p.id];}
+function choiceText(p,s){if(!s)return null;if(s.k==="ok")return p.cur;if(s.k==="ji")return s.v;return null;}
+function diffBold(x,y){if(x===y)return esc(x)+(x===""?"（字無し）":"");var i=0;while(i<x.length&&i<y.length&&x[i]===y[i])i++;var j=0;while(j<x.length-i&&j<y.length-i&&x[x.length-1-j]===y[y.length-1-j])j++;
+  var m=x.slice(i,x.length-j);return esc(x.slice(0,i))+"<b>"+(m?esc(m):"（字無し）")+"</b>"+esc(x.slice(x.length-j));}
+function lineHtml(p,txt){return '<p class="line">'+esc(p.before)+'<b>'+(txt===""?"（字無し）":esc(txt))+'</b>'+esc(p.after)+'</p>';}
+function options(p){var o=[],seen={};function add(t,l){if(seen[t])return;seen[t]=1;o.push([t,l]);}
+  if(p.g===1&&(p.cur!==""))add(p.cur,"いまの表の字");p.cands.forEach(function(c){if(c[1]!=="")add(c[1],c[0]);else add("",c[0]);});return o;}
+function curTxt(p,t){return t===""?(p.kind==="kakenai"?"（表は空です）":"（字無し）"):t;}
+function ptHtml(p){var s=S.p[p.id],c=p.g!==1&&!p.open;var h='<div class="pt g'+p.g+(c?' c':'')+(s?' done':'')+'" id="p-'+p.id+'">';
+  h+='<h3>'+esc(p.rep)+'の報告書　PDF の '+p.page+' ページ　'+(p.shisaku?'<b>'+esc(p.shisaku)+'</b>　':'')+esc(p.place)+'</h3>';
+  var im=p.img?'<a href="'+esc(p.img)+'" target="_blank" rel="noopener"><img class="crop" src="'+esc(p.img)+'" alt="この所の画像" loading="lazy"></a>':
+    '<div><p class="why">位置を決められなかったので、ページ全体の画像を出しています。</p><div class="pimg"><a href="'+esc(p.pimg)+'" target="_blank" rel="noopener"><img src="'+esc(p.pimg)+'" alt="ページ全体" loading="lazy"></a></div></div>';
+  if(c&&p.img)h+='<div class="cw">'+im+'<div>';else h+=im;
+  if(p.hiro)h+='<p class="st">位置が確かでない所です'+(p.kpi?'':'（枠は引いていません）')+'。<a href="'+esc(p.hiro)+'" target="_blank" rel="noopener">まわりの広い範囲の画像</a>も見てください。</p>';
+  var t=choiceText(p,s);
+  h+='<p class="line">'+esc(p.before)+'<b>'+esc(curTxt(p,(p.g===1&&!s)||t===null?p.cur:t))+'</b>'+esc(p.after)+(p.g===1&&!s?' <span class="st">（いまの表の字）</span>':'')+'</p>';
+  if(p.kpi)h+='<p class="st">'+esc(p.kpi)+'</p>';
+  var cl=p.cands.length?'<ul class="cands">'+p.cands.map(function(x){return '<li>'+esc(x[0])+'「'+diffBold(x[1],p.cur)+'」</li>';}).join("")+'</ul>':'';
+  var wy='<p>'+esc(p.why)+'</p>'+(p.riyu?'<p>画像で決めたときの記録：'+esc(p.riyu)+'</p>':'');
+  if(c)h+=cl+'<details><summary>確認が要る訳</summary>'+wy+'</details>';else h+=cl+'<div class="why">'+wy+'</div>';
+  if(s){h+='<p class="res">済み：<b>'+(s.k==="ok"?"表示のとおり":s.k==="yomenai"?"読めない":"「"+esc(curTxt(p,s.v))+"」にする")+'</b> <button type="button" class="undo" data-id="'+p.id+'">選び直す</button></p>';}
+  else if(!c){h+='<div class="ch">'+options(p).filter(function(o){return p.g===1||o[0]!==p.cur;}).map(function(o){return '<button type="button" class="pick" data-id="'+p.id+'" data-v="'+esc(o[0])+'">「'+esc(curTxt(p,o[0]))+'」にする</button>';}).join("")+
+    '</div><div class="ch"><input type="text" class="inp" id="in-'+p.id+'" value="'+esc(p.g===1?"":p.cur)+'" aria-label="正しい字"><button type="button" class="put" data-id="'+p.id+'">入力した字にする</button><button type="button" class="yom" data-id="'+p.id+'">読めない</button>'+(p.g!==1?'<button type="button" class="cls" data-id="'+p.id+'">閉じる</button>':'')+'</div>';}
+  else{h+='<div class="ch"><button type="button" class="opn" data-id="'+p.id+'">違う</button></div>';}
+  if(c&&p.img)h+='</div></div>';
+  return h+'</div>';}
+function blocks(g){var ps=D.pts.filter(function(p){return p.g===g;}),n=g===2?D.meta.b2:D.meta.b3,out=[];for(var i=0;i<ps.length;i+=n)out.push(ps.slice(i,i+n));return out;}
+function renderPts(g){var todo=document.getElementById("todo").checked,h="";
+  if(g===1){D.pts.forEach(function(p){if(p.g!==1)return;if(todo&&done(p))return;h+=ptHtml(p);});}
+  else{blocks(g).forEach(function(b,bi){var left=b.filter(function(p){return !done(p);});if(todo&&!left.length)return;
+    b.forEach(function(p){if(todo&&done(p))return;h+=ptHtml(p);});
+    h+='<div class="blk">'+(left.length?'<button type="button" class="big blkok" data-g="'+g+'" data-b="'+bi+'">ここまでの '+left.length+' か所は、表示のとおり</button><p class="st">まとまり '+(bi+1)+'／'+blocks(g).length+'。「違う」で直した所と、もう済んだ所はそのままです。</p>':'<p>まとまり '+(bi+1)+'／'+blocks(g).length+' は済んでいます。</p>')+'</div>';});}
+  return h||'<p>表示する所はありません。</p>';}
+/* 抜き取りのシート */
+function rowStatus(k){var ps=BYROW[k]||[];if(ps.length&&ps.some(function(x){return !S.p[x[0]];}))return "ptwait";
+  if(D.rows[k].need)return ps.length?"ptdone":"wait";if(S.r[k])return "done";return ps.length?"ptonly":"wait";}
+function sheetDone(sh){return sh.rows.every(function(r){var st=rowStatus(r.key);return st==="done"||st==="ptdone"||(st==="ptonly"&&S.r[r.key]);});}
+function rowCellHtml(r){var s=S.r[r.key];var v=function(c){return s&&s.k==="chigau"&&s.ji&&(c[0] in s.ji)?s.ji[c[0]]:c[2];};
+  var st=rowStatus(r.key),note="";
+  if(r.need)note='<span class="st">読みの分かれた所のある行です（1〜3 のタブで確認します'+(st==="ptdone"?'。済んでいます':'')+'）。</span>';
+  else if(BYROW[r.key])note='<span class="st">この行には読みの分かれた所があります（1〜3 のタブでも確認します）。</span>';
+  if(s&&s.k==="chigau")note+='<span class="st">直した行です。</span>';
+  return {v:v,note:note,s:s};}
+function rowFix(r){var s=S.r[r.key];if(!(s&&s.k==="chigau"))return "";
+  return '<div class="rowfix">'+r.cols.map(function(c){var v=s.ji&&(c[0] in s.ji)?s.ji[c[0]]:c[2];return '<label class="st">'+esc(c[1])+'<textarea data-k="'+r.key+'" data-c="'+c[0]+'">'+esc(v)+'</textarea></label>';}).join("")+'<button type="button" class="rfx" data-k="'+r.key+'">直すのをやめる</button></div>';}
+function fixBtn(r){if(r.need)return "";var s=S.r[r.key];return s&&s.k==="chigau"?"":'<button type="button" class="rfix" data-k="'+r.key+'">この行を直す</button>';}
+function sheetHtml(sh,si){var h='<section class="sheet" id="sh-'+sh.id+'"><h2>'+esc(sh.rep)+'の報告書　'+esc(sh.name)+'</h2><p class="st">抜き取りの理由：'+esc(sh.why)+'。PDF の '+sh.pages.join("・")+' ページ</p><div class="sw"><div class="pimgs">';
+  sh.imgs.forEach(function(im){h+='<p class="st">PDF の '+im.page+' ページ　<a href="'+esc(im.img)+'" target="_blank" rel="noopener">画像だけを開く</a></p><div class="pimg"><img src="'+esc(im.img)+'" alt="PDF の '+im.page+' ページ" loading="lazy" width="'+im.w+'" height="'+im.h+'"></div>';});
+  h+='</div><div>';
+  var byT={};sh.rows.forEach(function(r){(byT[r.t]=byT[r.t]||[]).push(r);});
+  (byT["senryaku1-sheet"]||[]).forEach(function(r){var x=rowCellHtml(r);h+='<h4>シートの欄（PDF の '+r.page+' ページ）</h4><table class="tb">'+r.cols.map(function(c){return '<tr><th>'+esc(c[1])+'</th><td>'+esc(x.v(c))+'</td></tr>';}).join("")+'</table>'+x.note+fixBtn(r)+rowFix(r);});
+  var kp=byT["senryaku1-kpi"]||[];if(kp.length){h+='<h4>成果指標（KPI）の表</h4><table class="tb"><tr><th>指標</th><th>年度</th><th>目標</th><th>実績</th><th>達成率</th><th>単位</th><th></th></tr>';
+    kp.forEach(function(r){var x=rowCellHtml(r),g=function(n){var c=r.cols.filter(function(c){return c[0]===n;})[0];return c?x.v(c):"";};
+      h+='<tr><td>'+esc(g("shihyo"))+'</td><td>'+esc(r.head.replace(/^.*の (.+) の行$/,"$1"))+'</td><td>'+esc(g("mokuhyo")||g("mokuhyo_ji"))+'</td><td>'+esc(g("jisseki")||g("jisseki_ji"))+'</td><td>'+esc(g("tasseiritsu")||g("tasseiritsu_ji"))+'</td><td>'+esc(g("tani"))+'</td><td>'+x.note+fixBtn(r)+'</td></tr>'+(rowFix(r)?'<tr><td colspan="7">'+rowFix(r)+'</td></tr>':'');});h+='</table>';}
+  var bu=byT["senryaku1-bun"]||[];if(bu.length){h+='<h4>欄の項目</h4>';var last="";bu.forEach(function(r){var x=rowCellHtml(r);var ran=r.head.replace(/ の \d+ つめの項目$/,"");if(ran!==last){h+='<p class="st"><b>'+esc(ran)+'</b>（PDF の '+r.page+' ページ）</p>';last=ran;}
+    h+='<div class="it">'+esc(x.v(r.cols[0]))+x.note+fixBtn(r)+rowFix(r)+'</div>';});}
+  var ta=byT["senryaku1-tantou"]||[];if(ta.length){h+='<h4>担当部署の欄</h4>';ta.forEach(function(r){var x=rowCellHtml(r);h+='<div class="it">'+esc(x.v(r.cols[0]))+x.note+fixBtn(r)+rowFix(r)+'</div>';});}
+  h+='</div></div>';
+  var left=sh.rows.filter(function(r){return !r.need&&!S.r[r.key];}).length;
+  h+='<div class="blk">'+(left?'<button type="button" class="big shok" data-s="'+si+'">このシートの行は、全部、画像と一致</button><p class="st">このシートの、まだ選んでいない行 '+left+' に「一致」を付けます（直した行と、読みの分かれた所のある行には付けません）。画像を最後まで見てから押してください。</p>':'<p>このシートの行は、選び終わっています'+(sheetDone(sh)?'':'（読みの分かれた所が、まだ 1〜3 のタブに残っています）')+'。</p>')+'</div>';
+  return h+'</section>';}
+function render(){document.getElementById("tabs").innerHTML=TAB.map(function(t){return '<button type="button" class="tab'+(t.g===cur?' on':'')+'" data-g="'+t.g+'" aria-pressed="'+(t.g===cur)+'">'+esc(t.name)+'（'+t.n+'）</button>';}).join("");
+  document.getElementById("intro").innerHTML=INTRO[cur]+COMMON;
+  var h="";if(cur<4)h=renderPts(cur);else{var todo=document.getElementById("todo").checked;D.sheets.forEach(function(sh,si){if(todo&&sheetDone(sh))return;h+=sheetHtml(sh,si);});h=h||'<p>表示するシートはありません。</p>';}
+  document.getElementById("list").innerHTML=h;prog();}
+function prog(){var c={1:[0,0],2:[0,0],3:[0,0]};D.pts.forEach(function(p){c[p.g][1]++;if(done(p))c[p.g][0]++;});
+  var all=c[1][0]+c[2][0]+c[3][0],n=D.pts.length,sd=D.sheets.filter(sheetDone).length;
+  document.getElementById("prog").textContent="済んだ所 "+all+"／"+n+"（1："+c[1][0]+"／"+c[1][1]+"　2："+c[2][0]+"／"+c[2][1]+"　3："+c[3][0]+"／"+c[3][1]+"）　シート "+sd+"／"+D.sheets.length+(canSave?"":"　このブラウザには保存できません。書き出してください");}
+function setP(id,o){if(o===null)delete S.p[id];else{o.date=today();S.p[id]=o;}save();}
+function rePt(id){var el=document.getElementById("p-"+id);if(el)el.outerHTML=ptHtml(PT[id]);prog();}
+document.getElementById("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;cur=+b.getAttribute("data-g");render();window.scrollTo(0,0);});
+document.getElementById("todo").addEventListener("change",render);
+document.getElementById("list").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var id=b.getAttribute("data-id"),p=id?PT[id]:null;
+  if(b.classList.contains("pick")){setP(id,b.getAttribute("data-v")===p.cur?{k:"ok"}:{k:"ji",v:b.getAttribute("data-v")});p.open=false;rePt(id);return;}
+  if(b.classList.contains("put")){var v=document.getElementById("in-"+id).value;if(/[\t\r\n]/.test(v)){alert("タブと改行は入れられません。");return;}setP(id,v===p.cur?{k:"ok"}:{k:"ji",v:v});p.open=false;rePt(id);return;}
+  if(b.classList.contains("yom")){setP(id,{k:"yomenai"});p.open=false;rePt(id);return;}
+  if(b.classList.contains("undo")){setP(id,null);rePt(id);return;}
+  if(b.classList.contains("opn")){p.open=true;rePt(id);var i=document.getElementById("in-"+id);if(i)i.focus();return;}
+  if(b.classList.contains("cls")){p.open=false;rePt(id);return;}
+  if(b.classList.contains("one")){setP(id,{k:"ok"});rePt(id);return;}
+  if(b.classList.contains("blkok")){var bl=blocks(+b.getAttribute("data-g"))[+b.getAttribute("data-b")];bl.forEach(function(q){if(!S.p[q.id])S.p[q.id]={k:"ok",date:today()};});save();render();return;}
+  if(b.classList.contains("shok")){var sh=D.sheets[+b.getAttribute("data-s")];sh.rows.forEach(function(r){if(!r.need&&!S.r[r.key])S.r[r.key]={k:"itchi",date:today()};});save();render();return;}
+  if(b.classList.contains("rfix")){S.r[b.getAttribute("data-k")]={k:"chigau",ji:{},date:today()};save();render();return;}
+  if(b.classList.contains("rfx")){delete S.r[b.getAttribute("data-k")];save();render();return;}});
+document.getElementById("list").addEventListener("input",function(e){var t=e.target;if(t.tagName==="TEXTAREA"&&t.hasAttribute("data-k")){var s=S.r[t.getAttribute("data-k")];if(!s)return;s.ji=s.ji||{};s.ji[t.getAttribute("data-c")]=t.value;save();}});
+var rev=document.getElementById("rev");rev.value=S.reviewer||"";rev.addEventListener("input",function(){S.reviewer=rev.value;save();});
+/* 行の結果：行の中の読みの分かれた所が全部済んでから */
+function rowResult(k){var R=D.rows[k],ps=BYROW[k]||[];if(ps.some(function(x){return !S.p[x[0]];}))return null;
+  var nv={},c;for(c in R.v)nv[c]=R.v[c];var yom=false;
+  // 同じ列で範囲を含む所があれば、広いほうの所の字だけを入れる（同じ範囲は前の所だけ。DOCS_SCHEMA.md 13.18）
+  var use=ps.filter(function(x,i){return !ps.some(function(y,j){return j!==i&&y[1]===x[1]&&y[2]<=x[2]&&x[3]<=y[3]&&((y[2]!==x[2]||y[3]!==x[3])||j<i);});});
+  ps.forEach(function(x){if(S.p[x[0]].k==="yomenai")yom=true;});
+  use.slice().sort(function(a,b){return b[2]-a[2];}).forEach(function(x){var s=S.p[x[0]];if(s.k==="ji"){nv[x[1]]=nv[x[1]].slice(0,x[2])+s.v+nv[x[1]].slice(x[3]);}});
+  var sr=S.r[k];if(sr&&sr.k==="chigau"&&sr.ji){for(c in sr.ji)if(c in nv)nv[c]=sr.ji[c];}
+  var ji={};for(c in nv)if(nv[c]!==R.v[c])ji[c]=nv[c];var ch=Object.keys(ji).length>0;
+  if(R.need){if(!ps.length&&!sr)return null;return ch?{kekka:"chigau",ji:ji}:yom?{kekka:"yomenai"}:{kekka:"itchi"};}
+  if(R.h4){if(ch)return {kekka:"chigau",ji:ji};if(!sr)return null;if(sr.k==="chigau")return null;return yom?{kekka:"yomenai"}:{kekka:"itchi"};}
+  return ch?{kekka:"chigau",ji:ji}:null;}
+document.getElementById("exp").addEventListener("click",function(){
+  if(!S.reviewer){alert("確認した人の名前を入れてください。");rev.focus();return;}
+  var rows=[],bad=0;Object.keys(D.rows).forEach(function(k){var x=rowResult(k);if(!x)return;var o={key:k,kekka:x.kekka,date:today()};if(x.ji)o.ji=x.ji;rows.push(o);});
+  Object.keys(S.r).forEach(function(k){var s=S.r[k];if(s.k==="chigau"&&!rowResult(k))bad++;});
+  if(bad&&!confirm("「この行を直す」で、字を変えていない行が "+bad+" あります（書き出しには入りません）。このまま書き出しますか。"))return;
+  var basho=D.pts.filter(function(p){return S.p[p.id];}).map(function(p){var s=S.p[p.id];var o={id:p.id,doc:p.doc,page:p.page,kekka:s.k,date:s.date,keys:p.keys.map(function(k){return k[0];})};if(s.k==="ji")o.ji=s.v;return o;});
+  var blob=new Blob([JSON.stringify({kind:"senryaku1-kakunin",form:2,reviewer:S.reviewer,made:D.meta.made,rows:rows,basho:basho,hozon:S},null,1)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="senryaku1-kakunin-"+today()+".json";document.body.appendChild(a);a.click();a.remove();});
+document.getElementById("impb").addEventListener("click",function(){document.getElementById("imp").click();});
+document.getElementById("imp").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var j=JSON.parse(rd.result);
+  if(j.kind!=="senryaku1-kakunin"||!j.hozon)throw new Error("このページが書き出したものではありません");var n=0,skip=0,nr=0,skr=0,k;
+  for(k in j.hozon.p){if(PT[k]){S.p[k]=j.hozon.p[k];n++;}else skip++;}for(k in j.hozon.r){if(D.rows[k]){S.r[k]=j.hozon.r[k];nr++;}else skr++;}
+  if(j.hozon.reviewer)S.reviewer=j.hozon.reviewer;rev.value=S.reviewer;save();render();
+  alert("読み込みました：所 "+n+"、シートの行 "+nr+(skip||skr?"。このページに無い所 "+skip+"・行 "+skr+" は読み込んでいません（全角か半角かだけの違いで確認から外した所など）":""));}catch(err){alert("読み込めませんでした："+err.message);}};rd.readAsText(f);});
+render();
+</script>
+</body>
+</html>
