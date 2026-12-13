@@ -129,8 +129,24 @@ class Basho(unittest.TestCase):
             self.assertIn("決まり zenkaku-hankaku", a["note"])
             r = self.rows[(a["table"], a["row"])]
             refs = {(m.group(1), int(m.group(2))) for m in re.finditer(r"c/(c\d)\.tsv の (\d+) 行", r.get("note", ""))}
+            if "決まり zenkaku-hankaku：" in r.get("note", ""):    # 表の空の所に決まりで字を入れた行（test_zenhan_kakenai）
+                continue
             self.assertTrue(refs and refs <= zen, a["row"])
         self.assertGreater(n, 0)
+
+    def test_zenhan_kakenai(self):
+        # 表が空のままで、2人の読みが字の幅だけ違う所は、決まりで字を入れ、確認のページの所にしない
+        T = self.T
+        rows = [r for r in T["senryaku1-kpi"] if "決まり zenkaku-hankaku：" in r.get("note", "")]
+        self.assertTrue(rows)
+        for r in rows:
+            self.assertNotIn("書いていない", r["note"])
+            self.assertTrue(r["tani"] or r["jisseki_ji"])
+        self.assertFalse([p for p in self.pts if p["kind"] == "kakenai" and len({K.nfkc_ji(x) for _, x in p["cands"]}) == 1])
+        led = {(a["table"], a["row"]): a for a in self.ledger}
+        for r in rows:
+            a = led[("senryaku1-kpi", K.IDS["senryaku1-kpi"](r))]
+            self.assertEqual((a["checked"], a["reviewer"]), ("✓", "auto:kime"))
 
     def test_c_rows_accounted(self):
         # c の行は、所になったものと、表の字に当たらないものに分かれ、数が合う

@@ -723,8 +723,81 @@ def build_yomi(root):
     out = {"senryaku1-sheet": T["sheet"], "senryaku1-kpi": T["kpi"], "senryaku1-bun": T["bun"],
            "senryaku1-tantou": T["tantou"], "senryaku1-ichiran": T["ichiran"],
            "senryaku1-ichiran-comment": T["comment"], "senryaku1-minaoshi": T["minaoshi"]}
+    apply_kime_kakenai(root, out)
     apply_hito(root, out)
     return out, L, unused
+
+
+KIME_KAKENAI = []   # 最後の build_yomi で、決まり zenkaku-hankaku で表の空の所に入れた字（行ごと）
+RE_KAKENAI = re.compile(r"(?:([a-z_]+) は2人の読みが違う|2人の読みが、全角と半角か、空白か、「・」で違う)（[a-e]「(.*?)」、[a-e]「(.*?)」）。書いていない")
+
+
+def apply_kime_kakenai(root, T):
+    """決まり zenkaku-hankaku の続き（13.18 の段2）：2人の読みが字の幅だけ違って書いていない値に、同じ報告書のほかの所で多いほうの字
+    （同じ数なら、同じ指標のほかの年度の行の同じ列の字で多いほう）を入れる。決まらなければ書かない"""
+    KIME_KAKENAI.clear()
+    if "zenkaku-hankaku" not in load_kime(root):
+        return
+    defcol = {"senryaku1-bun": "line", "senryaku1-ichiran-comment": "line", "senryaku1-tantou": "ji"}
+    for name, rows in T.items():
+        for r in rows:
+            m = RE_KAKENAI.search(r.get("note", ""))
+            if not m:
+                continue
+            col = m.group(1) or defcol.get(name)
+            a, b = m.group(2), m.group(3)
+            if not col or r.get(col, "") != "" or r.get(col + "_ji", "") != "" or not zenhan_dake(a, b) or len(a) != len(b):
+                continue
+            rep = REPORT_OF[r["doc"]]
+            if name == "senryaku1-kpi" and col == "tani":
+                texts = [x["tani"] for x in T["senryaku1-kpi"] if REPORT_OF[x["doc"]] == rep and x is not r and
+                         not (x["doc"] == r["doc"] and x["page"] == r["page"] and x["shihyo_n"] == r["shihyo_n"])]
+            else:
+                texts = [x["line"] for x in T["senryaku1-bun"] if REPORT_OF[x["doc"]] == rep] + \
+                        [x[c] for x in T["senryaku1-kpi"] if REPORT_OF[x["doc"]] == rep and x is not r
+                         for c in ("mokuhyo_ji", "jisseki_ji", "tasseiritsu_ji") if x.get(c)]
+            ji, kazu, how = [], [], "多いほう"
+            for ca, cb in zip(a, b):
+                if ca == cb:
+                    ji.append(ca)
+                    continue
+                na, nb = sum(t.count(ca) for t in texts), sum(t.count(cb) for t in texts)
+                if na == nb:
+                    ji = None
+                    break
+                ji.append(ca if na > nb else cb)
+                kazu.append(f"「{ca}」{na}・「{cb}」{nb}")
+            if ji is None and name == "senryaku1-kpi":
+                # 同じ指標のほかの年度の行の、同じ列の字
+                vs = [x[col] for x in T["senryaku1-kpi"] if x["doc"] == r["doc"] and x["page"] == r["page"]
+                      and x["shihyo_n"] == r["shihyo_n"] and x is not r and x.get(col) in (a, b)]
+                if vs and vs.count(a) != vs.count(b):
+                    ji = list(a if vs.count(a) > vs.count(b) else b)
+                    kazu = [f"同じ指標のほかの年度の行「{a}」{vs.count(a)}・「{b}」{vs.count(b)}"]
+                    how = "同じ指標のほかの年度の行で多いほう"
+            if ji is None:
+                continue
+            ji = "".join(ji)
+            put = col
+            if name == "senryaku1-kpi" and col in ("mokuhyo", "jisseki", "tasseiritsu") and not Y.RE_NUMONLY.match(ji):
+                put = col + "_ji"        # 数でない字は *_ji の列（13.18）
+                if r.get(put, "") != "":
+                    continue
+            r[put] = ji
+            msg = f"決まり zenkaku-hankaku：{col} は2人の読みが字の幅だけ違う（a「{a}」、b「{b}」）。同じ報告書のほかの所で多いほうの字「{ji}」にした（{'、'.join(kazu)}）" \
+                if how == "多いほう" else f"決まり zenkaku-hankaku：{col} は2人の読みが字の幅だけ違う（a「{a}」、b「{b}」）。{how}の字「{ji}」にした（{'、'.join(kazu)}）"
+            r["note"] = r["note"][:m.start()] + msg + r["note"][m.end():]
+            KIME_KAKENAI.append((name, r["doc"], r["page"], col, a, b, ji, "、".join(kazu)))
+    # 単位の字を入れた指標は、kazoe を決め直す（13.18。指標名と単位の字だけで決める。起票の道具と同じ決め方）
+    for g in {(x[1], x[2]) for x in KIME_KAKENAI if x[0] == "senryaku1-kpi" and x[3] == "tani"}:
+        for n in {r["shihyo_n"] for r in T["senryaku1-kpi"] if (r["doc"], r["page"]) == g}:
+            rows = [r for r in T["senryaku1-kpi"] if (r["doc"], r["page"]) == g and r["shihyo_n"] == n]
+            kz, why = Y.kazoe_of(rows[0]["shihyo"], [r["tani"] for r in rows if r["tani"]])
+            for r in rows:
+                r["kazoe"] = kz
+            kj = next((r for r in rows if r["shu"] == "kijun"), rows[0])
+            kj["note"] = re.sub(r"kazoe：[^。]*", f"kazoe：{why}", kj["note"]) if "kazoe：" in kj["note"] else \
+                "。".join(v for v in (kj["note"], f"kazoe：{why}") if v)
 
 
 # ---- 人が決めた字の表（13.18 の「人の確認」） ----
@@ -781,6 +854,8 @@ def kian(root=ROOT, out=print):
         ("、".join(f"{k} {n}" for k, n in sorted(C5_CNT.items())) or "0"))
     out("表に字の無かった項目を、読み手 f の読みと画像で決めた行（c/c6.tsv）：" +
         ("、".join(f"{k} {n}" for k, n in sorted(C6_CNT.items())) or "0"))
+    out(f"決まり zenkaku-hankaku で、表の空の所に入れた字：{len(KIME_KAKENAI)} 行" +
+        "".join(f"（{d} p.{p} {c}「{j}」：{k}）" for _, d, p, c, a, b, j, k in KIME_KAKENAI))
     out(f"3人めの読みのうち、表の値に当てなかった行：{len(unused)}（片方だけが読んだ欄、KPI の見直しの欄の形の違い、"
         "2人が同じ字を読んだ所の確かめなど）")
     return 0, dict(tables=T, ichiran=L, unused=unused)
@@ -1331,6 +1406,8 @@ def audit(T, fails, sg, old_ledger, today=TODAY, root=ROOT):
             if "〓" in value:
                 good = False
                 notes.append("要人確認:段2 読めない字「〓」がある")
+            if good and "決まり zenkaku-hankaku：" in r.get("note", ""):
+                reviewer = "auto:kime"
             # 決まり zenkaku-hankaku：段2 の理由が、全角か半角かだけの違いの c の行だけによる行（13.18 の段2）
             refs = [(m.group(1), int(m.group(2))) for m in re.finditer(r"c/(c\d)\.tsv の (\d+) 行", r.get("note", ""))]
             if not good and zenhan and refs and ys in ("c", "c5", "c5-kimaranai", "c6") and (table, row) not in fails \
@@ -1350,6 +1427,9 @@ def audit(T, fails, sg, old_ledger, today=TODAY, root=ROOT):
                     notes.append("全角か半角かは画像で見分けられない（c/c5.tsv。決まりの字にした）")
                 if Y.C6_ONAJI in r.get("note", ""):
                     notes.append("表に字の無かった項目を、読み手 f の読みと画像で決めた（c/c6.tsv。2人の読みが同じ）")
+                mk = re.search(r"決まり zenkaku-hankaku：[^。]*。[^。]*", r.get("note", ""))
+                if mk:
+                    notes.append(mk.group(0).replace("決まり zenkaku-hankaku：", "決まり zenkaku-hankaku（yomi/senryaku1/kime.tsv）："))
             if (table, row) in hito:
                 h = hito[(table, row)]
                 good, reviewer = True, h["reviewer"]
