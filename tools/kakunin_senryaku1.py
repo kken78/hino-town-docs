@@ -1,6 +1,6 @@
 """総合戦略（第1期）の施策検証結果報告書の表の、人の確認のページを作り、結果を取り込む（DOCS_SCHEMA.md 13.18 の「人の確認」）。
 
-  python3 -B tools/kakunin_senryaku1.py page --pdf <原典の PDF のフォルダ> [--out <場所>]
+  python3 -B tools/kakunin_senryaku1.py page …（下）
       確認のページ（index.html と画像のフォルダ img/）を作る。既定の場所は build/kakunin-senryaku1/（.gitignore の対象）
   python3 -B tools/kakunin_senryaku1.py torikumi <結果の JSON> [--date YYYY-MM-DD]
       確認のページが書き出した JSON を、検収の台帳と人が決めた字の表（yomi/senryaku1/hito.tsv）に取り込み、
@@ -9,6 +9,11 @@
       範囲の行の数を出す
 
 範囲：台帳の checked が空の行と、H4 の18枚のシートの行の全部（シート・KPI・項目・担当部署の欄）。
+ほかに、読みの分かれた所（kakunin_senryaku1_basho.py）のある行は、「違う」（人が直した字）だけを取り込む。
+
+  python3 -B tools/kakunin_senryaku1.py gazo --pdf <原典の PDF のフォルダ> --out <ページの画像のフォルダ>
+      読みの分かれた所のあるページを、300dpi の PNG にする（横向きのページは回す）。そのあと NDLOCR-Lite で読む
+  python3 -B tools/kakunin_senryaku1.py page --pdf <原典の PDF のフォルダ> --gazo <ページの画像のフォルダ> --ocr <NDLOCR-Lite の出力のフォルダ> [--out <場所>]
 """
 import argparse
 import glob
@@ -276,71 +281,13 @@ def render(pdf_dir, doc, page, out_path, sha):
         return im.size, rot
 
 
-# ---- ページ ----
-
-def build_page(pdf_dir, out_dir=OUT, root=ROOT, out=print):
-    items, h4, T = scope(root)
-    import csv
-    with open(os.path.join(root, "data", "sources.tsv"), encoding="utf-8", newline="") as fh:
-        src = {s["id"]: s for s in csv.DictReader(fh, delimiter="\t")}
-    pages = {}
-    for it in items:
-        r, a = it["r"], it["a"]
-        key = (K.REPORT_OF[r["doc"]], r["doc"], disp_page(a["table"], r))
-        pages.setdefault(key, []).append(it)
-    rep_order = K.REPORTS
-    order = sorted(pages, key=lambda k: (rep_order.index(k[0]), k[1], k[2]))
-    if os.path.isdir(out_dir):
-        shutil.rmtree(out_dir)
-    os.makedirs(os.path.join(out_dir, "img"))
-    sha, data, total = {}, [], 0
-    for rep, doc, page in order:
-        fn = f"img/{doc}-p{page:03d}.jpg"
-        size, rot = render(pdf_dir, doc, page, os.path.join(out_dir, fn), sha)
-        total += os.path.getsize(os.path.join(out_dir, fn))
-        rows = []
-        for it in pages[(rep, doc, page)]:
-            a, r = it["a"], it["r"]
-            cols = cols_of(a["table"], a)
-            sr = it["sheet_row"]
-            rows.append(dict(key=a["key"], t=TABLE_J[a["table"]], head=head_of(a["table"], r),
-                             shisaku=(f"施策 {sr['kihon_no']}-{sr['no']} {sr['name']}" if sr else ""),
-                             cols=[[c, COL_J.get(c, c), r.get(c, "")] for c in cols],
-                             why=why_list(a["note"], it["h4"]), ron=ronten(r.get("note", "")),
-                             need=it["need"], h4=("|".join(it["sheet"]) if it["h4"] else ""),
-                             h4name=(f"施策 {sr['kihon_no']}-{sr['no']} のシート（PDF の {it['sheet'][1]} ページから）" if it["h4"] and sr else "")))
-        data.append(dict(rep=NENDO_J[rep], doc=doc, page=page, img=fn, w=size[0], h=size[1], rot=rot,
-                         title=src[doc]["title"], url=src[doc]["url"], rows=rows))
-    for doc, h in sha.items():
-        if h != src[doc]["sha256"]:
-            raise Stop(f"原典の PDF の sha256 が資料の台帳と違う：{doc}")
-    if total > MAX_BYTES:
-        raise Stop(f"画像の合計が {total / 1e6:.1f}MB で、60MB を超える（報告書ごとに分けることを考える）")
-    n_need = sum(1 for it in items if it["need"])
-    n_h4 = sum(1 for it in items if it["h4"])
-    n_both = sum(1 for it in items if it["need"] and it["h4"])
-    meta = dict(made=K.TODAY, n=len(items), need=n_need, h4=n_h4, both=n_both, sheets=len(h4), pages=len(data))
-    page_html = TEMPLATE.replace("{{DATA}}", json.dumps(dict(meta=meta, pages=data), ensure_ascii=False).replace("</", "<\\/"))
-    page_html = page_html.replace("{{N}}", str(len(items))).replace("{{NEED}}", str(n_need)).replace("{{H4}}", str(n_h4)) \
-        .replace("{{BOTH}}", str(n_both)).replace("{{SHEETS}}", str(len(h4))).replace("{{PAGES}}", str(len(data))).replace("{{MADE}}", K.TODAY)
-    vis = re.sub(r"<script.*?</script>", "", page_html, flags=re.S) + " ".join(
-        " ".join(w for w in r["why"]) + " ".join(r["ron"]) + r["head"] + r["t"] for p in data for r in p["rows"])
-    bad = sorted(set(m.group(0) for m in BAD_WORDS.finditer(re.sub(r"<[^>]+>", "", vis))))
-    if bad:
-        raise Stop(f"画面の字に、作る側の言葉がある：{bad}")
-    with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as fh:
-        fh.write(page_html)
-    with open(os.path.join(out_dir, "README.txt"), "w", encoding="utf-8") as fh:
-        fh.write(README.format(n=len(items), need=n_need, h4=n_h4, both=n_both, sheets=len(h4), pages=len(data), mb=f"{total / 1e6:.1f}"))
-    out(f"確認のページ：{out_dir}/index.html（行 {len(items)}：確認が要る行 {n_need}、抜き取りのシート {len(h4)}枚の行 {n_h4}、重なり {n_both}。"
-        f"ページ {len(data)}、画像の合計 {total / 1e6:.1f}MB）")
-    return 0
-
+# ---- ページ（kakunin_senryaku1_page.py） ----
 
 # ---- 取り込み ----
 
 def torikumi(path, root=ROOT, date=None, out=print):
-    res = json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as fh:
+        res = json.load(fh)
     if res.get("kind") != "senryaku1-kakunin" or not isinstance(res.get("rows"), list):
         raise Stop("結果の JSON の形が違う（kind が senryaku1-kakunin、rows が並び）")
     reviewer = (res.get("reviewer") or "").strip()
@@ -350,6 +297,18 @@ def torikumi(path, root=ROOT, date=None, out=print):
     inscope = {it["a"]["key"]: it for it in items}
     ledger = K.load_ledger(root)
     bykey = {a["key"]: a for a in ledger}
+    # 読みの分かれた所のある行（範囲の外でも、「違う」だけは取り込む。13.18 の「人の確認」）
+    import kakunin_senryaku1_basho as B
+    pts, _ = B.build_points(root, T, ledger)
+    rows = B.row_index(T)
+    lk = {(a["table"], a["row"]): a for a in ledger}
+    for p in pts:
+        for t, rid, *_ in p["targets"]:
+            a = lk[(t, rid)]
+            if a["key"] not in inscope:
+                inscope[a["key"]] = dict(a=a, r=rows[(t, rid)], need=False, h4=None, basho_dake=True)
+    if "basho" in res and not isinstance(res["basho"], list):
+        raise Stop("結果の JSON の basho が並びでない")
     bad = []
     seen = set()
     for i, x in enumerate(res["rows"]):
@@ -361,6 +320,8 @@ def torikumi(path, root=ROOT, date=None, out=print):
             bad.append(f"{i}：台帳に無い key {k}")
         elif k not in inscope:
             bad.append(f"{i}：範囲の外の行 {k}（{bykey[k]['table']} {bykey[k]['row']}）")
+        elif inscope[k].get("basho_dake") and x.get("kekka") != "chigau":
+            bad.append(f"{i}：確認が要る行でも抜き取りの行でもない行は「違う」だけを取り込む {k}（{bykey[k]['table']} {bykey[k]['row']}）")
         if x.get("kekka") not in ("itchi", "chigau", "yomenai"):
             bad.append(f"{i}：結果の字が違う {x.get('kekka')}")
         if x.get("kekka") == "chigau":
@@ -418,163 +379,16 @@ def hani(root=ROOT, out=print):
     return 0
 
 
-README = """第1期の施策検証結果報告書の表の、人の確認のページ（hino-town-docs の tools/kakunin_senryaku1.py page が作ったもの）
-
-開き方：このフォルダの index.html をブラウザで開く（file://。インターネットにつながっていなくても動きます）。
-        index.html と img/ のフォルダは、同じ場所に置いてください。
-行：{n}（確認が要る行 {need}、抜き取りの {sheets}枚のシートの行 {h4}。重なり {both}）。ページ {pages}、画像の合計 {mb}MB
-結果：ブラウザに保存されます。終わったら「結果を書き出す」で JSON を保存し、hino-town-docs で
-      python3 -B tools/kakunin_senryaku1.py torikumi <JSON のファイル>
-      を動かして取り込みます（範囲の外の行があれば、何も変えずに止まります）。
-"""
-
-
-TEMPLATE = r'''<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex">
-<title>第1期の施策検証結果報告書の表の確認</title>
-<style>
-body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK JP",sans-serif;font-size:16px;line-height:1.6;color:#1a1a1a;background:#f4f6f9}
-*{box-sizing:border-box}
-header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #ccd;padding:8px 12px}
-h1{font-size:18px;margin:0 0 4px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.prog{font-weight:700}
-button,select,input,textarea{font:inherit}
-button{min-height:44px;padding:4px 12px;border:1px solid #1E4E9C;border-radius:4px;background:#fff;color:#1E4E9C;cursor:pointer}
-button.on{background:#1E4E9C;color:#fff;font-weight:700}
-main{max-width:1500px;margin:0 auto;padding:12px}
-.intro{background:#fff;border:1px solid #ccd;border-radius:6px;padding:12px;margin:0 0 12px}
-.pg{background:#fff;border:1px solid #ccd;border-radius:6px;margin:0 0 16px;padding:12px}
-.pg h2{font-size:18px;margin:0 0 6px}
-.pgw{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
-.imgw{position:sticky;top:96px;max-height:calc(100vh - 110px);overflow:auto;border:1px solid #ccd;background:#fff}
-.imgw img{display:block;width:100%;height:auto}
-.imgc{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}
-.row{border-top:1px solid #dde;padding:10px 0}
-.row.done{opacity:.75}
-.row h3{font-size:16px;margin:0 0 4px}
-.tag{display:inline-block;font-size:14px;border:1px solid #555;border-radius:3px;padding:0 6px;margin:0 6px 4px 0}
-.tag.need{border-color:#1E4E9C;color:#1E4E9C;font-weight:700}
-dl.cv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:4px 0}
-dl.cv dt{color:#555;font-size:14px}
-dl.cv dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
-.ron,.why{font-size:14px;margin:4px 0;padding:4px 8px;background:#f4f6f9;border-left:3px solid #1E4E9C}
-.ron b{background:#ffe58a;font-weight:700}
-.ch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.fix{margin:6px 0;padding:6px;border:1px dashed #999}
-.fix label{display:block;font-size:14px;color:#555}
-.fix textarea{width:100%;min-height:44px}
-.memo{width:100%;min-height:36px;font-size:14px}
-.h4b{margin:12px 0;padding:10px;border:2px solid #1E4E9C;border-radius:6px;background:#eef3fb}
-.st{font-size:14px;color:#555}
-@media (max-width:900px){.pgw{grid-template-columns:1fr}.imgw{position:static;max-height:none}header{position:static}}
-</style>
-</head>
-<body>
-<header>
-<h1>第1期の施策検証結果報告書の表の確認</h1>
-<div class="bar"><span class="prog" id="prog"></span>
-<label>表示 <select id="flt"><option value="all">全部の行</option><option value="need">確認が要る行</option><option value="h4">抜き取りのシートの行</option><option value="todo">まだ選んでいない行</option></select></label>
-<label>確認した人 <input id="rev" size="10"></label>
-<button type="button" id="exp">結果を書き出す</button>
-<label><button type="button" id="impb">結果を読み込む</button><input type="file" id="imp" accept=".json,application/json" hidden></label>
-</div>
-</header>
-<main>
-<div class="intro">
-<p>表の字が、もとの報告書の画像と同じかを、行ごとに見て選びます。「一致」「違う」（正しい字を入れる）「読めない」のどれかを選んでください。</p>
-<p>行は {{N}} です。確認が要る行が {{NEED}}、抜き取りの {{SHEETS}} 枚のシートの行が {{H4}} です（両方に当たる行が {{BOTH}}）。ページは {{PAGES}} です。</p>
-<p>抜き取りのシートは、シートの行の並びの下に「このシートの行は、全部、画像と一致」のボタンがあります。画像を最後まで見てから押してください。違う行だけ、行ごとに直せます。確認が要る行は、このボタンでは付きません。行ごとに選んでください。</p>
-<p class="st">選んだ結果は、このブラウザに保存されます（閉じても続きから始められます）。保存できないときや、ほかの端末で続けるときは、「結果を書き出す」と「結果を読み込む」を使ってください。画像は、指で広げるか、「画像だけを開く」で拡大できます。作成：{{MADE}}</p>
-</div>
-<div id="list"></div>
-</main>
-<script>
-var D={{DATA}};
-var SK="senryaku1-kakunin-v1";
-var S={reviewer:"",rows:{}};
-var canSave=true;
-try{var x=localStorage.getItem(SK);if(x)S=JSON.parse(x);}catch(e){canSave=false;}
-function save(){if(!canSave)return;try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){canSave=false;}}
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
-var ALL=[];D.pages.forEach(function(p){p.rows.forEach(function(r){ALL.push(r);});});
-var KJ={itchi:"一致",chigau:"違う",yomenai:"読めない"};
-function prog(){var n=ALL.length,d=0,nd=0,dn=0,hd=0,hn=0;ALL.forEach(function(r){var s=S.rows[r.key];if(s)d++;if(r.need){nd++;if(s)dn++;}else{hn++;if(s)hd++;}});
-  document.getElementById("prog").textContent="済んだ行 "+d+"／"+n+"（確認が要る行 "+dn+"／"+nd+"、抜き取りだけの行 "+hd+"／"+hn+"）"+(canSave?"":"　このブラウザには保存できません。書き出してください");}
-function rowHtml(r){var s=S.rows[r.key]||{};
-  var h='<div class="row'+(s.kekka?' done':'')+'" id="r-'+r.key+'" data-key="'+r.key+'"><h3>'+esc(r.head)+'</h3>';
-  h+=(r.need?'<span class="tag need">確認が要る行</span>':'')+(r.h4?'<span class="tag">抜き取りのシート</span>':'')+'<span class="tag">'+esc(r.t)+'</span>'+(r.shisaka?'':'');
-  if(r.shisaku)h+='<p class="st">'+esc(r.shisaku)+'</p>';
-  h+='<dl class="cv">'+r.cols.map(function(c){return '<dt>'+esc(c[1])+'</dt><dd>'+(c[2]===""?'<span class="st">（空）</span>':esc(c[2]))+'</dd>';}).join("")+'</dl>';
-  r.ron.forEach(function(x){h+='<p class="ron">読みの違い：'+x+'</p>';});
-  r.why.forEach(function(x){h+='<p class="why">'+esc(x)+'</p>';});
-  h+='<div class="ch" role="group" aria-label="この行の結果">'+["itchi","chigau","yomenai"].map(function(k){return '<button type="button" class="kb'+(s.kekka===k?' on':'')+'" data-k="'+k+'" aria-pressed="'+(s.kekka===k)+'">'+KJ[k]+'</button>';}).join("")+(s.kekka?'<button type="button" class="kx">選び直す</button>':'')+'</div>';
-  if(s.kekka==="chigau"){h+='<div class="fix"><p class="st">正しい字を入れてください（直す欄だけ）。</p>'+r.cols.map(function(c){var v=(s.ji&&c[0] in s.ji)?s.ji[c[0]]:c[2];
-    return '<label>'+esc(c[1])+'<textarea data-c="'+c[0]+'">'+esc(v)+'</textarea></label>';}).join("")+'</div>';}
-  if(s.kekka)h+='<label class="st">メモ<textarea class="memo">'+esc(s.memo||"")+'</textarea></label>';
-  return h+'</div>';}
-function visible(r){var f=document.getElementById("flt").value;
-  if(f==="need")return r.need;if(f==="h4")return !!r.h4;if(f==="todo")return !S.rows[r.key];return true;}
-function render(){var h="",seen={};
-  D.pages.forEach(function(p,pi){var rs=p.rows.filter(visible);if(!rs.length)return;
-    h+='<section class="pg" id="pg-'+pi+'"><h2>'+esc(p.rep)+'の報告書　PDF の '+p.page+' ページ</h2><p class="st">'+esc(p.title)+'（'+esc(p.doc)+'）。<a href="'+esc(p.url)+'#page='+p.page+'" target="_blank" rel="noopener">もとの PDF のこのページ</a></p>';
-    h+='<div class="pgw"><div><div class="imgc"><button type="button" class="rl" data-p="'+pi+'">左に回す</button><button type="button" class="rr" data-p="'+pi+'">右に回す</button><a href="'+esc(p.img)+'" target="_blank" rel="noopener">画像だけを開く</a></div><div class="imgw" id="iw-'+pi+'"><img src="'+esc(p.img)+'" alt="'+esc(p.rep)+'の報告書 PDF の '+p.page+' ページ" loading="lazy" data-r="0" width="'+p.w+'" height="'+p.h+'"></div></div><div>';
-    rs.forEach(function(r){h+=rowHtml(r);});
-    /* 抜き取りのシートの、まとめて一致：そのシートの最後のページの行の下 */
-    var sheets={};p.rows.forEach(function(r){if(r.h4)sheets[r.h4]=r.h4name;});
-    Object.keys(sheets).forEach(function(sh){var later=D.pages.slice(pi+1).some(function(q){return q.rows.some(function(r){return r.h4===sh;});});if(later)return;
-      var its=ALL.filter(function(r){return r.h4===sh&&!r.need;});
-      h+='<div class="h4b"><button type="button" class="h4all" data-s="'+esc(sh)+'">このシートの行は、全部、画像と一致</button><p class="st">'+esc(sheets[sh])+'の、抜き取りの行 '+its.length+' に「一致」を付けます（確認が要る行と、もう選んだ行には付けません）。</p></div>';});
-    h+='</div></div></section>';});
-  document.getElementById("list").innerHTML=h||'<p>表示する行はありません。</p>';prog();}
-function setK(key,k){if(k===null){delete S.rows[key];}else{var o=S.rows[key]||{};o.kekka=k;o.date=today();if(k!=="chigau")delete o.ji;S.rows[key]=o;}save();}
-function reRow(key){var r=ALL.filter(function(x){return x.key===key;})[0],el=document.getElementById("r-"+key);if(el)el.outerHTML=rowHtml(r);prog();}
-document.getElementById("list").addEventListener("click",function(e){
-  var b=e.target.closest("button");if(!b)return;var row=b.closest(".row");
-  if(b.classList.contains("kb")){setK(row.getAttribute("data-key"),b.getAttribute("data-k"));reRow(row.getAttribute("data-key"));var nb=document.querySelector('#r-'+row.getAttribute("data-key")+' .kb[data-k="'+b.getAttribute("data-k")+'"]');if(nb)nb.focus();return;}
-  if(b.classList.contains("kx")){setK(row.getAttribute("data-key"),null);reRow(row.getAttribute("data-key"));return;}
-  if(b.classList.contains("h4all")){var sh=b.getAttribute("data-s"),n=0;ALL.forEach(function(r){if(r.h4===sh&&!r.need&&!S.rows[r.key]){S.rows[r.key]={kekka:"itchi",date:today()};n++;}});save();render();return;}
-  if(b.classList.contains("rl")||b.classList.contains("rr")){var w=document.getElementById("iw-"+b.getAttribute("data-p")),im=w.querySelector("img"),r=(+im.getAttribute("data-r")+(b.classList.contains("rr")?90:270))%360;im.setAttribute("data-r",r);rot(w,im);return;}});
-function rot(w,im){var r=+im.getAttribute("data-r"),W=w.clientWidth;
-  if(r%180===0){im.style.transform=r?"rotate(180deg)":"";im.style.width="100%";im.style.transformOrigin="";w.style.height="";return;}
-  var nw=im.naturalWidth||+im.getAttribute("width"),nh=im.naturalHeight||+im.getAttribute("height"),iw=W*nw/nh;
-  im.style.width=iw+"px";im.style.maxWidth="none";im.style.transformOrigin="top left";
-  im.style.transform=r===90?"rotate(90deg) translateY(-100%)":"rotate(270deg) translateX(-100%)";w.style.height=Math.min(iw,window.innerHeight)+"px";}
-document.getElementById("list").addEventListener("input",function(e){var row=e.target.closest(".row");if(!row)return;var o=S.rows[row.getAttribute("data-key")];if(!o)return;
-  if(e.target.classList.contains("memo"))o.memo=e.target.value;else if(e.target.hasAttribute("data-c")){o.ji=o.ji||{};o.ji[e.target.getAttribute("data-c")]=e.target.value;}save();});
-document.getElementById("flt").addEventListener("change",render);
-var rev=document.getElementById("rev");rev.value=S.reviewer||"";rev.addEventListener("input",function(){S.reviewer=rev.value;save();});
-document.getElementById("exp").addEventListener("click",function(){
-  if(!S.reviewer){alert("確認した人の名前を入れてください。");rev.focus();return;}
-  var rows=[],bad=[];ALL.forEach(function(r){var s=S.rows[r.key];if(!s)return;var o={key:r.key,kekka:s.kekka,date:s.date};
-    if(s.kekka==="chigau"){var ji={};r.cols.forEach(function(c){if(s.ji&&c[0] in s.ji&&s.ji[c[0]]!==c[2])ji[c[0]]=s.ji[c[0]];});if(!Object.keys(ji).length)bad.push(r.head);o.ji=ji;}
-    if(s.memo)o.memo=s.memo;rows.push(o);});
-  if(bad.length&&!confirm("「違う」で正しい字が入っていない行が "+bad.length+" あります。このまま書き出しますか（取り込みでは止まります）。"))return;
-  var blob=new Blob([JSON.stringify({kind:"senryaku1-kakunin",reviewer:S.reviewer,made:D.meta.made,rows:rows},null,1)],{type:"application/json"});
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="senryaku1-kakunin-"+today()+".json";document.body.appendChild(a);a.click();a.remove();});
-document.getElementById("impb").addEventListener("click",function(){document.getElementById("imp").click();});
-document.getElementById("imp").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var j=JSON.parse(rd.result);
-  if(j.kind!=="senryaku1-kakunin")throw new Error("形が違います");var keys={};ALL.forEach(function(r){keys[r.key]=1;});var n=0,skip=0;
-  j.rows.forEach(function(x){if(!keys[x.key]){skip++;return;}S.rows[x.key]={kekka:x.kekka,date:x.date,ji:x.ji,memo:x.memo};n++;});if(j.reviewer)S.reviewer=j.reviewer;rev.value=S.reviewer;save();render();
-  alert("読み込みました："+n+" 行"+(skip?"（このページに無い行 "+skip+" は読み込んでいません）":""));}catch(err){alert("読み込めませんでした："+err.message);}};rd.readAsText(f);});
-window.addEventListener("load",function(){Array.prototype.forEach.call(document.querySelectorAll(".imgw img"),function(im){if(+im.getAttribute("data-r"))rot(im.parentNode,im);});});
-render();
-</script>
-</body>
-</html>
-'''
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd")
+    p0 = sp.add_parser("gazo")
+    p0.add_argument("--pdf", required=True)
+    p0.add_argument("--out", required=True)
     p1 = sp.add_parser("page")
     p1.add_argument("--pdf", required=True)
+    p1.add_argument("--gazo", required=True)
+    p1.add_argument("--ocr", required=True)
     p1.add_argument("--out", default=OUT)
     p2 = sp.add_parser("torikumi")
     p2.add_argument("json")
@@ -582,8 +396,12 @@ def main(argv=None):
     sp.add_parser("hani")
     a = ap.parse_args(argv)
     try:
+        if a.cmd == "gazo":
+            import kakunin_senryaku1_page as P
+            return P.gazo(a.pdf, a.out)
         if a.cmd == "page":
-            return build_page(a.pdf, a.out)
+            import kakunin_senryaku1_page as P
+            return P.build_page(a.pdf, a.gazo, a.ocr, a.out)
         if a.cmd == "torikumi":
             return torikumi(a.json, date=a.date)
         if a.cmd == "hani":

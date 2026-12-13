@@ -1,13 +1,16 @@
 """tools/kakunin_senryaku1.py の検査（範囲、画面の字、取り込みの止まり方）"""
+import glob
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kakunin_senryaku1 as KK  # noqa: E402
+import kakunin_senryaku1_basho as B  # noqa: E402
 import kozo_senryaku1 as K  # noqa: E402
 from kozo import Stop  # noqa: E402
 
@@ -49,6 +52,140 @@ class T(unittest.TestCase):
         finally:
             os.unlink(f.name)
         self.assertEqual(before, open(K.ledger_path(KK.ROOT), encoding="utf-8").read())
+
+
+def copy_root():
+    """取り込みを試すための、リポジトリのデータの写し（台帳・表・読み・資料の台帳と、第1期の報告書の文字）"""
+    d = tempfile.mkdtemp()
+    os.makedirs(os.path.join(d, "data", "text"))
+    os.makedirs(os.path.join(d, "data", "text_raw"))
+    shutil.copy(os.path.join(KK.ROOT, "data", "sources.tsv"), os.path.join(d, "data", "sources.tsv"))
+    shutil.copytree(os.path.join(KK.ROOT, "data", "struct"), os.path.join(d, "data", "struct"))
+    for sub in ("text", "text_raw"):
+        for f in glob.glob(os.path.join(KK.ROOT, "data", sub, "hyoka-*-senryaku-kensho*.txt")):
+            shutil.copy(f, os.path.join(d, "data", sub))
+    return d
+
+
+class Basho(unittest.TestCase):
+    """読みの分かれた所（kakunin_senryaku1_basho.py）"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.T = K.load_all(KK.ROOT)
+        cls.ledger = K.load_ledger(KK.ROOT)
+        cls.pts, cls.info = B.build_points(KK.ROOT, cls.T, cls.ledger)
+        cls.rows = B.row_index(cls.T)
+
+    def test_find_between(self):
+        # 字の幅と空白の違いは見ない。範囲はもとの字の位置で返す
+        v = "子育てや就労（就職）に関しては"
+        self.assertEqual(B.find_between(v, "子育てや就労(就", ")に関しては", ["職"]), (8, 9))
+        # 空白だけの所
+        v = "自主防災組織地区　　1地区"
+        s, e = B.find_between(v, "自主防災組織地区", "1地区", ["　　", "　"])
+        self.assertEqual(v[s:e], "　　")
+        # 項目の頭の所（前の字は前の項目にある）
+        v = "県外から来る研修旅行者の見学"
+        self.assertEqual(B.find_between(v, "はかりました。", "外から来", ["県", "〓"]), (0, 1))
+        # 決まらないときは None
+        self.assertIsNone(B.find_between("ああああ", "いい", "うう", ["x"]))
+
+    def test_every_need_row_has_point(self):
+        has = {(t, r) for p in self.pts for t, r, *_ in p["targets"]}
+        miss = [(a["table"], a["row"]) for a in self.ledger if a["checked"] != "✓" and (a["table"], a["row"]) not in has]
+        self.assertEqual(miss, [])
+
+    def test_targets_in_value(self):
+        for p in self.pts:
+            for t, rid, col, s, e in p["targets"]:
+                v = self.rows[(t, rid)][col]
+                self.assertTrue(0 <= s <= e <= len(v), (p["src"], t, rid, col, s, e))
+            t, rid, col, s, e = p["targets"][0]
+            self.assertEqual(self.rows[(t, rid)][col][s:e], p["cur"])
+
+    def test_c_rows_accounted(self):
+        # c の行は、所になったものと、表の字に当たらないものに分かれ、数が合う
+        used = {x for p in self.pts for x in p["src"]}
+        nashi = {f"{c['file']}:{c['gyo']}" for c in self.info["nashi"]}
+        self.assertEqual(len(used) + len(nashi), self.info["stat"]["c の行"])
+        self.assertFalse(used & nashi)
+
+    def test_align_and_locate(self):
+        lines = [("・既存観光施設や町並み、寺社仏閣等との", 100, 100, 600, 130), ("連携による着地型観光等の推進に取り組む", 100, 135, 600, 165)]
+        loc = B.locate_text(lines, "寺社仏閣等との", "", "連携による")
+        self.assertIsNotNone(loc)
+        self.assertEqual(loc["box"], (100, 100, 600, 165))
+        loc = B.locate_text(lines, "観光等の", "推進", "に取り組む")
+        self.assertEqual(len(loc["lines"]), 1)
+        a, b, y0, y1, kind = loc["mark"]
+        self.assertEqual(kind, "waku")
+        self.assertTrue(100 + 500 * 9 / 19 - 30 <= a <= b <= 100 + 500 * 13 / 19 + 30, loc["mark"])
+        self.assertIsNone(B.locate_text(lines, "まったく", "別の", "ことば"))
+
+    def test_ocr_same(self):
+        lines = [("取り組みました。会議", 0, 0, 10, 10)]
+        self.assertTrue(B.ocr_same(lines, "取り組み", "ま", "した。"))
+        self.assertFalse(B.ocr_same(lines, "取り組み", "ま", "す。"))
+
+
+class TorikumiForm2(unittest.TestCase):
+    """新しい確認のページ（所ごとの確認）の書き出しの取り込み"""
+
+    def setUp(self):
+        self.root = copy_root()
+
+    def tearDown(self):
+        shutil.rmtree(self.root)
+
+    def run_json(self, obj):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+            json.dump(obj, f, ensure_ascii=False)
+        try:
+            return KK.torikumi(f.name, root=self.root, out=lambda s: None)
+        finally:
+            os.unlink(f.name)
+
+    def test_form2(self):
+        T = K.load_all(self.root)
+        ledger = K.load_ledger(self.root)
+        pts, _ = B.build_points(self.root, T, ledger)
+        rows = B.row_index(T)
+        lk = {(a["table"], a["row"]): a for a in ledger}
+        items, _, _ = KK.scope(self.root)
+        ins = {it["a"]["key"] for it in items}
+        # 確認が要る行で、所が1つだけで、決めた字のある行：一致
+        need_p = next(p for p in pts if len(p["targets"]) == 1 and lk[p["targets"][0][:2]]["checked"] != "✓" and p["cur"]
+                      and sum(1 for q in pts if q["targets"][0][:2] == p["targets"][0][:2]) == 1)
+        a_need = lk[need_p["targets"][0][:2]]
+        # 範囲の外（✓ の行）の所：字を直す
+        out_p = next(p for p in pts if len(p["targets"]) == 1 and lk[p["targets"][0][:2]]["key"] not in ins and p["cur"]
+                     and p["targets"][0][2] == "line")
+        t, rid, col, s, e = out_p["targets"][0]
+        v = rows[(t, rid)][col]
+        nv = v[:s] + "〓" + v[e:]
+        a_out = lk[(t, rid)]
+        # 範囲の外の行の「一致」は止まる
+        with self.assertRaises(Stop):
+            self.run_json({"kind": "senryaku1-kakunin", "form": 2, "reviewer": "test",
+                           "rows": [{"key": a_out["key"], "kekka": "itchi", "date": "2026-12-13"}], "basho": []})
+        code = self.run_json({"kind": "senryaku1-kakunin", "form": 2, "reviewer": "test", "basho": [{"id": "x", "kekka": "ok"}],
+                              "rows": [{"key": a_need["key"], "kekka": "itchi", "date": "2026-12-13"},
+                                       {"key": a_out["key"], "kekka": "chigau", "ji": {col: nv}, "date": "2026-12-13"}]})
+        self.assertEqual(code, 0)
+        L2 = {a["key"]: a for a in K.load_ledger(self.root)}
+        self.assertEqual(L2[a_need["key"]]["checked"], "✓")
+        self.assertEqual(L2[a_need["key"]]["reviewer"], "test")
+        self.assertIn("人が確認：一致（2026-12-13）", L2[a_need["key"]]["note"])
+        hito = K.load_hito(self.root)
+        self.assertTrue(any(h["row"] == rid and h["col"] == col and h["ji"] == nv for h in hito))
+        T2 = K.load_all(self.root)
+        self.assertEqual(B.row_index(T2)[(t, rid)][col], nv)
+        # 字が変わると key も変わる。行は table と row で引く
+        L3 = {(a["table"], a["row"]): a for a in K.load_ledger(self.root)}
+        self.assertEqual(L3[(t, rid)]["checked"], "✓")
+        self.assertEqual(L3[(t, rid)]["reviewer"], "test")
+        self.assertIn("人が確認：違う", L3[(t, rid)]["note"])
 
 
 if __name__ == "__main__":
