@@ -145,7 +145,8 @@ def place_of(t, r, col):
     if t == "senryaku1-ichiran-comment":
         return f"一覧表のコメントの {r['n']} つめの項目"
     if t == "senryaku1-kpi":
-        return f"成果指標 {r['shihyo_n']}「{r['shihyo']}」の {r['nendo']} の行の{KK.COL_J.get(col, col)}"
+        name = f"「{r['shihyo']}」" if r["shihyo"] else ""
+        return f"成果指標 {r['shihyo_n']}{name} の {r['nendo']} の行の{KK.COL_J.get(col, col)}"
     if t == "senryaku1-tantou":
         return f"担当部署の欄の {r['n']} つめ"
     if t == "senryaku1-minaoshi":
@@ -203,6 +204,10 @@ def build_points_view(root, gazo_dir, ocr_dir, out_dir, T, ledger, out=print):
         raise Stop(f"ページの画像か OCR の結果が無いページが {len(miss)}：{miss[:10]}（gazo を動かし、NDLOCR-Lite で読む）")
     cache = {}
     view, stat, total = [], collections.Counter(), 0
+    zenhan = [p for p in pts if p.get("zenhan")]
+    for p in zenhan:
+        stat[("全角か半角かだけの違いで出さない所", "決めていない所" if p["kettei"] in B.MIKETTEI else "決めた所")] += 1
+    pts = [p for p in pts if not p.get("zenhan")]
     for p in pts:
         t, rid, col, s, e = p["targets"][0]
         r = rows[(t, rid)]
@@ -215,7 +220,15 @@ def build_points_view(root, gazo_dir, ocr_dir, out_dir, T, ledger, out=print):
         img, lines = cache[name]
         before, after = val[max(0, s - 12):s], val[e:e + 12]
         kpi_cell = t == "senryaku1-kpi" and col != "shihyo"
-        if kpi_cell:
+        if t == "senryaku1-kpi" and col == "shihyo" and p["cur"] == "":
+            # 指標名が空の所：KPI の表の題「重要業績評価指標」の行のすぐ下（指標名と基準値の行）を出す
+            loc = None
+            ti = [L for L in lines if "重要業績評価指標" in L[0]]
+            if len(ti) == 1:
+                L = ti[0]
+                h = max(20, L[4] - L[2])
+                loc = dict(box=(max(0, L[1] - 500), L[2], L[3] + 600, L[4] + 4 * h), mark=None, score=0.5, lines=[L[0], "", "", ""])
+        elif kpi_cell:
             loc = None
             for t2, rid2, col2, *_ in kpi_order(p, rows):
                 loc = B.locate_kpi(lines, rows[(t2, rid2)], col2)
@@ -223,7 +236,9 @@ def build_points_view(root, gazo_dir, ocr_dir, out_dir, T, ledger, out=print):
                     break
         elif len(p["cur"]) > 30 or (p["cur"] == "" and p["kind"] == "kakenai"):
             x = p["cur"] or (p["cands"][0][1] if p["cands"] else "")
-            l1 = B.locate_text_fast(lines, "", x[:16], "")
+            # 短い字（指標名など）は、同じ字を含む文の行に当たらないよう、字の数の近い行（表の欄）だけで探す
+            lx = [L for L in lines if len(B.nk(L[0])) <= len(B.nk(x)) + 8] if len(x) < 20 else lines
+            l1 = B.locate_text_fast(lx, "", x[:16], "")
             l2 = B.locate_text_fast(lines, "", x[-16:], "") if len(x) > 32 else None
             loc = l1
             if l1 and l2 and l2["box"][1] >= l1["box"][1] and l2["box"][1] - l1["box"][3] < 12 * (l1["box"][3] - l1["box"][1]):
@@ -264,13 +279,14 @@ def build_points_view(root, gazo_dir, ocr_dir, out_dir, T, ledger, out=print):
             g = 3 if B.ocr_same(lines, before, p["cur"], after) else 2
         wide = g == 1
         img_rel = hiro_rel = None
-        if loc and not kpi_cell and (loc["score"] < HIRO_SCORE or loc.get("tess")):
+        geta = "〓" in before + p["cur"] + after
+        if loc and not kpi_cell and (loc["score"] < HIRO_SCORE or loc.get("tess") or geta):
             loc["mark"] = None      # 位置が確かでない所には、字の位置の枠を引かない
         if loc:
             img_rel = f"img/k/{p['id']}.jpg"
             B.save_crop(img, loc, os.path.join(out_dir, img_rel), wide=wide)
             total += os.path.getsize(os.path.join(out_dir, img_rel))
-            if loc["score"] < HIRO_SCORE or loc.get("tess"):
+            if (loc["score"] < HIRO_SCORE or loc.get("tess") or geta) and not (kpi_cell and loc["score"] >= HIRO_SCORE):
                 # 位置が確かでない所：まわりの広い範囲も出す
                 hiro_rel = f"img/k/{p['id']}-w.jpg"
                 B.save_crop(img, dict(loc, box=hiro_box(img.size, loc["box"]), hiro=True), os.path.join(out_dir, hiro_rel), quality=50)
@@ -397,7 +413,8 @@ def build_page(pdf_dir, gazo_dir, ocr_dir, out_dir, root=ROOT, out=print):
     n = collections.Counter(v["g"] for v in view)
     nofix = sum(1 for v in view if not v["img"])
     blocks = {g: (n[g] + BLOCK[g] - 1) // BLOCK[g] for g in (2, 3)}
-    meta = dict(made=K.TODAY, n=len(view), g1=n[1], g2=n[2], g3=n[3], nofix=nofix, sheets=len(sheets),
+    nz = sum(v for k, v in stat.items() if isinstance(k, tuple) and k[0] == "全角か半角かだけの違いで出さない所")
+    meta = dict(made=K.TODAY, zenhan=nz, n=len(view), g1=n[1], g2=n[2], g3=n[3], nofix=nofix, sheets=len(sheets),
                 need=len(need_keys), h4=len(h4_keys), blocks2=blocks[2], blocks3=blocks[3], b2=BLOCK[2], b3=BLOCK[3])
     data = dict(meta=meta, pts=view, rows=R, sheets=sheets)
     html = TEMPLATE.replace("{{DATA}}", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
@@ -412,7 +429,7 @@ def build_page(pdf_dir, gazo_dir, ocr_dir, out_dir, root=ROOT, out=print):
         fh.write(html)
     with open(os.path.join(out_dir, "README.txt"), "w", encoding="utf-8") as fh:
         fh.write(README.format(mb=f"{total / 1e6:.1f}", **meta))
-    out(f"確認のページ：{out_dir}/index.html（所 {len(view)}：決めていない所 {n[1]}、OCR の下書きと違う所 {n[2]}、OCR の下書きと同じ所 {n[3]}。"
+    out(f"確認のページ：{out_dir}/index.html（全角か半角かだけの違いで出さない所 {nz}。所 {len(view)}：決めていない所 {n[1]}、OCR の下書きと違う所 {n[2]}、OCR の下書きと同じ所 {n[3]}。"
         f"位置を決められなかった所 {nofix}。抜き取りのシート {len(sheets)}枚・行 {len(h4_keys)}。画像の合計 {total / 1e6:.1f}MB）")
     out(f"所の数の内訳：{dict(info['stat'])}")
     out(f"組と位置：{dict(stat)}")
@@ -423,6 +440,7 @@ README = """第1期の施策検証結果報告書の表の、人の確認のペ�
 
 開き方：このフォルダの index.html をブラウザで開く（file://。インターネットにつながっていなくても動きます）。
         index.html と img/ のフォルダは、同じ場所に置いてください。
+括弧や数字が全角か半角かだけ違う所 {zenhan} は、依頼者の決定（2026-12-13）により出していません。
 所：{n}（決めていない所 {g1}、決めた字と OCR の下書きが違う所 {g2}、決めた字と OCR の下書きが同じ所 {g3}。
     位置を決められず、ページ全体の画像を出した所 {nofix}）。抜き取りのシート {sheets}枚（行 {h4}）。画像の合計 {mb}MB
 結果：ブラウザに保存されます。終わったら「結果を書き出す」で JSON を保存し、hino-town-docs で

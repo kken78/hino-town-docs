@@ -1210,7 +1210,65 @@ def pick_h4(S, B, TT):
 H4_TABLES = ("senryaku1-sheet", "senryaku1-kpi", "senryaku1-bun", "senryaku1-tantou")
 
 
+KIME_FILE = "kime.tsv"
+KIME_COLS = ["kime", "kimari", "kimeta", "hi", "konkyo"]
+KIME_NAMES = {"zenkaku-hankaku"}
+
+
+def load_kime(root):
+    """決まりの表（yomi/senryaku1/kime.tsv。13.18 の段2）。{決まりの名前: 行}。知らない名前があれば止める"""
+    p = os.path.join(Y.yomi_dir(root), KIME_FILE)
+    if not os.path.exists(p):
+        return {}
+    import csv
+    with open(p, encoding="utf-8", newline="") as fh:
+        rd = csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE)
+        if rd.fieldnames != KIME_COLS:
+            raise Stop(f"{p} の列が違う：{rd.fieldnames}")
+        out = {}
+        for r in rd:
+            if r["kime"] not in KIME_NAMES:
+                raise Stop(f"{p} に知らない決まりの名前がある：{r['kime']}")
+            out[r["kime"]] = r
+    return out
+
+
+def nfkc_ji(s):
+    """字ごとに NFKC にした字（空白は残す）"""
+    return "".join(unicodedata.normalize("NFKC", ch) if len(unicodedata.normalize("NFKC", ch)) == 1 else ch for ch in s or "")
+
+
+def zenhan_dake(a, b, ji=""):
+    """2つの読みの字と決めた字の違いが、全角か半角かだけか（決まり zenkaku-hankaku）"""
+    xs = [a or "", b or ""] + ([ji] if ji else [])
+    if any("〓" in x for x in xs) or len(set(xs)) < 2:
+        return False
+    return len({nfkc_ji(x) for x in xs}) == 1
+
+
+def zenhan_c_rows(root):
+    """3人めの読み（c/c1〜c6.tsv）の行のうち、全角か半角かだけの違いの行。{(ファイル, 行の番号)}（行の番号は見出しの行を1とする）"""
+    import csv
+    out = set()
+    for f in ("c1", "c2", "c3", "c4", "c5", "c6"):
+        p = os.path.join(Y.yomi_dir(root), "c", f + ".tsv")
+        with open(p, encoding="utf-8", newline="") as fh:
+            rd = list(csv.reader(fh, delimiter="\t", quoting=csv.QUOTE_NONE))
+        h = rd[0]
+        for i, x in enumerate(rd[1:]):
+            d = dict(zip(h, x))
+            for k in ("a", "b", "ji"):
+                v = d.get(k, "")
+                if len(v) >= 2 and v[0] == '"' and v[-1] == '"':
+                    d[k] = v[1:-1].replace('""', '"')
+            if zenhan_dake(d.get("a", ""), d.get("b", ""), d.get("ji", "")):
+                out.add((f, i + 2))
+    return out
+
+
 def audit(T, fails, sg, old_ledger, today=TODAY, root=ROOT):
+    kime = load_kime(root)
+    zenhan = zenhan_c_rows(root) if "zenkaku-hankaku" in kime else set()
     hito = {}
     for h in load_hito(root):
         hito[(h["table"], h["row"])] = h
@@ -1273,7 +1331,15 @@ def audit(T, fails, sg, old_ledger, today=TODAY, root=ROOT):
             if "〓" in value:
                 good = False
                 notes.append("要人確認:段2 読めない字「〓」がある")
-            if good:
+            # 決まり zenkaku-hankaku：段2 の理由が、全角か半角かだけの違いの c の行だけによる行（13.18 の段2）
+            refs = [(m.group(1), int(m.group(2))) for m in re.finditer(r"c/(c\d)\.tsv の (\d+) 行", r.get("note", ""))]
+            if not good and zenhan and refs and ys in ("c", "c5", "c5-kimaranai", "c6") and (table, row) not in fails \
+                    and "〓" not in value and all(x in zenhan for x in refs):
+                good, reviewer = True, "auto:kime"
+                notes = ["段1 原典の文字と照らした" if r["doc"] in TEXT_DOCS else "段1 は形と検算だけ（原典の文字の層を使えない）",
+                         "決まり zenkaku-hankaku（yomi/senryaku1/kime.tsv）：全角か半角かだけの違いは人の確認の対象にしない（"
+                         + "・".join(f"c/{f}.tsv の {g} 行" for f, g in sorted(set(refs))) + "）"]
+            elif good:
                 notes.append("段1 原典の文字と照らした" if r["doc"] in TEXT_DOCS else
                              "段1 は形と検算だけ（原典の文字の層を使えない）")
                 fo = [x for x in ("name は f の読みとも同じ", "shihyo・tani は f の読みとも同じ", "f の読みとも同じ")

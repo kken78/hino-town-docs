@@ -104,6 +104,34 @@ class Basho(unittest.TestCase):
             t, rid, col, s, e = p["targets"][0]
             self.assertEqual(self.rows[(t, rid)][col][s:e], p["cur"])
 
+    def test_zenhan(self):
+        # 決まり zenkaku-hankaku：全角か半角かだけの違い
+        self.assertTrue(K.zenhan_dake("（累計）", "(累計)"))
+        self.assertTrue(K.zenhan_dake("２", "2", "２"))
+        self.assertFalse(K.zenhan_dake("〜", "~"))          # 波ダッシュとチルダは字が違う
+        self.assertFalse(K.zenhan_dake("⑴-９", "(1)-9"))    # 字の数が変わる
+        self.assertFalse(K.zenhan_dake("〓", "2"))
+        self.assertFalse(K.zenhan_dake("同じ", "同じ"))
+        # 確認のページに出さない所は、全部、候補といまの字が全角か半角かだけの違い
+        for p in self.pts:
+            if p.get("zenhan"):
+                xs = [x for _, x in p["cands"]] + [p["cur"]]
+                self.assertEqual(len({K.nfkc_ji(x) for x in xs}), 1, p["src"])
+        # 台帳の auto:kime の行は、note の c の行が全部、全角か半角かだけの違い
+        zen = K.zenhan_c_rows(KK.ROOT)
+        rows = {(a["table"], a["row"]): a for a in self.ledger}
+        n = 0
+        for a in self.ledger:
+            if a["reviewer"] != "auto:kime":
+                continue
+            n += 1
+            self.assertEqual(a["checked"], "✓")
+            self.assertIn("決まり zenkaku-hankaku", a["note"])
+            r = self.rows[(a["table"], a["row"])]
+            refs = {(m.group(1), int(m.group(2))) for m in re.finditer(r"c/(c\d)\.tsv の (\d+) 行", r.get("note", ""))}
+            self.assertTrue(refs and refs <= zen, a["row"])
+        self.assertGreater(n, 0)
+
     def test_c_rows_accounted(self):
         # c の行は、所になったものと、表の字に当たらないものに分かれ、数が合う
         used = {x for p in self.pts for x in p["src"]}

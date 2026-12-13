@@ -483,6 +483,13 @@ def build_points(root, T=None, ledger=None):
     for p in pts:
         if p["kind"] != "c":
             finish(p, rows)
+    # 決まり zenkaku-hankaku：候補の字どうしといまの字の違いが、全角か半角かだけの所（DOCS_SCHEMA.md 13.18）
+    if "zenkaku-hankaku" in K.load_kime(root):
+        for p in pts:
+            xs = [x for _, x in p.get("cands", []) if x is not None] + [p["cur"]]
+            if p["kind"] == "c" and len(xs) >= 2 and not any("〓" in x for x in xs) and len(set(xs)) >= 2 \
+                    and len({K.nfkc_ji(x) for x in xs}) == 1:
+                p["zenhan"] = True
     pts.sort(key=lambda p: (K.REPORTS.index(K.REPORT_OF[p["doc"]]), p["doc"], int(p["page"]), p["targets"][0][1], p["targets"][0][3]))
     for i, p in enumerate(pts):
         p["id"] = f"s{i + 1:04d}"

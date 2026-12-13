@@ -98,7 +98,7 @@ var INTRO={
 2:"<p>読みが分かれた所を画像で決めた所のうち、OCR の下書き（機械で読んだ字）に、決めた字が前後の字と並んで見つからなかった所です。初めから、決めた字を選んだ状態にしています。違う所だけ「違う」を押して直し、まとまりの終わりの「ここまでの○か所は、表示のとおり」を押してください。</p>",
 3:"<p>読みが分かれた所を画像で決めた所のうち、OCR の下書きにも、決めた字が前後の字と並んである所です。初めから、決めた字を選んだ状態にしています。画像を見て、違う所だけ「違う」を押して直し、まとまりの終わりの「ここまでの○か所は、表示のとおり」を押してください。</p>",
 4:"<p>抜き取りの {{SHEETS}} 枚のシートです。ページの画像と、表にした字を見比べ、全部が同じなら「このシートの行は、全部、画像と一致」を押してください。違う行は「この行を直す」で正しい字を入れてください。読みの分かれた所のある行は、1〜3 のタブで確認すると、ここでも済みになります。</p>"};
-var COMMON='<p class="st">切り出した画像の中の黒い枠（字の無い所は縦の線）は、その字のおよその位置です（機械で求めたもので、ずれることがあります）。画像を押すと、大きく開きます。選んだ結果は、このブラウザに保存されます（閉じても続きから始められます）。ほかの端末で続けるときや、途中で渡すときは「結果を書き出す」と「結果を読み込む」を使ってください。作成：{{MADE}}</p>';
+var COMMON='<p class="st">括弧や数字が全角か半角かだけ違う所（{{ZENHAN}} か所）は、確認の対象にしていないので出していません。切り出した画像の中の黒い枠（字の無い所は縦の線）は、その字のおよその位置です（機械で求めたもので、ずれることがあります）。画像を押すと、大きく開きます。選んだ結果は、このブラウザに保存されます（閉じても続きから始められます）。ほかの端末で続けるときや、途中で渡すときは「結果を書き出す」と「結果を読み込む」を使ってください。作成：{{MADE}}</p>';
 var cur=1;
 var PT={};D.pts.forEach(function(p){PT[p.id]=p;});
 var BYROW={};D.pts.forEach(function(p){p.keys.forEach(function(k){(BYROW[k[0]]=BYROW[k[0]]||[]).push([p.id,k[1],k[2],k[3]]);});});
@@ -207,10 +207,10 @@ document.getElementById("exp").addEventListener("click",function(){
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="senryaku1-kakunin-"+today()+".json";document.body.appendChild(a);a.click();a.remove();});
 document.getElementById("impb").addEventListener("click",function(){document.getElementById("imp").click();});
 document.getElementById("imp").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var j=JSON.parse(rd.result);
-  if(j.kind!=="senryaku1-kakunin"||!j.hozon)throw new Error("このページが書き出したものではありません");var n=0,skip=0,k;
-  for(k in j.hozon.p){if(PT[k]){S.p[k]=j.hozon.p[k];n++;}else skip++;}for(k in j.hozon.r){if(D.rows[k]){S.r[k]=j.hozon.r[k];n++;}else skip++;}
+  if(j.kind!=="senryaku1-kakunin"||!j.hozon)throw new Error("このページが書き出したものではありません");var n=0,skip=0,nr=0,skr=0,k;
+  for(k in j.hozon.p){if(PT[k]){S.p[k]=j.hozon.p[k];n++;}else skip++;}for(k in j.hozon.r){if(D.rows[k]){S.r[k]=j.hozon.r[k];nr++;}else skr++;}
   if(j.hozon.reviewer)S.reviewer=j.hozon.reviewer;rev.value=S.reviewer;save();render();
-  alert("読み込みました："+n+(skip?"（このページに無いもの "+skip+" は読み込んでいません）":""));}catch(err){alert("読み込めませんでした："+err.message);}};rd.readAsText(f);});
+  alert("読み込みました：所 "+n+"、シートの行 "+nr+(skip||skr?"。このページに無い所 "+skip+"・行 "+skr+" は読み込んでいません（全角か半角かだけの違いで確認から外した所など）":""));}catch(err){alert("読み込めませんでした："+err.message);}};rd.readAsText(f);});
 render();
 </script>
 </body>
