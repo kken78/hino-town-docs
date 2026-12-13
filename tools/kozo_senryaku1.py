@@ -1433,7 +1433,7 @@ def audit(T, fails, sg, old_ledger, today=TODAY, root=ROOT):
             if (table, row) in hito:
                 h = hito[(table, row)]
                 good, reviewer = True, h["reviewer"]
-                notes = [f"人が確認：違う。画像の字にした（{h['date']}）"]
+                notes = [f"人が確認：違う。画像の字にした（{h['date']}）", h.get("memo", "")]
             if (table, row) in rgm:
                 notes.append("。".join(rgm[(table, row)]))
             if (table, row) in sgm:

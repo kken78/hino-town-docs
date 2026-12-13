@@ -5,6 +5,8 @@
   python3 -B tools/kakunin_senryaku1.py torikumi <結果の JSON> [--date YYYY-MM-DD]
       確認のページが書き出した JSON を、検収の台帳と人が決めた字の表（yomi/senryaku1/hito.tsv）に取り込み、
       senryaku1-kian と senryaku1-check を動かし直す。範囲の外の行が1件でもあれば、何も変えずに止める
+      --atsukai <扱いの表>（yomi/senryaku1/kakunin/atsukai.tsv）を付けると、所の選んだものを扱いの表で置き換えてから、
+      行の結果を作り直して取り込む（依頼者の入力が原典の誤字を直したものだった所。DOCS_SCHEMA.md 13.18）
   python3 -B tools/kakunin_senryaku1.py hani
       範囲の行の数を出す
 
@@ -283,9 +285,226 @@ def render(pdf_dir, doc, page, out_path, sha):
 
 # ---- ページ（kakunin_senryaku1_page.py） ----
 
+# ---- 扱いの表を当てた行の結果の作り直し（DOCS_SCHEMA.md 13.18 の「扱いの表を当てた取り込み」） ----
+
+ATSUKAI_COLS = ["basho", "doc", "page", "table", "row", "col", "hyo", "irai", "ichi", "ni", "atsukai", "ji", "konkyo"]
+ATSUKAI = ("hyoji", "irai", "okikae")
+
+
+def page_points(root, T, ledger):
+    """確認のページの所（全角か半角かだけの所を除く）：[(所の id, [[台帳の key, 列, 始め, 終わり], …])]。id は確認のページと同じ作り方"""
+    import kakunin_senryaku1_basho as B
+    pts, _ = B.build_points(root, T, ledger)
+    lk = {(a["table"], a["row"]): a["key"] for a in ledger}
+    out = []
+    for p in pts:
+        if p.get("zenhan"):
+            continue
+        h = hashlib.sha1(json.dumps([p["src"], p["kind"], [list(x) for x in p["targets"]]], ensure_ascii=False).encode()).hexdigest()[:12]
+        out.append(("b" + h, [[lk[(t, rid)], c, s, e] for t, rid, c, s, e in p["targets"]]))
+    return out
+
+
+def page_rows(root, items, T):
+    """確認のページの行（確認が要る行、抜き取りの行、所のある行）の、いまの字と印"""
+    import kakunin_senryaku1_basho as B
+    rows = B.row_index(T)
+    need = {it["a"]["key"] for it in items if it["need"]}
+    h4k = {it["a"]["key"] for it in items if it["h4"] and not it["need"]}
+    return rows, need, h4k
+
+
+def row_result(v, ps, S):
+    """確認のページの rowResult の、所の字を入れる所と同じ決め方。v＝列ごとのいまの字、ps＝[(所の id, 列, 始め, 終わり)]、
+    S＝ページの保存の中身。同じ列で範囲を含む所があれば、広いほうの所の字だけを入れる（DOCS_SCHEMA.md 13.18）。
+    返り値は (所の字を入れた列ごとの字, 「読めない」の所があるか, 重なりを決めたか)。まだ選んでいない所があれば None"""
+    P = S.get("p", {})
+    if any(x[0] not in P for x in ps):
+        return None
+    nv = dict(v)
+    yom = False
+    used = []
+    kasanari = False
+    for x in ps:
+        if P[x[0]].get("k") == "yomenai":
+            yom = True
+    by_col = {}
+    for x in ps:
+        by_col.setdefault(x[1], []).append(x)
+    for c, xs in by_col.items():
+        keep = []
+        for x in xs:
+            outer = [y for y in xs if y is not x and y[2] <= x[2] and x[3] <= y[3] and (y[2], y[3]) != (x[2], x[3])]
+            same = [y for y in xs if y is not x and (y[2], y[3]) == (x[2], x[3])]
+            part = [y for y in xs if y is not x and max(x[2], y[2]) < min(x[3], y[3])
+                    and not (y[2] <= x[2] and x[3] <= y[3]) and not (x[2] <= y[2] and y[3] <= x[3])]
+            if part:
+                raise Stop(f"所の範囲の一部だけが重なる：{x[0]} と {part[0][0]}")
+            if outer:
+                sx = P[x[0]]
+                for y in outer:
+                    sy = P[y[0]]
+                    if sx.get("k") == "ji" and sy.get("k") != "ji":
+                        raise Stop(f"広いほうの所 {y[0]} が字を選んでいないのに、含まれる所 {x[0]} が字を選んでいる")
+                    if sx.get("k") == "ji" and sx.get("v", "") not in sy.get("v", ""):
+                        raise Stop(f"含まれる所 {x[0]} の字「{sx.get('v')}」が、広いほうの所 {y[0]} の字「{sy.get('v')}」の中に無い")
+                if sx.get("k") == "ji" or any(P[y[0]].get("k") == "ji" for y in outer):
+                    kasanari = True
+                continue
+            if same and any(y in keep for y in same):
+                sy = P[next(y for y in same if y in keep)[0]]
+                if (P[x[0]].get("k"), P[x[0]].get("v")) != (sy.get("k"), sy.get("v")) and "ji" in (P[x[0]].get("k"), sy.get("k")):
+                    raise Stop(f"同じ範囲の所 {x[0]} と {same[0][0]} の選んだものが違う")
+                continue
+            keep.append(x)
+        used += keep
+    for x in sorted(used, key=lambda a: -a[2]):
+        sp = P[x[0]]
+        if sp.get("k") == "ji":
+            nv[x[1]] = nv[x[1]][:x[2]] + sp["v"] + nv[x[1]][x[3]:]
+    return nv, yom, kasanari
+
+
+def rows_from_hozon(root, S, items, T, ledger):
+    """ページの保存の中身から、書き出しの rows を作り直す（確認のページの書き出しと同じ決め方）。返り値は (rows, 重なりを決めた行の key)"""
+    rows, need, h4k = page_rows(root, items, T)
+    pp = page_points(root, T, ledger)
+    by = {}
+    for pid, keys in pp:
+        for k, c, s0, e0 in keys:
+            by.setdefault(k, []).append((pid, c, s0, e0))
+    led = {a["key"]: a for a in ledger}
+    keys = sorted(need | h4k | set(by))
+    R = S.get("r") or {}
+    out, kas = [], []
+    for k in keys:
+        a = led[k]
+        r = rows[(a["table"], a["row"])]
+        v = {c: r.get(c, "") for c in a["cols"].split(",") if c not in SKIP_COLS}
+        ps = by.get(k, [])
+        got = row_result(v, ps, S)
+        if got is None:
+            continue
+        nv, yom, kasanari = got
+        sr = R.get(k)
+        if sr and sr.get("k") == "chigau" and sr.get("ji"):
+            for c in sr["ji"]:
+                if c in nv:
+                    nv[c] = sr["ji"][c]
+        ji = {c: nv[c] for c in nv if nv[c] != v[c]}
+        if k in need:
+            if not ps and not sr:
+                continue
+            res = dict(kekka="chigau", ji=ji) if ji else dict(kekka="yomenai") if yom else dict(kekka="itchi")
+        elif k in h4k:
+            if ji:
+                res = dict(kekka="chigau", ji=ji)
+            elif not sr or sr.get("k") == "chigau":
+                continue
+            else:
+                res = dict(kekka="yomenai") if yom else dict(kekka="itchi")
+        elif ji:
+            res = dict(kekka="chigau", ji=ji)
+        else:
+            continue
+        if kasanari:
+            kas.append(k)
+        out.append(dict(key=k, **res))
+    return out, kas, by
+
+
+def load_atsukai(path):
+    rows = htd.read_tsv(path, ATSUKAI_COLS)
+    bad = [f"{i}：atsukai が {r['atsukai']}" for i, r in enumerate(rows, 2) if r["atsukai"] not in ATSUKAI]
+    bad += [f"{i}：okikae なのに ji が空" for i, r in enumerate(rows, 2) if r["atsukai"] == "okikae" and not r["ji"]]
+    ids = [r["basho"] for r in rows]
+    bad += [f"同じ所が2行 {x}" for x in sorted({x for x in ids if ids.count(x) > 1})]
+    if bad:
+        raise Stop("扱いの表の形が違う：\n  " + "\n  ".join(bad))
+    return rows
+
+
+def atsukai_memo(x, issue=""):
+    if x["atsukai"] == "hyoji":
+        hyo = f"表は原典の印刷の字「{x['hyo']}」のまま" if x["hyo"] else "表は原典の印刷のまま（この所に字が無い）"
+        return (f"所 {x['basho']}：{hyo}。依頼者の入力「{x['irai']}」は正しいとみられる字"
+                f"（読み手2人が印刷は表の字と読んだ。yomi/senryaku1/kakunin/atsukai.tsv" + (f"。原典の誤りの記録 {issue}" if issue else "") + "）")
+    if x["atsukai"] == "okikae":
+        return (f"所 {x['basho']}：依頼者の入力の字を、取り込みのときに「{x['ji']}」に置き換えた"
+                f"（{x['konkyo'].replace('。', '、')}、yomi/senryaku1/kakunin/atsukai.tsv）")
+    return f"所 {x['basho']}：依頼者の入力の字にした（{x['konkyo'].replace('。', '、')}、yomi/senryaku1/kakunin/atsukai.tsv）"
+
+
+def atsukai_issue(root, x):
+    """所の記録のある原典の誤りの記録（issues/<doc>.tsv no.N）"""
+    p = os.path.join(kozo.struct_dir(root), "issues", x["doc"] + ".tsv")
+    if not os.path.exists(p):
+        return ""
+    for r in htd.read_tsv(p, kozo.ISSUE_COLS):
+        if f"{x['table']} {x['row']}" in r["where"] and x["basho"] in r["issue"] + r["evidence"]:
+            return f"issues/{x['doc']}.tsv no.{r['no']}"
+    return ""
+
+
+def apply_atsukai(res, atsukai_path, root=ROOT, out=print):
+    """結果の JSON の所の選んだものを扱いの表で置き換え、行の結果を作り直す。res を書き換えて返す"""
+    S = res.get("hozon")
+    if not isinstance(S, dict) or not isinstance(S.get("p"), dict):
+        raise Stop("結果の JSON に hozon（所ごとの選んだもの）が無い")
+    items, _, T = scope(root)
+    ledger = K.load_ledger(root)
+    led = {a["key"]: a for a in ledger}
+    # 1. 置き換える前の作り直しが、JSON の rows と同じか
+    before, kas, by = rows_from_hozon(root, S, items, T, ledger)
+    sig = lambda rs: {x["key"]: (x["kekka"], json.dumps(x.get("ji") or {}, ensure_ascii=False, sort_keys=True)) for x in rs}
+    a0, b0 = sig(res["rows"]), sig(before)
+    diff = sorted(k for k in set(a0) | set(b0) if a0.get(k) != b0.get(k))
+    if [k for k in diff if k not in kas]:
+        raise Stop("所の選んだものから作り直した行の結果が、JSON の rows と違う：" + "、".join(k for k in diff if k not in kas)[:500])
+    if diff:
+        out(f"所の範囲が重なる行で、作り直した結果が JSON の rows と違う（広いほうの所の字を採った）：{diff}")
+    # 2. 置き換える
+    A = load_atsukai(atsukai_path)
+    pkeys = {pid: keys for pid, keys in page_points(root, T, ledger)}
+    bad = []
+    for i, x in enumerate(A, 2):
+        sp = S["p"].get(x["basho"])
+        if x["basho"] not in pkeys or sp is None:
+            bad.append(f"{i}：所 {x['basho']} が結果に無い")
+            continue
+        tg = [(led[k]["table"], led[k]["row"], c) for k, c, *_ in pkeys[x["basho"]]]
+        if (x["table"], x["row"], x["col"]) not in tg:
+            bad.append(f"{i}：所 {x['basho']} の行と扱いの表の行が合わない（{tg}）")
+        if sp.get("k") != "ji" or sp.get("v") != x["irai"]:
+            bad.append(f"{i}：所 {x['basho']} の選んだ字「{sp.get('v')}」が、扱いの表の irai「{x['irai']}」と違う")
+    if bad:
+        raise Stop("扱いの表を当てない（台帳と表は変えていない）：\n  " + "\n  ".join(bad))
+    memo = {}
+    for x in A:
+        d = S["p"][x["basho"]].get("date")
+        if x["atsukai"] == "hyoji":
+            S["p"][x["basho"]] = dict(k="ok", date=d)
+        elif x["atsukai"] == "okikae":
+            S["p"][x["basho"]] = dict(k="ji", v=x["ji"], date=d)
+        for k, *_ in pkeys[x["basho"]]:
+            memo.setdefault(k, []).append(atsukai_memo(x, atsukai_issue(root, x)))
+    after, kas2, _ = rows_from_hozon(root, S, items, T, ledger)
+    dates = {x["key"]: x.get("date") for x in res["rows"]}
+    for x in after:
+        x["date"] = dates.get(x["key"]) or max((S["p"][pid].get("date") or "") for pid, *_ in by.get(x["key"], [])) or None
+        if x["key"] in memo:
+            x["memo"] = "；".join(memo[x["key"]])
+    n_drop = len(set(a0) - {x["key"] for x in after})
+    out(f"扱いの表：{len(A)}所（" + "、".join(f"{a} {sum(1 for x in A if x['atsukai'] == a)}" for a in ATSUKAI) + "）。"
+        f"行の結果 {len(res['rows'])} → {len(after)}（結果が無くなった行 {n_drop}）")
+    res["rows"] = after
+    res["_memo_nashi"] = sorted(k for k in memo if k not in {x["key"] for x in after})
+    return res
+
+
 # ---- 取り込み ----
 
-def torikumi(path, root=ROOT, date=None, out=print):
+def torikumi(path, root=ROOT, date=None, out=print, atsukai=None):
     with open(path, encoding="utf-8") as fh:
         res = json.load(fh)
     if res.get("kind") != "senryaku1-kakunin" or not isinstance(res.get("rows"), list):
@@ -293,6 +512,10 @@ def torikumi(path, root=ROOT, date=None, out=print):
     reviewer = (res.get("reviewer") or "").strip()
     if not reviewer:
         raise Stop("結果の JSON に、確認した人（reviewer）が無い")
+    if atsukai:
+        res = apply_atsukai(res, atsukai, root, out)
+        if res["_memo_nashi"]:
+            out(f"扱いの表の所を含む行のうち、結果が無くなったので台帳を変えない行（所のある ✓ の行）：{res['_memo_nashi']}")
     items, h4, T = scope(root)
     inscope = {it["a"]["key"]: it for it in items}
     ledger = K.load_ledger(root)
@@ -358,7 +581,7 @@ def torikumi(path, root=ROOT, date=None, out=print):
             continue
         base = [p.replace("要人確認:", "") for p in a["note"].split("。") if p and not p.startswith("人が確認：")]
         if x["kekka"] == "itchi":
-            a.update(checked="✓", reviewer=reviewer, date=d, note=kozo.join_note(*base, f"人が確認：一致（{d}）"))
+            a.update(checked="✓", reviewer=reviewer, date=d, note=kozo.join_note(*base, f"人が確認：一致（{d}）", x.get("memo", "")))
         else:
             a.update(checked="", reviewer=reviewer, date=d, note=kozo.join_note(*[p if p.startswith("要人確認:") else p for p in a["note"].split("。") if p and not p.startswith("人が確認：")], f"人が確認：画像で読めない（{d}）"))
     kozo.write_table(K.ledger_path(root), kozo.AUDIT_COLS, ledger)
@@ -393,6 +616,7 @@ def main(argv=None):
     p2 = sp.add_parser("torikumi")
     p2.add_argument("json")
     p2.add_argument("--date")
+    p2.add_argument("--atsukai")
     sp.add_parser("hani")
     a = ap.parse_args(argv)
     try:
@@ -403,7 +627,7 @@ def main(argv=None):
             import kakunin_senryaku1_page as P
             return P.build_page(a.pdf, a.gazo, a.ocr, a.out)
         if a.cmd == "torikumi":
-            return torikumi(a.json, date=a.date)
+            return torikumi(a.json, date=a.date, atsukai=a.atsukai)
         if a.cmd == "hani":
             return hani()
     except Stop as e:

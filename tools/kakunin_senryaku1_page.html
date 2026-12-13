@@ -191,7 +191,10 @@ var rev=document.getElementById("rev");rev.value=S.reviewer||"";rev.addEventList
 /* 行の結果：行の中の読みの分かれた所が全部済んでから */
 function rowResult(k){var R=D.rows[k],ps=BYROW[k]||[];if(ps.some(function(x){return !S.p[x[0]];}))return null;
   var nv={},c;for(c in R.v)nv[c]=R.v[c];var yom=false;
-  ps.slice().sort(function(a,b){return b[2]-a[2];}).forEach(function(x){var s=S.p[x[0]];if(s.k==="yomenai")yom=true;if(s.k==="ji"){nv[x[1]]=nv[x[1]].slice(0,x[2])+s.v+nv[x[1]].slice(x[3]);}});
+  // 同じ列で範囲を含む所があれば、広いほうの所の字だけを入れる（同じ範囲は前の所だけ。DOCS_SCHEMA.md 13.18）
+  var use=ps.filter(function(x,i){return !ps.some(function(y,j){return j!==i&&y[1]===x[1]&&y[2]<=x[2]&&x[3]<=y[3]&&((y[2]!==x[2]||y[3]!==x[3])||j<i);});});
+  ps.forEach(function(x){if(S.p[x[0]].k==="yomenai")yom=true;});
+  use.slice().sort(function(a,b){return b[2]-a[2];}).forEach(function(x){var s=S.p[x[0]];if(s.k==="ji"){nv[x[1]]=nv[x[1]].slice(0,x[2])+s.v+nv[x[1]].slice(x[3]);}});
   var sr=S.r[k];if(sr&&sr.k==="chigau"&&sr.ji){for(c in sr.ji)if(c in nv)nv[c]=sr.ji[c];}
   var ji={};for(c in nv)if(nv[c]!==R.v[c])ji[c]=nv[c];var ch=Object.keys(ji).length>0;
   if(R.need){if(!ps.length&&!sr)return null;return ch?{kekka:"chigau",ji:ji}:yom?{kekka:"yomenai"}:{kekka:"itchi"};}

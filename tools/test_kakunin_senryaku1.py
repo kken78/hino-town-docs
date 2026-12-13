@@ -232,5 +232,113 @@ class TorikumiForm2(unittest.TestCase):
         self.assertIn("人が確認：違う", L3[(t, rid)]["note"])
 
 
+class Atsukai(unittest.TestCase):
+    """扱いの表を当てた取り込み（DOCS_SCHEMA.md 13.18 の「依頼者の入力が原典の誤字を直したものだった所」）"""
+
+    def test_row_result_kasanari(self):
+        v = {"line": "図書館の〓〓〓〓〓〓〓〓では"}
+        ps = [("p1", "line", 4, 8), ("p2", "line", 4, 12)]
+        S = {"p": {"p1": {"k": "ji", "v": "蔵書を選ぶ"}, "p2": {"k": "ji", "v": "蔵書を選ぶ選書会議"}}}
+        nv, yom, kas = KK.row_result(v, ps, S)
+        self.assertEqual(nv["line"], "図書館の蔵書を選ぶ選書会議では")
+        self.assertTrue(kas)
+        self.assertFalse(yom)
+        # 含まれる所の字が、広いほうの所の字の中に無ければ止める
+        with self.assertRaises(Stop):
+            KK.row_result(v, ps, {"p": {"p1": {"k": "ji", "v": "別の字"}, "p2": {"k": "ji", "v": "蔵書を選ぶ選書会議"}}})
+        # 広いほうが「表示のとおり」で、含まれるほうが字を選んだときは止める
+        with self.assertRaises(Stop):
+            KK.row_result(v, ps, {"p": {"p1": {"k": "ji", "v": "蔵書"}, "p2": {"k": "ok"}}})
+        # 範囲の一部だけが重なるときは止める
+        with self.assertRaises(Stop):
+            KK.row_result(v, [("p1", "line", 4, 8), ("p2", "line", 6, 12)], {"p": {"p1": {"k": "ok"}, "p2": {"k": "ok"}}})
+        # 重ならない所は、後ろから入れる（字の数が変わっても位置がずれない）
+        nv, _, kas = KK.row_result({"line": "あ〓い〓う"}, [("p1", "line", 1, 2), ("p2", "line", 3, 4)],
+                                   {"p": {"p1": {"k": "ji", "v": "かか"}, "p2": {"k": "ji", "v": "きき"}}})
+        self.assertEqual(nv["line"], "あかかいききう")
+        self.assertFalse(kas)
+        # まだ選んでいない所があれば None
+        self.assertIsNone(KK.row_result(v, ps, {"p": {"p1": {"k": "ok"}}}))
+
+    def setUp(self):
+        self.root = copy_root()
+
+    def tearDown(self):
+        shutil.rmtree(self.root)
+
+    def make(self):
+        """所を全部「表示のとおり」にし、確認が要る行で所が1つだけの行の所に、字を1つ足した字を選んだ結果"""
+        T = K.load_all(self.root)
+        ledger = K.load_ledger(self.root)
+        items, _, _ = KK.scope(self.root)
+        pp = KK.page_points(self.root, T, ledger)
+        led = {a["key"]: a for a in ledger}
+        cnt = {}
+        for pid, keys in pp:
+            for k, *_ in keys:
+                cnt[k] = cnt.get(k, 0) + 1
+        pid, keys = next((pid, keys) for pid, keys in pp if len(keys) == 1 and led[keys[0][0]]["checked"] != "✓"
+                         and cnt[keys[0][0]] == 1 and keys[0][1] == "line")
+        k, col, s0, e0 = keys[0]
+        a = led[k]
+        cur = B.row_index(T)[(a["table"], a["row"])][col][s0:e0]
+        S = {"p": {p: {"k": "ok", "date": "2026-12-13"} for p, _ in pp}, "r": {}}
+        S["p"][pid] = {"k": "ji", "v": cur + "ヰ", "date": "2026-12-13"}
+        rows, _, _ = KK.rows_from_hozon(self.root, S, items, T, ledger)
+        res = {"kind": "senryaku1-kakunin", "form": 2, "reviewer": "test", "rows": [dict(x, date="2026-12-13") for x in rows], "hozon": S}
+        at = dict(basho=pid, doc=a["source"].split(" ")[0], page=a["source"].split("p.")[1], table=a["table"], row=a["row"], col=col,
+                  hyo=cur, irai=cur + "ヰ", ichi="hyo", ni="hyo", atsukai="hyoji", ji="", konkyo="試し")
+        return res, at, k, a
+
+    def run_at(self, res, at):
+        d = tempfile.mkdtemp()
+        try:
+            jp = os.path.join(d, "kekka.json")
+            with open(jp, "w", encoding="utf-8") as f:
+                json.dump(res, f, ensure_ascii=False)
+            ap = os.path.join(d, "atsukai.tsv")
+            import kozo
+            kozo.write_table(ap, KK.ATSUKAI_COLS, [at])
+            return KK.torikumi(jp, root=self.root, out=lambda s: None, atsukai=ap)
+        finally:
+            shutil.rmtree(d)
+
+    def test_hyoji(self):
+        res, at, k, a = self.make()
+        self.assertTrue(any(x["key"] == k and x["kekka"] == "chigau" for x in res["rows"]))
+        self.assertEqual(self.run_at(res, at), 0)
+        L = {x["key"]: x for x in K.load_ledger(self.root)}
+        self.assertEqual(L[k]["checked"], "✓")
+        self.assertEqual(L[k]["reviewer"], "test")
+        self.assertIn("人が確認：一致（2026-12-13）", L[k]["note"])
+        self.assertIn(f"所 {at['basho']}：表は原典の印刷", L[k]["note"])
+        self.assertFalse(any(h["row"] == a["row"] for h in K.load_hito(self.root)))
+
+    def test_okikae(self):
+        res, at, k, a = self.make()
+        at.update(atsukai="okikae", ji=at["hyo"] + "ヱ")
+        self.assertEqual(self.run_at(res, at), 0)
+        h = [x for x in K.load_hito(self.root) if x["row"] == a["row"]]
+        self.assertEqual(len(h), 1)
+        self.assertIn(at["hyo"] + "ヱ", h[0]["ji"])
+        self.assertNotIn("ヰ", h[0]["ji"])
+        L = {(x["table"], x["row"]): x for x in K.load_ledger(self.root)}
+        self.assertIn(f"所 {at['basho']}：依頼者の入力の字を、取り込みのときに", L[(a["table"], a["row"])]["note"])
+
+    def test_irai_chigau(self):
+        res, at, k, a = self.make()
+        at["irai"] = "違う字"
+        before = open(K.ledger_path(self.root), encoding="utf-8").read()
+        with self.assertRaises(Stop):
+            self.run_at(res, at)
+        self.assertEqual(before, open(K.ledger_path(self.root), encoding="utf-8").read())
+
+    def test_rows_chigau(self):
+        res, at, k, a = self.make()
+        res["rows"] = [x for x in res["rows"] if x["key"] != k]
+        with self.assertRaises(Stop):
+            self.run_at(res, at)
+
+
 if __name__ == "__main__":
     unittest.main()
